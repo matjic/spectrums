@@ -1,0 +1,51 @@
+bioguide,chamber,title,start_date,end_date,url
+F000392,house,House Democratic Caucus Chair,2001-01-03,2003-01-03,https://history.house.gov/Congressional-Overview/Profiles/107th/
+A000217,house,House Majority Leader,2001-01-03,2003-01-03,https://history.house.gov/People/Office/Majority-Leaders/
+D000217,house,House Majority Leader,2003-01-07,2005-01-03,https://history.house.gov/People/Office/Majority-Leaders/
+D000217,house,House Majority Leader,2005-01-04,2005-09-28,https://history.house.gov/People/Office/Majority-Leaders/
+B000575,house,House Majority Leader,2005-09-28,2006-02-02,https://history.house.gov/People/Office/Majority-Leaders/
+B000589,house,House Majority Leader,2006-02-02,2007-01-03,https://history.house.gov/People/Office/Majority-Leaders/
+H000874,house,House Majority Leader,2007-01-04,2009-01-03,https://history.house.gov/People/Office/Majority-Leaders/
+H000874,house,House Majority Leader,2009-01-06,2011-01-03,https://history.house.gov/People/Office/Majority-Leaders/
+D000217,house,House Majority Whip,2001-01-03,2003-01-03,https://history.house.gov/Congressional-Overview/Profiles/107th/
+G000132,house,House Minority Leader,2001-01-03,2003-01-03,https://history.house.gov/People/Office/Minority-Leaders/
+P000197,house,House Minority Leader,2003-01-07,2005-01-03,https://history.house.gov/People/Office/Minority-Leaders/
+P000197,house,House Minority Leader,2005-01-04,2007-01-03,https://history.house.gov/People/Office/Minority-Leaders/
+B000589,house,House Minority Leader,2007-01-04,2009-01-03,https://history.house.gov/People/Office/Minority-Leaders/
+B000589,house,House Minority Leader,2009-01-06,2011-01-03,https://history.house.gov/People/Office/Minority-Leaders/
+B000619,house,House Minority Whip,2001-01-03,2002-01-15,https://history.house.gov/Congressional-Overview/Profiles/107th/
+P000197,house,House Minority Whip,2002-01-15,2003-01-03,https://history.house.gov/Congressional-Overview/Profiles/107th/
+W000210,house,House Republican Conference Chair,2001-01-03,2003-01-03,https://history.house.gov/Congressional-Overview/Profiles/107th/
+M001156,house,Speaker Pro Tempore of the House,2023-10-03,2023-10-25,https://history.house.gov/Congressional-Overview/Profiles/118th/
+H000323,house,Speaker of the House,2001-01-03,2003-01-03,https://history.house.gov/people/office/speakers-list/
+H000323,house,Speaker of the House,2003-01-07,2005-01-03,https://history.house.gov/people/office/speakers-list/
+H000323,house,Speaker of the House,2005-01-04,2007-01-03,https://history.house.gov/people/office/speakers-list/
+P000197,house,Speaker of the House,2007-01-04,2009-01-03,https://history.house.gov/people/office/speakers-list/
+P000197,house,Speaker of the House,2009-01-06,2011-01-03,https://history.house.gov/people/office/speakers-list/
+B001210,senate,President Pro Tempore of the Senate,2001-01-03,2001-01-20,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+T000254,senate,President Pro Tempore of the Senate,2001-01-20,2001-06-06,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+B001210,senate,President Pro Tempore of the Senate,2001-06-06,2003-01-03,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+S000888,senate,President Pro Tempore of the Senate,2003-01-03,2005-01-03,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+S000888,senate,President Pro Tempore of the Senate,2005-01-04,2007-01-04,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+B001210,senate,President Pro Tempore of the Senate,2007-01-04,2009-01-03,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+B001210,senate,President Pro Tempore of the Senate,2009-01-03,2010-06-28,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+I000025,senate,President Pro Tempore of the Senate,2010-06-28,2011-01-05,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+I000025,senate,President Pro Tempore of the Senate,2011-01-05,2012-12-17,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+L000174,senate,President Pro Tempore of the Senate,2012-12-17,2013-01-03,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+L000174,senate,President Pro Tempore of the Senate,2013-01-03,2015-01-06,https://www.senate.gov/about/officers-staff/president-pro-tempore/presidents-pro-tempore.htm
+D000064,senate,Senate Majority Leader,2001-01-03,2001-01-20,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+L000447,senate,Senate Majority Leader,2001-01-20,2001-06-06,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+D000064,senate,Senate Majority Leader,2001-06-06,2003-01-03,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+F000439,senate,Senate Majority Leader,2003-01-07,2005-01-04,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+F000439,senate,Senate Majority Leader,2005-01-04,2007-01-03,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+R000146,senate,Senate Majority Whip,2001-01-03,2001-01-20,https://www.senate.gov/about/parties-leadership/party-whips.htm
+N000102,senate,Senate Majority Whip,2001-01-20,2001-06-06,https://www.senate.gov/about/parties-leadership/party-whips.htm
+R000146,senate,Senate Majority Whip,2001-06-06,2003-01-03,https://www.senate.gov/about/parties-leadership/party-whips.htm
+L000447,senate,Senate Minority Leader,2001-01-03,2001-01-20,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+D000064,senate,Senate Minority Leader,2001-01-20,2001-06-06,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+L000447,senate,Senate Minority Leader,2001-06-06,2003-01-07,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+D000064,senate,Senate Minority Leader,2003-01-07,2005-01-03,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+R000146,senate,Senate Minority Leader,2005-01-04,2007-01-04,https://www.senate.gov/about/parties-leadership/majority-minority-leaders.htm
+N000102,senate,Senate Minority Whip,2001-01-03,2001-01-20,https://www.senate.gov/about/parties-leadership/party-whips.htm
+R000146,senate,Senate Minority Whip,2001-01-20,2001-06-06,https://www.senate.gov/about/parties-leadership/party-whips.htm
+N000102,senate,Senate Minority Whip,2001-06-06,2003-01-03,https://www.senate.gov/about/parties-leadership/party-whips.htm

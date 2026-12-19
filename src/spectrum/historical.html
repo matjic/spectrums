@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historical member votes · Spectrums</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .intro p + p, .source { margin-top: 10px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+  .controls[hidden] { display: none; }
+  .controls label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+  .controls label:first-child { flex: 1 1 220px; }
+  .scroll { overflow: auto; }
+  table { table-layout: auto; min-width: 520px; margin-top: 0; }
+  #rolls th, #rolls td { padding: 9px; text-align: left; vertical-align: top; }
+  #rolls th:first-child { width: auto; font-weight: 600; }
+  #rolls td { font-weight: 400; }
+  #rolls td:last-child { font-weight: 600; }
+  #rolls p + p { margin-top: 4px; }
+</style>
+<header>
+  <!--nav--><a id="back" href="/archive/spectrum?coverage=all">Back to the spectrum ↗</a><!--/nav-->
+</header>
+<main>
+  <div class="intro">
+    <div class="label" id="period">Voteview historical roll calls</div>
+    <h1 id="member">Historical member votes</h1>
+    <p id="affiliation" hidden></p>
+    <p class="source" id="source" hidden><a id="voteview">Member record at Voteview ↗</a></p>
+  </div>
+  <div id="controls" class="controls" hidden>
+    <label>Search votes <input id="search" type="search" placeholder="Roll number, date, measure or title"></label>
+    <label>Vote <select id="choice"><option value="">All votes</option></select></label>
+    <label>Roll-call type <select id="kind"><option value="">All types</option></select></label>
+  </div>
+  <p id="status" class="note" role="status">Loading historical votes…</p>
+  <div id="rolls" class="scroll" role="region" aria-label="Historical roll calls" tabindex="0" hidden>
+    <table aria-label="Historical roll calls">
+      <thead><tr><th scope="col">Roll</th><th scope="col">Date</th><th scope="col">Question</th><th scope="col">Vote</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script type="module">
+  const element = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const selection = new URLSearchParams();
+  for (const key of ["congress", "chamber", "member"]) {
+    const value = params.get(key);
+    if (value) selection.set(key, value);
+  }
+  const back = new URLSearchParams(selection);
+  back.set("coverage", "all");
+  element("back").href = "/archive/spectrum?" + back;
+  const status = element("status");
+  const search = element("search");
+  const choice = element("choice");
+  const kind = element("kind");
+  const rows = element("rows");
+
+  function add(parent, tag, text = "") {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+
+  function httpsUrl(value) {
+    return typeof value === "string" && value.startsWith("https://") ? value : "";
+  }
+
+  function selectOptions(select, records, field) {
+    for (const value of [...new Set(records.map(roll => roll[field]).filter(Boolean))].sort())
+      add(select, "option", value).value = value;
+  }
+
+  function render(rolls) {
+    const query = search.value.trim().toLowerCase();
+    const results = rolls.filter(roll =>
+      (!choice.value || String(roll.choice) === choice.value) &&
+      (!kind.value || String(roll.kind) === kind.value) &&
+      [roll.number, roll.date, roll.measure, roll.title, roll.kind, roll.choice, roll.vp]
+        .join(" ").toLowerCase().includes(query)
+    );
+    const fragment = document.createDocumentFragment();
+    for (const roll of results) {
+      const row = add(fragment, "tr");
+      const number = add(row, "td");
+      const url = httpsUrl(roll.url);
+      if (url) add(number, "a", "Roll " + roll.number).href = url;
+      else number.textContent = roll.number ?? "—";
+      add(row, "td", roll.date || "—");
+      const question = add(row, "td");
+      add(question, "p", roll.title || roll.measure || "—");
+      const context = [roll.measure !== roll.title && roll.title && roll.measure, roll.kind].filter(Boolean);
+      if (roll.vp) context.push("Vice presidential tie-break · " + roll.vp);
+      if (context.length) add(question, "small", context.join(" · "));
+      add(row, "td", roll.choice || "—");
+    }
+    rows.replaceChildren(fragment);
+    element("rolls").hidden = !results.length;
+    status.textContent = !rolls.length
+      ? "No historical votes are available for this member in the selected Congress."
+      : results.length
+        ? results.length.toLocaleString() + " of " + rolls.length.toLocaleString() + " roll calls"
+        : "No votes match these filters.";
+  }
+
+  async function load() {
+    if (selection.size !== 3) {
+      status.textContent = "Select a historical member in the spectrum to see their votes.";
+      return;
+    }
+    try {
+      const reply = await fetch("/archive/historical.json?" + selection);
+      if (reply.status === 404) {
+        status.textContent = "No historical member record was found for this selection.";
+        return;
+      }
+      if (!reply.ok) throw Error(reply.status);
+      const record = await reply.json();
+      const chamber = record.chamber === "senate" ? "Senate" : "House";
+      element("period").textContent = "U.S. " + chamber + " · Congress " + record.congress + " · Voteview";
+      element("member").textContent = record.name;
+      document.title = record.name + " · Historical votes · Spectrums";
+      const affiliation = [record.party, record.state].filter(Boolean).join(" · ");
+      if (affiliation) {
+        element("affiliation").textContent = affiliation;
+        element("affiliation").hidden = false;
+      }
+      const source = httpsUrl(record.voteview_url);
+      if (source) {
+        element("voteview").href = source;
+        element("source").hidden = false;
+      }
+      selectOptions(choice, record.rolls, "choice");
+      selectOptions(kind, record.rolls, "kind");
+      search.addEventListener("input", () => render(record.rolls));
+      choice.addEventListener("change", () => render(record.rolls));
+      kind.addEventListener("change", () => render(record.rolls));
+      render(record.rolls);
+      element("controls").hidden = !record.rolls.length;
+    } catch {
+      status.textContent = "Could not load historical votes. Reload the page to try again.";
+    }
+  }
+
+  load();
+</script>
+</html>

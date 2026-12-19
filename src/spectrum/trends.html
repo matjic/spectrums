@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>House voting trends · Spectrums</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+<style>
+  .intro{padding-bottom:16px}
+  h2{font-size:clamp(26px,3vw,36px);margin:0 0 12px}
+  p{max-width:830px;margin:8px 0}
+  section{margin:25px 0}
+  .controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;border-block:1px solid var(--line);padding:12px 0}
+  select{font:inherit;background:white;color:inherit;padding:7px;border:1px solid #81928a;border-radius:5px;max-width:100%}
+  .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0}
+  .chart{background:white;border:1px solid var(--line);border-radius:8px;padding:16px}
+  .chart h3{font-size:23px}
+  .bars{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;margin-top:14px}
+  .bars button{padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;font:12px system-ui;font-variant-numeric:tabular-nums}
+  .bars button[aria-pressed=true]{background:#f7e6bc;border-radius:4px}
+  .shaft{display:flex;align-items:flex-end;height:114px;width:100%;justify-content:center;border-bottom:1px solid var(--line)}
+  .shaft i{width:72%;background:var(--teal);border-radius:3px 3px 0 0}
+  .chart:nth-child(2) i{background:var(--rust)}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  td,th{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child,th:first-child{text-align:left}
+  .scroll{overflow:auto}
+  .detail{background:white;border:1px solid var(--line);padding:20px;border-radius:8px}
+  .detail h2{margin-top:8px}
+  summary{cursor:pointer;color:var(--teal)}
+  details{margin:18px 0}
+  @media(max-width:900px){.charts{grid-template-columns:1fr}}
+  @media(max-width:500px){.chart,.detail{padding:10px}.bars button{font-size:10px}.year{writing-mode:vertical-rl}.bars{gap:0}}
+</style>
+<header><!--nav--><a href="/archive/spectrum">House spectrum ↗</a><!--/nav--></header>
+<main>
+<div class="intro">
+  <div class="label">U.S. House · 2001–2026 · December 17, 2026 snapshot</div>
+  <h1>How House voting changed</h1>
+  <p id="overview">Compare how much of House passage voting varied between parties and how much the first voting component captures.</p>
+</div>
+<div class="controls">
+<label>Passage votes <select id="scope"><option value="all">All qualifying votes</option><option value="ordinary">Exclude suspension motions</option></select></label>
+<label>Congress <select id="period"></select></label>
+</div>
+<p class="note">Select a bar for the details below. Each year marks the start of a Congress. Bar heights run from 0 to 100%.</p>
+<div id="charts" class="charts"></div>
+<section class="detail" id="detail" aria-live="polite">Loading analysis…</section>
+<section>
+<h2>What happens beyond the first component?</h2>
+<p id="components-summary">Compare the shares of vote variation captured by components 2 and 3 with and without suspension motions.</p>
+<p class="note">The table uses all affiliations and no party adjustment. The last two columns show how closely the same members’ scores matched across separate bill samples, allowing an axis to flip.</p>
+<div class="scroll"><table><thead><tr><th>Years</th><th>Bills</th><th>PC1</th><th>PC2</th><th>PC3</th><th>PC2 repeatability</th><th>PC3 repeatability</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<details><summary>Methods and limitations</summary>
+<p>We use the latest recorded House passage decision for each bill and keep roll calls with at least 5% of yes and no votes on the minority side. The sample includes every member with at least one yes or no vote on a retained roll call. The procedure filter removes suspension votes and keeps the same members. Each component is refitted on the retained bills. The 119th is incomplete.</p>
+<p>The party comparison uses observed Democratic and Republican yes and no votes, with affiliation recorded at the vote. Each bill’s total squared deviations from its pooled yes rate split into differences between the party means and dispersion within each party. We pool the sums over bills. The yes-rate gap averages the absolute difference between parties equally across bills. Cohesion counts the share of each party’s votes on its majority side, including the member in the tally and excluding ties.</p>
+<p>For PCA we center each bill across all eligible voters and replace missing deviations with zero. Party R² compares the two parties’ mean component scores to total score variation among Democrats and Republicans using their latest eligible affiliation. It is a separate measure from the between-party share of votes.</p>
+<p>Repeatability is the median absolute member-score correlation over seven deterministic splits of bills. Near-equal components can exchange places. Similar proposals can appear in both halves. The split check tests consistency within a Congress. It cannot show whether two Congresses measure the same thing or establish what caused a change.</p>
+<p><a href="/archive/spectrum/trends.json">Full results including strongest bill weights by ID</a></p>
+</details>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const pct=x=>(100*x).toFixed(1)+"%";
+const years=c=>(2001+2*(c-107))+"–"+(2002+2*(c-107));
+const cell=(parent,tag,text)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+async function start(){
+  const response=await fetch("/archive/spectrum/trends.json");
+  if (!response.ok) throw new Error(response.status);
+  const data=await response.json();
+  const first=data[0], last=data.at(-1);
+  $('overview').textContent="Party differences accounted for "+pct(first.party.between_share)+" of Democratic and Republican vote variation in "+years(first.congress)+" and "+pct(last.party.between_share)+" in "+years(last.congress)+" so far.";
+  const example=data.find(row=>row.congress===118);
+  if (example) {
+    const [, second, third]=example.plain.variance;
+    const [, ordinarySecond, ordinaryThird]=example.ordinary.plain.variance;
+    $('components-summary').textContent="In 2023–24, components 2 and 3 accounted for "+pct(second)+" and "+pct(third)+" of vote variation. With suspension motions excluded, their shares were "+pct(ordinarySecond)+" and "+pct(ordinaryThird)+".";
+  }
+  for(const r of data) $('period').add(new Option(years(r.congress),r.congress));
+  $('period').value="118";
+  function select(c){
+    $('period').value=c;
+    for(const b of document.querySelectorAll(".bars button")) b.setAttribute("aria-pressed",String(b.value===String(c)));
+    const r=data.find(row=>row.congress===Number(c)),v=$('scope').value==='all'?r:r.ordinary;
+    const panel=$('detail'),p=v.party,m=v.plain;
+    panel.replaceChildren();
+    cell(panel,"small",r.congress+"th Congress · "+r.members+" members · "+v.bills+" bills");
+    cell(panel,"h2",years(r.congress));
+    cell(panel,"p","The parties’ yes rates differed by "+(100*p.gap).toFixed(1)+" percentage points on average. Democrats voted with their party majority "+pct(p.d_cohesion)+" of the time and Republicans "+pct(p.r_cohesion)+".");
+    cell(panel,"p","Party affiliation accounted for "+pct(m.party_r2[0])+" of the differences in members’ first-component scores, "+pct(m.party_r2[1])+" on the second and "+pct(m.party_r2[2])+" on the third.");
+    if(v===r)cell(panel,"p","Suspension motions made up "+pct(1-r.ordinary.bills/r.bills)+" of bills and "+pct(m.suspension_share[1])+" of the second component’s squared weights.");
+    for(const i of [1,2]){
+      const line=cell(panel,"p","Strongest PC"+(i+1)+" bills by absolute weight  ·  ");
+      m.bills[i].forEach((id,j)=>{if(j)line.append(" · ");cell(line,"a",id.split("-").slice(1).join(" ").toUpperCase()).href="/archive/ideas?bill="+encodeURIComponent(id)});
+    }
+    cell(panel,"a","Open the full spectrum for "+years(r.congress)+" ↗").href="/archive/spectrum?types=passage&congress="+c;
+  }
+  function draw(){
+    $('charts').replaceChildren();$('rows').replaceChildren();
+    const rows=data.map(r=>[$('scope').value==='all'?r:r.ordinary,r.congress]);
+    for(const [title,get] of [["Vote variation between parties",r=>r.party.between_share],["Variation on the first component",r=>r.plain.variance[0]]]){
+      const chart=cell($('charts'),"div","");chart.className="chart";cell(chart,"h3",title);
+      const bars=cell(chart,"div","");bars.className="bars";
+      for(const [r,c] of rows){
+        const b=cell(bars,"button",Math.round(get(r)*100)+"%");b.value=c;
+        b.title=years(c)+" · "+pct(get(r));b.setAttribute("aria-label",title+" · "+b.title);
+        const track=cell(b,"span","");track.className="shaft";cell(track,"i","").style.height=pct(get(r));
+        cell(b,"span",years(c).slice(0,4)).className="year";b.onclick=()=>select(c);
+      }
+    }
+    for(const [r,c] of rows){
+      const tr=cell($('rows'),"tr","");
+      for(const value of [years(c),r.bills,...r.plain.variance.map(pct),...r.plain.stability.slice(1).map(x=>x.toFixed(2))])cell(tr,"td",value);
+    }
+    select($('period').value);
+  }
+  $('scope').onchange=draw;$('period').onchange=()=>select($('period').value);draw();
+}
+start().catch(()=>{$('detail').textContent="Could not load the voting analysis."});
+</script>
+</html>

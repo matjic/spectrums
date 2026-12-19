@@ -1,0 +1,27 @@
+[package]
+name = "spectrums"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+csv = "1"
+serde = { version = "1", features = ["derive", "rc"] }
+quick-xml = { version = "0.38", features = ["serialize","overlapped-lists","escape-html"] }
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "migrate", "macros", "json"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+sha2 = "0.10"
+subtle = "2"
+getrandom = "0.2"
+regex = "1"
+percent-encoding = "2"
+anyhow = "1"
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std","serde"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+serde_yaml = "0.9.34"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

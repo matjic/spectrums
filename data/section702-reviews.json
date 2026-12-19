@@ -1,0 +1,910 @@
+{
+  "source_url": "https://www.govinfo.gov/content/pkg/CREC-2024-04-12/html/CREC-2024-04-12-pt1-PgH2328.htm",
+  "source_sha256": "0ad361c2598f12af1cf4147bc33f20bfacd9581d29bf0097e96f7c79342258db",
+  "decisions": [
+    {
+      "ordinal": 1,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 19 is a unanimous-consent request to revise and extend remarks and insert material.",
+      "turn_sha256": "2d31a769e148108c5ad8ceae4646c2c8621ac1f967420e3b6cd0a324bb5a2498"
+    },
+    {
+      "ordinal": 2,
+      "status": "approved",
+      "member_id": "T000463",
+      "summary": "Turner said H.R. 7888 would restrict FBI access to foreign intelligence and penalize misuse. He argued that the Biggs-Jayapal warrant requirement would impede efforts to identify recruitment by foreign adversaries.",
+      "note": "Floor line 52 opens Turner’s general-debate remarks. The Ohio identification matches the Turner entry in roll 114. The recruitment examples illustrate his prediction about the warrant amendment.",
+      "turn_sha256": "2eb12832a328a2b93bf572977a71f066c9048884187694895e4223733ae164d0"
+    },
+    {
+      "ordinal": 3,
+      "status": "approved",
+      "member_id": "H001047",
+      "summary": "Himes urged passage of H.R. 7888, saying it would preserve Section 702 and codify safeguards against FBI misuse. He opposed the Biggs amendment, arguing that its warrant requirement went beyond the oversight board’s proposal and that its emergency exceptions would be difficult to use.",
+      "note": "Floor line 151 contains Himes’s explicit bill and amendment positions and his comparison to the oversight board. Himes matches the Connecticut entry in roll 114.",
+      "turn_sha256": "af32a2a14e8498a138c0b5f300279e1308f209ab11e6271a1ed330f735394e64"
+    },
+    {
+      "ordinal": 4,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 232 only yields three minutes to Wenstrup.",
+      "turn_sha256": "3ce19784585303d5ac407b7289cc8862404e697bd34c9f145944de47e8a5dece"
+    },
+    {
+      "ordinal": 5,
+      "status": "approved",
+      "member_id": "W000815",
+      "summary": "Wenstrup supported H.R. 7888 and its reforms responding to intelligence abuses. He argued that requiring a warrant for a query of previously collected foreign intelligence could delay efforts to identify a threat to an American.",
+      "note": "Floor lines 232–278 identify Wenstrup of Ohio, matching roll 114. His examples involving threats to Americans are hypothetical.",
+      "turn_sha256": "b04c56ff4e2d077a408dd88e3e9d02e1cf67abedb463bf38a8db734d1d34da2b"
+    },
+    {
+      "ordinal": 6,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 279 asks the Chair how much time Wenstrup has left.",
+      "turn_sha256": "857210d538eb18fd54d38e9028db81d26e507cf6f1bc81d91a732cc639bcb1b7"
+    },
+    {
+      "ordinal": 7,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 282 resumes Wenstrup’s remarks after a time check and restates the distinction between a query and an investigation covered in turn 5.",
+      "turn_sha256": "c3e7ea613071c7326755537e23163d973b277ee81434a463e7fd2ae7baaa803e"
+    },
+    {
+      "ordinal": 8,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 285 yields time to Pelosi and introduces her committee background.",
+      "turn_sha256": "61d209491bb447372f6fd62f2c58faef74dfec17dfd51a248208730ed9e5ab20"
+    },
+    {
+      "ordinal": 10,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 331 only yields one minute to Crawford.",
+      "turn_sha256": "17025dd2f7a17d8da42b3ce7cda43de724debbcf32a45ca1aa7ec73fe723d737"
+    },
+    {
+      "ordinal": 11,
+      "status": "approved",
+      "member_id": "C001087",
+      "summary": "Crawford urged reauthorization of Section 702, citing its reported use against terrorist threats, fentanyl trafficking and cyberattacks. He said existing warrant requirements already protect U.S. persons.",
+      "note": "The Arkansas introduction at floor line 331 and Crawford’s remarks beginning at line 333 match the Arkansas entry in roll 114. His closing request addresses Section 702 reauthorization.",
+      "turn_sha256": "becd3101a615984bc9cb258984fd73b2cd8c933872716f4df2accb4f77b96ce2"
+    },
+    {
+      "ordinal": 12,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 365 only yields one minute to Johnson of Georgia.",
+      "turn_sha256": "f710f1a69fc1dbcac0b4ccd54795d03a5f2644b1789436d3e47969d7024a320b"
+    },
+    {
+      "ordinal": 13,
+      "status": "approved",
+      "member_id": "J000288",
+      "summary": "Johnson of Georgia supported reauthorizing Section 702, arguing that letting it lapse would expose Americans to future attacks. He said the authority could have helped the FBI prevent the September 11 attacks had it been in place then.",
+      "note": "Floor line 367 expressly identifies Johnson of Georgia, matching Johnson (GA) in roll 114. His September 11 example is counterfactual.",
+      "turn_sha256": "1c0d30d95ddec5673aff58214dce3a9c5d46bd8663b6ba666d60f0072f7d39a0"
+    },
+    {
+      "ordinal": 14,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 390 only asks the Chair for the remaining time.",
+      "turn_sha256": "009afbc07e0f56db0aa64fc328e76f454706bf82fe68543c921eb2bcb9ba778c"
+    },
+    {
+      "ordinal": 15,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 393 only yields time to LaHood.",
+      "turn_sha256": "359342230073f7493e0f5d2442876db35d77354931a81294d3d33a363e4c22df"
+    },
+    {
+      "ordinal": 16,
+      "status": "approved",
+      "member_id": "L000585",
+      "summary": "LaHood supported H.R. 7888, saying its FBI reforms would help prevent misuse while preserving Section 702 for targeting foreign threats. He entered a letter from former national security officials supporting the bill and raising concerns about the warrant amendment.",
+      "note": "The Illinois introduction at floor line 393 matches LaHood in roll 114. Lines 395–438 contain LaHood’s remarks. The inserted letter begins with the date after those remarks.",
+      "turn_sha256": "79f3547583daf9b0d906a39b50fae33c167eef4725bea33a9ecd5ae9b1ccd610"
+    },
+    {
+      "ordinal": 18,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 478 yields time to Crow and introduces his military background.",
+      "turn_sha256": "c52e3a61b73b6e266d9d15ad507b5c03f02db3892bee7f453a829361c26767f3"
+    },
+    {
+      "ordinal": 20,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 511 only yields time to Crenshaw.",
+      "turn_sha256": "b7b478ee71be8de4f65a15c1d332f1893d0611047964d2517a8e4b0fb58a1602"
+    },
+    {
+      "ordinal": 22,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 544 only asks the Chair for the remaining time.",
+      "turn_sha256": "a6609c39453f47607b1f70fd8ccd86af74cfcfa658f92c4512640166599878ee"
+    },
+    {
+      "ordinal": 23,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 546 only yields time to Houlahan.",
+      "turn_sha256": "dba5cac50d0b384ce6607e6ca9644ccf11b0792b16d460901a6183feae1b16e7"
+    },
+    {
+      "ordinal": 25,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 575 yields time to Rutherford and describes Rutherford’s position in the introduction.",
+      "turn_sha256": "37eff3ba4b566999fa3ecd41908320d1a9669d803f57a534efc21854b68fe121"
+    },
+    {
+      "ordinal": 26,
+      "status": "approved",
+      "member_id": "R000609",
+      "summary": "Rutherford supported H.R. 7888 and opposed the warrant amendment. He argued that requiring a probable-cause warrant to search lawfully collected data would restrict access to intelligence and weaken Section 702.",
+      "note": "Floor lines 575–597 identify Rutherford of Florida, matching roll 114. The remarks answer the Section 702 warrant proposal discussed in general debate.",
+      "turn_sha256": "1f7af16e8758e2a3d08eadd0c49905bf47b2227c6ad86b3936336bcb2e037f91"
+    },
+    {
+      "ordinal": 27,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Floor line 598 only yields time to Goldman.",
+      "turn_sha256": "c3e6aecd28a4b723f5c2195f7702a7428f2089950a82d0aa7395cf0ff34cefb7"
+    },
+    {
+      "ordinal": 29,
+      "status": "approved",
+      "member_id": "H001047",
+      "summary": "Himes urged members to vote for final passage even if their preferred amendment failed. He warned that adopting the Biggs warrant amendment would harm national security.",
+      "note": "Closing appeal to support passage regardless of amendments. The imperative near the end is rhetorical, not an endorsement of the Biggs amendment.",
+      "turn_sha256": "5450b8db84e3e0323aba8ddb1b1a37a12229b546ddce3643db89518609c2254c"
+    },
+    {
+      "ordinal": 30,
+      "status": "approved",
+      "member_id": "J000289",
+      "summary": "Jordan urged the House to add the Biggs warrant amendment to H.R. 7888, citing improper FBI Section 702 queries and asking how many past queries would fall outside the amendment’s exceptions.",
+      "note": "The question about how many queries the exceptions would cover distinguishes this warrant argument.",
+      "turn_sha256": "bef51e499d7c0e927ebd180dafb2b64c20f4b6f40a57c28106eef8b01edb7dd9"
+    },
+    {
+      "ordinal": 31,
+      "status": "approved",
+      "member_id": "N000002",
+      "summary": "Nadler urged a vote against H.R. 7888 unless the House adopted a probable-cause warrant requirement for searches of Americans’ communications. He cited exceptions for victim consent, cybersecurity and emergencies.",
+      "note": "General debate explanation identifies specific exceptions and why incidental collection matters.",
+      "turn_sha256": "d83bf7e83b60a71ff223cd3d72e35e84cf1bbcf5b95dc0878cf94e6fb99c49b5"
+    },
+    {
+      "ordinal": 32,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields time to McClintock.",
+      "turn_sha256": "38224bf3592143ed7ff4579544b4dc382016c71217f5d1ca6f4499536999cc36"
+    },
+    {
+      "ordinal": 33,
+      "status": "approved",
+      "member_id": "M001177",
+      "summary": "McClintock argued that the safeguards in H.R. 7888 relied too heavily on agencies policing themselves and called for an independent judge to review probable cause before searches of Americans’ records.",
+      "note": "Distinct argument about internal agency oversight and the role of independent judges.",
+      "turn_sha256": "df68c7649df40dd60cd520531640f8118fbd5c47866986b82f9129d8ac5d2c3d"
+    },
+    {
+      "ordinal": 34,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields time to Jayapal.",
+      "turn_sha256": "b3e47ba5df9580d4ef0f7cd2075c8c96885d35caa88fb4f43a3e67c74cd1781a"
+    },
+    {
+      "ordinal": 36,
+      "status": "approved",
+      "member_id": "J000289",
+      "summary": "Jordan said the Biggs warrant amendment to H.R. 7888 was consistent with the majority recommendation of the Privacy and Civil Liberties Oversight Board.",
+      "note": "Identifies a specific oversight board recommendation before yielding time.",
+      "turn_sha256": "1cf4119836919d7e7fe1603a798633ee30decb03de6ecd9c1c8fd8b11891af33"
+    },
+    {
+      "ordinal": 37,
+      "status": "approved",
+      "member_id": "V000133",
+      "summary": "Van Drew said he would withhold support for H.R. 7888 without a warrant requirement and questioned the bill’s separate protections for members of Congress.",
+      "note": "Adds a distinct objection to separate protections for lawmakers.",
+      "turn_sha256": "bf1c2a3447c35ec5bcc8d7896ee2274cd840c2ceb5b98b6282528d71f949388d"
+    },
+    {
+      "ordinal": 38,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields time to Jackson Lee.",
+      "turn_sha256": "3d3dc2ef4c3e70c4089f3049cb8f605e3012e62adc7a1b524b8f6cb6b0470356"
+    },
+    {
+      "ordinal": 39,
+      "status": "approved",
+      "member_id": "J000032",
+      "summary": "Jackson Lee argued for retaining Section 702 with stronger safeguards against warrantless surveillance of Americans. She cited the FBI’s surveillance of Martin Luther King Jr.",
+      "note": "Retains her distinct historical argument for safeguards while leaving the detailed amendment argument to turn 42.",
+      "turn_sha256": "46f9ec7b70c873cda0277420edc0e37096002c462d0eb28cff418b39d4ae1652"
+    },
+    {
+      "ordinal": 40,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields additional time to Jackson Lee.",
+      "turn_sha256": "6d957be5274f58c23722d7d3f218f0937b9698719b3d9d55b46a9fc1d3cbd23f"
+    },
+    {
+      "ordinal": 41,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Repeats the collection examples covered by turn 42 and introduces a letter listing supporters.",
+      "turn_sha256": "c029907a91e3e7a58552e61f292979527832d773ab7f1cfa031e50817a10f5c9"
+    },
+    {
+      "ordinal": 42,
+      "status": "approved",
+      "member_id": "J000032",
+      "summary": "Jackson Lee urged adoption of the Cline–Jackson Lee amendment to bar the NSA from resuming collection of communications that reference a surveillance target but are neither to nor from that target.",
+      "note": "Full amendment statement explains how the practice swept up domestic communications and covers the argument repeated in turn 89.",
+      "turn_sha256": "049d1d268da1e2277900a016196835b51745b7201788eb6705c1cbe768d5e6a0"
+    },
+    {
+      "ordinal": 43,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields time to Self.",
+      "turn_sha256": "63ab9efff72a23250e5b62a5d33c138065f761c2b1de60b9684fde257515d31f"
+    },
+    {
+      "ordinal": 45,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Reserves the balance of debate time.",
+      "turn_sha256": "56cf0c893d17845976cd8d996ebf36667ccb5b7e0b3aa9be0cb822a7251fb5c8"
+    },
+    {
+      "ordinal": 46,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields time to Fitzgerald.",
+      "turn_sha256": "e93caf48199c85fe3b6de27fb60a8960f303845f2f743a728dff81ee8f91b279"
+    },
+    {
+      "ordinal": 48,
+      "status": "approved",
+      "member_id": "N000002",
+      "summary": "Nadler cited an intelligence review group’s recommendation and earlier bipartisan House votes in support of the Biggs warrant amendment to H.R. 7888.",
+      "note": "Gives distinct evidence of earlier expert and congressional support.",
+      "turn_sha256": "1e78e3395c06caf021b332ab01ea00193116bad385831b291957ea61d0620583"
+    },
+    {
+      "ordinal": 49,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Announces readiness to close and reserves the balance of time.",
+      "turn_sha256": "4286188d3a7a03b425c1a9f562a8ae1250611dfa227002fd5607928f3bab24ae"
+    },
+    {
+      "ordinal": 50,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Restates the warrant requirement as a condition for supporting reauthorization, which turn 31 covers in detail.",
+      "turn_sha256": "f0c6b7e84c8b306d4b428680b62a2116e132345ac954f7fe4ac0bd30ec7777f1"
+    },
+    {
+      "ordinal": 51,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Thanks participants and reiterates the warrant amendment and judicial oversight arguments covered in turn 30.",
+      "turn_sha256": "b6bcf0867531999b5c76620b7f3875e8c4ae6c42eed4ad8b26ae128ad7075f4b"
+    },
+    {
+      "ordinal": 52,
+      "status": "approved",
+      "member_id": "C001072",
+      "summary": "Carson urged passage of H.R. 7888 and highlighted its restrictions on Section 702 queries based solely on protected characteristics or aimed at suppressing political speech.",
+      "note": "Distinct affirmative case for the base bill with specific anti-profiling and speech protections.",
+      "turn_sha256": "bb62eee5860be5c7146eb9d248da6425056acfe7e711d46bcb99d119d15d52b2"
+    },
+    {
+      "ordinal": 53,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Introduces the Biggs amendment at the desk without substantive remarks.",
+      "turn_sha256": "48244d48e2209a1ac72c097a841be356b16ead17b6f86d491b42c16d79464885"
+    },
+    {
+      "ordinal": 55,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Claims debate time in opposition to the Biggs amendment without giving reasons.",
+      "turn_sha256": "02bb872d8fa2a617307c2dd8f3b4fbd12e720ae9348cc5e9c8a7f1ff30d56cc9"
+    },
+    {
+      "ordinal": 57,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields debate time to Nadler for the Biggs amendment.",
+      "turn_sha256": "cbbaa1398a4f693a4362529848d18f80daaf88ae16a63c1a695371a6c6cec957"
+    },
+    {
+      "ordinal": 59,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields debate time to Himes for the Biggs amendment.",
+      "turn_sha256": "d5c04cd59caeb132be1dd57f59013e5fc7fc0becb888661eac600882af10c93b"
+    },
+    {
+      "ordinal": 61,
+      "status": "approved",
+      "member_id": "B001302",
+      "summary": "Andy Biggs defended his warrant amendment by distinguishing direct surveillance under FISA Title I from searches for Americans’ communications incidentally collected under Section 702.",
+      "note": "The rebuttal adds an explicit comparison between direct collection and later queries in response to Turner.",
+      "turn_sha256": "6055e7e53cec2e419d5e2d01db71b8295b74cf00ae4032143d68c1ca5b0363df"
+    },
+    {
+      "ordinal": 62,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Repeats Turner’s recruitment and foreign-target objections to the Biggs amendment from turn 56.",
+      "turn_sha256": "25fe19359b6bfe6382e97a21ca5cede663b85f7c13bf38155667347407941fdc"
+    },
+    {
+      "ordinal": 63,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Asks how much debate time remains.",
+      "turn_sha256": "b977456ba9553181b732d710414624a2a4a41076fd17986d70dcad585be16667"
+    },
+    {
+      "ordinal": 64,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields debate time to Jordan for the Biggs amendment.",
+      "turn_sha256": "b43c0e5dd314f30720e129b7730b092336a03cddd1d305337cc4e9e93195f976"
+    },
+    {
+      "ordinal": 66,
+      "status": "approved",
+      "member_id": "B001302",
+      "summary": "Andy Biggs argued that the administration’s examples of Section 702 successes showed the value of monitoring foreign targets and offered no examples of useful information from warrantless searches for Americans’ communications. He urged support for his warrant amendment.",
+      "note": "Adds a distinct rebuttal about the evidence the administration cited to defend warrantless queries.",
+      "turn_sha256": "d0325714fc9ba0afe3c532031751455d3fc1021295b95e12b5891c37f6603164"
+    },
+    {
+      "ordinal": 67,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Requests a recorded vote on the Biggs amendment.",
+      "turn_sha256": "3810ff7be564816e1b58b8fe195d2baf9ed5e4123d6febe92a8aa46328165e02"
+    },
+    {
+      "ordinal": 68,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Introduces the Roy amendment at the desk without substantive remarks.",
+      "turn_sha256": "ff17dc582d06df1fdd59f718ff7d1976d3a8b565bf889359d687c01e69598031"
+    },
+    {
+      "ordinal": 69,
+      "status": "approved",
+      "member_id": "R000614",
+      "summary": "Roy said his amendment would require quarterly FBI query counts beginning within a year of its effective date. It would also let designated congressional officials or their staff attend proceedings of the surveillance court and its court of review.",
+      "note": "Introduces the Roy amendment’s reporting and court-access provisions, both confirmed in the amendment text.",
+      "turn_sha256": "45841ea93bf68061c5aac293a402d40f21b91ee28c3f2866f3ef6bce2b65a94c"
+    },
+    {
+      "ordinal": 70,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Announces opposition to the Roy amendment before separately giving reasons in turn 71.",
+      "turn_sha256": "c817dd12f3d96596fbe822b3fd14d03366cee69de682a5d625b3e204f1c4f331"
+    },
+    {
+      "ordinal": 71,
+      "status": "approved",
+      "member_id": "T000463",
+      "summary": "Mike Turner opposed the Roy oversight amendment, arguing that the underlying bill already required the surveillance court to send hearing transcripts to the congressional committees with jurisdiction.",
+      "note": "Provides a distinct rationale for opposing Roy’s court-access provision. His renewed objections to the Biggs warrant amendment repeat earlier remarks.",
+      "turn_sha256": "817b4950b12996a81ecca38505aeb3f8b86c86cc6d6bb2159514dbad1209d069"
+    },
+    {
+      "ordinal": 72,
+      "status": "approved",
+      "member_id": "R000614",
+      "summary": "Chip Roy argued that past Section 702 query abuses and intelligence agencies’ resistance to scrutiny showed why Congress needed the reporting and court oversight in his amendment.",
+      "note": "Adds a rationale for the Roy amendment grounded in past query abuses and resistance to congressional scrutiny.",
+      "turn_sha256": "31bf18b29e358c8727b63712833e6e4cf64e136afc95e9fa7565c2248a6e7220"
+    },
+    {
+      "ordinal": 73,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Restates Turner’s foreign-target objection to the Biggs warrant amendment and closes by urging votes against both amendments, without adding a distinct reason to oppose the Roy oversight amendment.",
+      "turn_sha256": "d371a666127d042a1186833e1ff2913ea2c852b93d10081f5d06c2f29e63a39d"
+    },
+    {
+      "ordinal": 74,
+      "status": "approved",
+      "member_id": "R000614",
+      "summary": "Chip Roy clarified that his amendment addressed reporting, then defended the Biggs Section 702 warrant amendment. He disputed estimates of the judges needed, citing the small share of queries he expected to return matches and the warrant amendment’s exceptions.",
+      "note": "Makes a distinct rebuttal to the estimated judicial workload of the Biggs warrant proposal during debate on the Roy oversight amendment.",
+      "turn_sha256": "9e714ec13e938bd84850686dbe268a5e52cc845caf12c819ea9fc460789ca990"
+    },
+    {
+      "ordinal": 75,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Requests a recorded vote on the Roy amendment.",
+      "turn_sha256": "3810ff7be564816e1b58b8fe195d2baf9ed5e4123d6febe92a8aa46328165e02"
+    },
+    {
+      "ordinal": 76,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Introduces the Cline amendment at the desk without substantive remarks.",
+      "turn_sha256": "d5f5b486395f9e87e0cc702f4a3c2b24dc48939132ff419e3244669ac5d10634"
+    },
+    {
+      "ordinal": 77,
+      "status": "approved",
+      "member_id": "C001118",
+      "summary": "Cline backed Amendment No. 3 to bar collection of communications that refer to a target’s identifier but are neither to nor from that target. He cited a surveillance court finding about domestic communications swept up in past collection.",
+      "note": "Sponsor explains the ban and cites the court finding as his rationale.",
+      "turn_sha256": "4319349842781f2781f6d3c175005331204383a821f265ce39192febcbd24d85"
+    },
+    {
+      "ordinal": 78,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Brief endorsement and yield repeat the case for codifying the ban that Jackson Lee makes in turn 42.",
+      "turn_sha256": "e08e84841a0c5b33515f06573fa014dddbafbd5cc655a2e928de1a5d3b92cc53"
+    },
+    {
+      "ordinal": 79,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Himes repeats the endorsement and civil liberties point in his fuller remarks at turn 87.",
+      "turn_sha256": "600a921c498d52fcdc119079ff1da9b3979d4df4ebf97f8fecb5b9aa911b1206"
+    },
+    {
+      "ordinal": 80,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields to Himes.",
+      "turn_sha256": "1e8c77d4bd3d40507aeb71d8e7f166705d0cb681710e974259f0964bec038a63"
+    },
+    {
+      "ordinal": 81,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Specifies the time yielded to Himes.",
+      "turn_sha256": "6cbda36b73ddedd02e88be8c7fd7c772a958efe894e4747de923a1ca5f39fa3d"
+    },
+    {
+      "ordinal": 82,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Clarifies who controls the time.",
+      "turn_sha256": "93ce5d7c6cc69b43fea70312a618de4c7a0f74628c29638bd18d0119aa905acb"
+    },
+    {
+      "ordinal": 83,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Restates the yield to Himes.",
+      "turn_sha256": "c4daa573ed8cc1042d9ca5906002ce4fa6aa83cb5b931ecd7f4e5e30a497fa2e"
+    },
+    {
+      "ordinal": 84,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Proposes a transfer of time so Himes can speak.",
+      "turn_sha256": "3d86f75371dcf54bfa7dee7717c46526a8279bfe79db9a949ee47697730cca31"
+    },
+    {
+      "ordinal": 85,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Offers to yield back time so Himes can speak.",
+      "turn_sha256": "a0c8178ebbd9339cee466ec8651a5f8324f4d37324fec388c282131f1030fd83"
+    },
+    {
+      "ordinal": 86,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Formally yields one minute to Himes.",
+      "turn_sha256": "ab84aa9500162f1ba52661f59e44eccf725111dff065c06fc395dbf1029c4db0"
+    },
+    {
+      "ordinal": 87,
+      "status": "approved",
+      "member_id": "H001047",
+      "summary": "Jim Himes backed the Cline–Jackson Lee amendment, No. 3, citing the risk of sweeping up unrelated communications. He also argued that the Biggs–Jayapal warrant amendment, No. 1, did not address a constitutional requirement.",
+      "note": "Provides Himes’s complete endorsement and his technical and constitutional reasoning.",
+      "turn_sha256": "36035c1785133f1d9819a25f12b4d2f7bece3f1ca0ddb9e4e666587c13cd4891"
+    },
+    {
+      "ordinal": 88,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields time to Jackson Lee.",
+      "turn_sha256": "d370e10fcc9d9ff7a1ed1f341d0c55f908e59705537d1c7f0f27ee85e7b33a3e"
+    },
+    {
+      "ordinal": 89,
+      "status": "approved",
+      "member_id": "J000032",
+      "summary": "Jackson Lee submitted a joint letter with Cline listing organizations backing their amendment to prevent the resumption of Section 702 “abouts” collection.",
+      "note": "Retains the new letter and list of supporters. The surveillance history and legal argument repeat turn 42.",
+      "turn_sha256": "f6795fc274c7958b8588f0d8254a489b852e8b9629a247ac95d42e3b21d025af"
+    },
+    {
+      "ordinal": 90,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Claims opposition time before giving substantive remarks in turn 91.",
+      "turn_sha256": "19f824e51bf517800c3d446df160b0d926929c816d9149b8bae6a71ff2023bb2"
+    },
+    {
+      "ordinal": 91,
+      "status": "approved",
+      "member_id": "T000463",
+      "summary": "Turner opposed Amendment No. 3, arguing that a statutory ban on “abouts” collection was unnecessary because the NSA had already stopped the practice in 2017. He also opposed the separate Biggs–Jayapal warrant amendment.",
+      "note": "Records his specific objection to the ban. His opposition to the warrant amendment repeats earlier remarks.",
+      "turn_sha256": "df75ccd0ce56bdf798814929ec2530ce54c3f29da6f0d386f52b160f6b9d3aeb"
+    },
+    {
+      "ordinal": 92,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Announces that an amendment is at the desk.",
+      "turn_sha256": "1a7cad5221cbb9a979ade3dce52a867ea4580a8385a2715ef7218faafe1782a8"
+    },
+    {
+      "ordinal": 93,
+      "status": "approved",
+      "member_id": "C001120",
+      "summary": "Dan Crenshaw said his Amendment No. 4 would enable intelligence collection on foreign fentanyl supply chains, including suppliers of precursor chemicals and others who facilitate trafficking.",
+      "note": "Sponsor describes the scope and purpose of the proposed counternarcotics authority.",
+      "turn_sha256": "8fc89ff52928594a45cf50026f58c235e60f56969c5ebd1c22d27a735a6a1b9e"
+    },
+    {
+      "ordinal": 94,
+      "status": "approved",
+      "member_id": "H001085",
+      "summary": "Chrissy Houlahan backed the Crenshaw–Houlahan amendment, No. 4. She said it would address a gap in Section 702 certifications for foreign drug trafficking while leaving domestic policing authority unchanged.",
+      "note": "Cosponsor explains the certification gap and distinguishes the proposal’s effect on intelligence collection from domestic policing.",
+      "turn_sha256": "ead1984b16b999c111dd71e00194d031c8e13c6f36be0a416ca6a2070ffa0b65"
+    },
+    {
+      "ordinal": 95,
+      "status": "approved",
+      "member_id": "C001120",
+      "summary": "Dan Crenshaw said the Biggs–Jayapal warrant amendment, No. 1, would hinder the counternarcotics work contemplated by his Amendment No. 4 by requiring a warrant to query communications between foreign targets and contacts inside the United States.",
+      "note": "Retains the new argument about how the warrant proposal would affect counternarcotics collection and queries.",
+      "turn_sha256": "c116d8e9f732e3736069079f8b95c5168574037b35eeed403e4ae81838feb40b"
+    },
+    {
+      "ordinal": 96,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Claims opposition time before giving substantive remarks in turn 97.",
+      "turn_sha256": "0601fe187503462106db4b7bbee61033a015937b967d11825a44429e540d8c8f"
+    },
+    {
+      "ordinal": 97,
+      "status": "approved",
+      "member_id": "B001311",
+      "summary": "Dan Bishop opposed the Crenshaw–Houlahan amendment, No. 4. He argued that expanding the definition of foreign intelligence would erode the distinction between intelligence and criminal investigations, and cited an intelligence agency fact sheet describing existing use of Section 702 against fentanyl smuggling.",
+      "note": "Gives a distinct civil liberties argument and cites existing fentanyl-related collection as evidence.",
+      "turn_sha256": "61a40dcc08e87bb75809df58aeae48f0924efd14008e745e6a08258fec28a120"
+    },
+    {
+      "ordinal": 98,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields one minute to Roy.",
+      "turn_sha256": "86fe32748c8c64266f3de803a8785a0853dde99c742b33cf212e7cf24efbffe7"
+    },
+    {
+      "ordinal": 99,
+      "status": "approved",
+      "member_id": "R000614",
+      "summary": "Chip Roy opposed the Crenshaw–Houlahan amendment, No. 4, arguing that existing certification authority could cover fentanyl trafficking. He pointed to a reported release of a person on a watch list as a reason to question expanding government powers and called for a warrant requirement.",
+      "note": "Offers a distinct objection based on existing certification authority and connects it to his concerns about expanded powers.",
+      "turn_sha256": "4a22aa9c3b8644042169ec94558684ab9c082917360ae006749194fa73d29874"
+    },
+    {
+      "ordinal": 101,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Requests a recorded vote.",
+      "turn_sha256": "9ae53d75069c8c4956f2e6ac18daec890421a7f8270a10897ed8cd5e2b5bb59f"
+    },
+    {
+      "ordinal": 102,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Offers the amendment at the desk without discussing it.",
+      "turn_sha256": "47ab0d028dfdb71cacd837787ca05e62ddab0d25166fb162bb91b2e693303e7c"
+    },
+    {
+      "ordinal": 103,
+      "status": "approved",
+      "member_id": "W000823",
+      "summary": "Mike Waltz urged the House to adopt his foreign-national vetting amendment, arguing that broader use of Section 702 information would help agencies identify national security risks among visa applicants, prospective immigrants and people crossing the border illegally.",
+      "note": "Sponsor explains the intended scope and public safety rationale of amendment No. 5.",
+      "turn_sha256": "34762241db0c8ce365108f9838fa579ff3d07ac45560dec3e2d8afb7c9e90f37"
+    },
+    {
+      "ordinal": 104,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Procedural recognition to oppose, followed by Jordan’s substantive opposition in turn 105.",
+      "turn_sha256": "4ad5c6f4d0e295c4316ff31d51dab2eb068a3b05b44acb06ba7db43880b036e9"
+    },
+    {
+      "ordinal": 105,
+      "status": "approved",
+      "member_id": "J000289",
+      "summary": "Jim Jordan opposed the Waltz amendment, arguing that foreign-national vetting should proceed within existing authority and that expanding Section 702 would sweep up more Americans’ information without a warrant requirement for U.S. person searches.",
+      "note": "Gives a substantive civil liberties objection to amendment No. 5.",
+      "turn_sha256": "4779f1474851411d7ab1697ca7a8230d2387c8450fef2f7fbec50050970dba7e"
+    },
+    {
+      "ordinal": 106,
+      "status": "approved",
+      "member_id": "J000298",
+      "summary": "Pramila Jayapal opposed the Waltz amendment, arguing that it would expand warrantless surveillance and worsen immigration and visa backlogs for families, employers and travelers.",
+      "note": "Adds the effects she anticipated on immigration and visa processing.",
+      "turn_sha256": "61fd496963f5514299551a7a93eed3b436e61bc35d76ed0554d96da0f87d2f61"
+    },
+    {
+      "ordinal": 107,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields additional speaking time.",
+      "turn_sha256": "342811370c8123ac6073c1fff556af1206b0686a1593c53a38fe6928574d663e"
+    },
+    {
+      "ordinal": 108,
+      "status": "approved",
+      "member_id": "J000298",
+      "summary": "Pramila Jayapal urged a vote against the Waltz amendment and cited Privacy and Civil Liberties Oversight Board member Travis LeBlanc’s examples of FBI queries involving campaign donors, advocates and people who reported crimes.",
+      "note": "The floor HTML restores the block quotation and closing vote request omitted by the turn extract. The cited examples add detail distinct from her preceding remarks.",
+      "turn_sha256": "1c9654483acdcd0851e30db08ad9c7009f34998873b9bd2f03a5e5d438f827e7"
+    },
+    {
+      "ordinal": 109,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Repeats Jordan’s argument from turn 105 that expanding the database increases the need for a warrant.",
+      "turn_sha256": "1a011854e4e456b09713f65715175646e6014f928db0fb19d274651932090793"
+    },
+    {
+      "ordinal": 110,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Asks how much speaking time remains.",
+      "turn_sha256": "1733e88a610026257c7d4be38a49188b91df4e3cdc97164db12459bfd0032881"
+    },
+    {
+      "ordinal": 111,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Comments on colleagues’ agreement and yields time without adding an argument about the amendment.",
+      "turn_sha256": "718b8e9a6328d3ca5d3aae9510e71aea9020ee3cabfe2a924fec58dc486bae08"
+    },
+    {
+      "ordinal": 112,
+      "status": "approved",
+      "member_id": "T000463",
+      "summary": "Mike Turner defended the Waltz amendment, arguing that Section 702 information could reveal ties between people seeking entry into the United States and groups such as Hamas.",
+      "note": "Adds a concrete example of how the amendment could be used for vetting.",
+      "turn_sha256": "0091a678526eb0a90180d7977b77270155a88a12c3df961981ce16c9de6f979e"
+    },
+    {
+      "ordinal": 113,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Yields back remaining time.",
+      "turn_sha256": "df34d1d861d8c04dd86b1d250d8369a2e6e8d3d7ae88f8d59847560de3264969"
+    },
+    {
+      "ordinal": 114,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Requests a recorded vote without substantive remarks.",
+      "turn_sha256": "8bf3ad53c8230c84afbd78b100c91ef15a93ea0be14a438d8c7e71e1992b1d18"
+    },
+    {
+      "ordinal": 115,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Offers the amendment at the desk without discussing it.",
+      "turn_sha256": "490fb019e98e51e21e03757ad87e5f570e5d68040f47ffa8249ce1e132ccb53d"
+    },
+    {
+      "ordinal": 116,
+      "status": "approved",
+      "member_id": "T000463",
+      "summary": "Mike Turner said his electronic communication service provider amendment addressed a technical collection gap identified by the FISA court. He also urged rejection of the Biggs–Jayapal warrant amendment, arguing that it would hinder detection of foreign terrorist or espionage recruitment in the United States.",
+      "note": "Sponsor explains the purpose of amendment No. 6 and explicitly discusses the separate warrant amendment.",
+      "turn_sha256": "ac87d3e78ad2d7c21d894affa53343da3d5c6e92aa7767ee8e85c46c6f98f339"
+    },
+    {
+      "ordinal": 117,
+      "status": "approved",
+      "member_id": "B001302",
+      "summary": "Andy Biggs opposed the Turner amendment, arguing that its provider definition could require a wide range of businesses and landlords to assist Section 702 surveillance. He also said his warrant amendment applied to access to Americans’ communications rather than foreign targeting or incidental collection.",
+      "note": "Directly challenges amendment No. 6 and explains the scope of the separate warrant proposal.",
+      "turn_sha256": "14e4aace2ac4f3a55ba3b4f8b05dda5fe455fe65e819c57d4c325824c55acfec"
+    },
+    {
+      "ordinal": 118,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Requests a recorded vote without substantive remarks.",
+      "turn_sha256": "3810ff7be564816e1b58b8fe195d2baf9ed5e4123d6febe92a8aa46328165e02"
+    },
+    {
+      "ordinal": 119,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "This is a Clerk notation about a changed vote, not a speech by Davis. Preserve the final cast in the vote table.",
+      "turn_sha256": "aea92885e0ec062083863ba06996fd0477c409d53f3e1ee621ee4554159d7a0e"
+    },
+    {
+      "ordinal": 120,
+      "status": "approved",
+      "member_id": "M001228",
+      "summary": "Celeste Maloy said she would have voted against the Waltz amendment on roll call 117 had she been present.",
+      "note": "The floor record places this statement after the vote and explicitly makes it hypothetical.",
+      "turn_sha256": "e8d9b582ddfe771a1357e64b80507479d37f859949d23c53cbb1247bc72a6a4d"
+    },
+    {
+      "ordinal": 121,
+      "status": "approved",
+      "member_id": "P000619",
+      "summary": "Mary Peltola said she would have voted for the Waltz and Turner amendments on roll calls 117 and 118 had she been present.",
+      "note": "The floor statement explicitly describes intended votes on two missed roll calls.",
+      "turn_sha256": "5f39e216704ccf30b0f150eeae59174224f5c37d23fca779dcf6959460428263"
+    },
+    {
+      "ordinal": 122,
+      "status": "rejected",
+      "member_id": null,
+      "summary": "",
+      "note": "Requests a recorded vote without substantive remarks.",
+      "turn_sha256": "61b6c0ca4913e375b9ee356fb4c2d04d3eb96c136690cbb755f80da768062db0"
+    },
+    {
+      "ordinal": 123,
+      "status": "approved",
+      "member_id": "K000380",
+      "summary": "Dan Kildee said he would have voted against final passage of H.R. 7888 on roll call 119 had he been present.",
+      "note": "The floor statement explicitly identifies the bill and the hypothetical vote.",
+      "turn_sha256": "2015ef3d52f81280883e5f8a6890ca2d1102dc2f53909b37ce281ef71ab241bf"
+    },
+    {
+      "ordinal": 124,
+      "status": "approved",
+      "member_id": "S001211",
+      "summary": "Greg Stanton said he missed five votes and would have opposed the Roy amendment and supported the Crenshaw, Waltz and Turner amendments and final passage of H.R. 7888 had he been present.",
+      "note": "The floor statement explicitly identifies hypothetical positions for each missed roll call, 115 through 119.",
+      "turn_sha256": "25e5198699289849ba8d1ccf4889d4938334f1a9869dfe4f0cfcd4a3a2246107"
+    },
+    {
+      "ordinal": 125,
+      "status": "approved",
+      "member_id": "L000596",
+      "summary": "Luna objected to setting aside reconsideration of the House vote on H.R. 7888 by unanimous consent.",
+      "note": "The presiding officer and Clerk establish the precise motion in the surrounding passage on H2359. No position on final passage inferred.",
+      "turn_sha256": "0091f677cccd43de3f6ee496f6e102b26b2d20447147e656c03cf758cb324e63"
+    },
+    {
+      "ordinal": 126,
+      "status": "approved",
+      "member_id": "L000597",
+      "summary": "Laurel Lee moved to reconsider the House vote on passage of H.R. 7888.",
+      "note": "The presiding officer and Clerk establish the precise motion in the surrounding passage on H2359. No position on final passage inferred.",
+      "turn_sha256": "821bed6506d085963afa84938d20493aeb5dc0f3ecbfa758b586c7c2350c49ec"
+    },
+    {
+      "ordinal": 127,
+      "status": "approved",
+      "member_id": "T000463",
+      "summary": "Turner moved to table Lee’s motion to reconsider passage of H.R. 7888.",
+      "note": "The presiding officer and Clerk establish the precise motion in the surrounding passage on H2359. No position on final passage inferred.",
+      "turn_sha256": "f34707e1d0aa57fb6f9bac5339ff8c89eb9d847d719aa559f7f573cb447b8cc8"
+    },
+    {
+      "ordinal": 128,
+      "status": "approved",
+      "member_id": "L000596",
+      "summary": "Luna demanded a recorded vote on Turner’s motion to table reconsideration of H.R. 7888.",
+      "note": "The presiding officer and Clerk establish the precise motion in the surrounding passage on H2359. No position on final passage inferred.",
+      "turn_sha256": "ec070536faaa7646feca95802e163e3e8f292b863c5716b6cf8c89b719f8e2fe"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spectrums · Congressional voting records</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script>
+  // Before the homepage launched, shared case links pointed to the root.
+  const params = new URLSearchParams(location.search);
+  if (params.has("member") || params.has("compare") ||
+      ["#records", "#statements", "#data"].includes(location.hash)) {
+    location.replace("/section-702" + location.search + location.hash);
+  }
+</script>
+<style>
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:clamp(40px,6vw,84px) 0}
+  .hero .actions + .standalone{display:none}
+  .hero h1{font-size:clamp(56px,6.6vw,92px);letter-spacing:-.05em;line-height:.98;margin:18px 0 22px}
+  .hero p{font-size:clamp(17px,1.5vw,20px);color:#38524a;max-width:42ch}
+  .actions{margin-top:28px}
+  .actions a{border:1px solid var(--teal);padding:12px 18px;border-radius:5px;font-weight:600;text-decoration:none}
+  .actions a:first-child{background:var(--teal);color:white}
+  .actions a:hover{background:var(--ink);border-color:var(--ink);color:white}
+  .feature{color:inherit;text-decoration:none;display:block;text-align:center}
+  .feature svg{display:block;width:100%}
+  .feature strong{display:inline-block;font:normal clamp(22px,2vw,28px) Georgia;letter-spacing:-.02em;color:var(--teal);margin:18px 0 6px}
+  .feature:hover strong,.directory a:hover h3{text-decoration:underline;text-underline-offset:5px}
+  .feature small{display:block}
+  .legend{display:flex;gap:16px;justify-content:center;font-size:14px;margin-top:12px;font-weight:600;flex-wrap:wrap}
+  .legend span:before{display:inline-block;content:"";width:9px;height:9px;background:currentColor;border-radius:50%;margin-right:6px}
+  .absent{color:var(--muted)}
+  .absent:before{opacity:.6}
+  .directory{border-top:1px solid var(--line);padding-top:24px;margin:0 0 44px}
+  .directory h2{margin-bottom:22px}
+  .links{display:grid;grid-template-columns:repeat(3,1fr)}
+  .links a{color:inherit;text-decoration:none;padding:4px 28px}
+  .links a:first-child{padding-left:0}
+  .links a:last-child{padding-right:0}
+  .links a+a{border-left:1px solid var(--line)}
+  .links h3{color:var(--teal);font-size:clamp(22px,2vw,27px);margin:8px 0}
+  .links p{color:var(--muted);line-height:1.55}
+  @media(max-width:850px){
+    .hero{grid-template-columns:1fr;gap:36px}
+    .hero h1{font-size:clamp(46px,9vw,72px)}
+    .feature{width:min(100%,490px);margin:auto}
+    .links{display:block}
+    .links a,.links a:first-child,.links a+a{display:block;padding:16px 0;border-left:0}
+    .links a+a{border-top:1px solid var(--line)}
+    .directory h2{margin-bottom:6px}
+    .actions a{padding:10px 12px;font-size:15px}
+    .legend{gap:10px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<header><!--nav--><!--/nav--></header>
+<main>
+  <div class="hero">
+    <div>
+      <div class="label">U.S. congressional records</div>
+      <h1>How Congress votes</h1>
+      <!--archive-->
+      <p>See who votes together in the House and Senate. Explore roll calls from the first Congress in 1789 through the 119th.</p>
+      <div class="actions">
+        <a href="/archive/spectrum?chamber=house">House spectrum →</a>
+        <a href="/archive/spectrum?chamber=senate">Senate spectrum →</a>
+      </div>
+      <!--/archive-->
+      <div class="standalone">
+        <p>On April 12, 2024, the House split evenly on a warrant requirement, then passed the surveillance bill half an hour later.</p>
+        <div class="actions"><a href="/section-702">Explore the two votes →</a></div>
+      </div>
+      <noscript>Interactive charts and record searches require JavaScript.</noscript>
+    </div>
+    <a class="feature" href="/section-702">
+      <svg viewBox="0 0 480 240" role="img" aria-label="The warrant amendment failed on a tie. Each dot represents a House member.">
+        <g id="seats"></g>
+        <text x="240" y="203" text-anchor="middle" font-family="Georgia,serif" font-size="36" fill="currentColor">212–212</text>
+        <text x="240" y="228" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="2" fill="currentColor">TIE VOTE</text>
+      </svg>
+      <div class="legend"><span class="aye">212 Aye</span><span class="absent">13 Not voting</span><span class="no">212 No</span></div>
+      <strong>Section 702 and the warrant vote →</strong>
+      <small>House roll 114 · April 12, 2024</small>
+    </a>
+  </div>
+  <!--archive-->
+  <section class="directory">
+    <h2>Explore the archive</h2>
+    <div class="links">
+      <a href="/archive"><small>Members</small><h3>Find a voting record →</h3><p>Search by name or state, then look up a member’s votes since 2001.</p></a>
+      <a href="/archive/ideas"><small>Legislation</small><h3>Follow a policy idea →</h3><p>Start with a bill number or keyword and trace related bills and floor votes.</p></a>
+      <a href="/archive/spectrum/trends"><small>Trends</small><h3>Compare Congresses →</h3><p>See how voting patterns changed from one Congress to the next.</p></a>
+    </div>
+  </section>
+  <section class="directory">
+    <h2>Start with a question</h2>
+    <div class="links">
+      <a href="/archive/spectrum?chamber=senate&amp;congress=42"><small>42nd Congress</small><h3>Who broke the tie? →</h3><p>Find Vice President Schuyler Colfax’s nine tie-breaking votes in the Senate.</p></a>
+      <a href="/archive/spectrum/validation"><small>Methods</small><h3>How much does party explain? →</h3><p>Compare the spectrum with predictions based on party alone.</p></a>
+      <a href="/archive/spectrum?chamber=house&amp;congress=1"><small>1st Congress</small><h3>Who voted together in 1789? →</h3><p>Explore the first House and open a representative’s historical record.</p></a>
+    </div>
+  </section>
+  <!--/archive-->
+  <section class="directory">
+    <h2>Inside the Section 702 vote</h2>
+    <div class="links">
+      <a href="/section-702#records"><h3>Compare members →</h3><p>Check how two representatives voted on the amendment and final passage.</p></a>
+      <a href="/section-702#statements"><h3>Search statements →</h3><p>Read summaries of floor remarks and office releases with links to the originals.</p></a>
+      <a href="/section-702#data"><h3>Download the data →</h3><p>Get the recorded votes and supporting evidence as CSV files.</p></a>
+    </div>
+  </section>
+</main>
+<script>
+  // Arrange the 437 recorded choices by vote, independent of seating or party.
+  const seats = document.getElementById("seats");
+  const positions = [28,33,38,43,48,53,59,65,70].flatMap((count,row) =>
+    Array.from({length:count}, (_,i) => ({angle:Math.PI*(i+.5)/count, radius:90+17*row})));
+  positions.sort((a,b) => a.angle-b.angle).forEach(({angle,radius},i) => {
+    const dot = document.createElementNS(seats.namespaceURI, "circle");
+    dot.setAttribute("cx",240-radius*Math.cos(angle));
+    dot.setAttribute("cy",238-radius*Math.sin(angle));
+    dot.setAttribute("r",4.1);
+    dot.setAttribute("fill",i<212 ? "var(--teal)" : i<225 ? "#92a29b" : "var(--rust)");
+    seats.append(dot);
+  });
+</script>
+</body>
+</html>

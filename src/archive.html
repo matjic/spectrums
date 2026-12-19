@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Congressional records · Spectrums</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/analysis.css" />
+  <link rel="stylesheet" href="/roles.css" />
+  <style>
+    .intro {
+      padding-bottom: 12px;
+    }
+    .spectrum-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 9px 12px;
+      border: 1px solid var(--teal);
+      border-radius: 5px;
+      font-weight: bold;
+    }
+    .bill-context {
+      margin-top: 10px;
+    }
+    .bill-context summary {
+      cursor: pointer;
+      color: var(--teal);
+    }
+    #members {
+      height: min(64vh, 700px);
+    }
+    #detail h3 {
+      font-size: 34px;
+    }
+    #detail h4 {
+      margin: 22px 0 6px;
+      font:
+        24px Georgia,
+        serif;
+    }
+    #detail h5 {
+      margin: 7px 0;
+      font:
+        21px/1.3 Georgia,
+        serif;
+    }
+    #detail .event {
+      overflow-wrap: anywhere;
+      padding: 18px 0;
+      border: 0;
+      border-top: 1px solid #ddd;
+    }
+    #detail .event + .event {
+      border-top: 1px solid #ddd;
+    }
+    .timeline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .timeline-controls label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+    }
+    .timeline-controls input,
+    .timeline-controls select,
+    .timeline-controls button {
+      min-height: 42px;
+    }
+    .timeline-controls label:first-child {
+      flex: 1 1 220px;
+    }
+    .timeline-controls button,
+    #events button {
+      width: auto;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 8px 12px;
+      color: var(--teal);
+    }
+    #detail .event p {
+      color: var(--ink);
+      font-size: 16px;
+    }
+    #detail .event p.note {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    #detail .event p {
+      margin: 8px 0;
+    }
+    #detail strong {
+      display: block;
+      margin-top: 10px;
+    }
+    .vp-badge {
+      display: inline-block;
+      margin-inline-end: 6px;
+      padding: 2px 7px;
+      border: 1px solid var(--teal);
+      border-radius: 5px;
+      color: var(--teal);
+      font-weight: 600;
+    }
+    #detail .row {
+      padding: 0;
+      border: none;
+    }
+    #detail .row a {
+      white-space: nowrap;
+    }
+    #members small {
+      float: none;
+      display: block;
+    }
+    @media (max-width: 720px) {
+      #members {
+        height: 175px;
+      }
+    }
+  </style>
+  <header>
+    <!--nav--><a href="/section-702">Section 702 case ↗</a><!--/nav-->
+  </header>
+  <main>
+    <div class="intro">
+      <div class="label">107th–119th Congress · 2001–2026</div>
+      <h1>Congressional records</h1>
+      <p>
+        Search a member’s recorded votes by bill, subject, or roll number. Coverage varies by session.
+        A missing record tells us nothing about a member’s position.
+      </p>
+      <a class="spectrum-link" href="/archive/spectrum">Explore the roll-call spectrum ↗</a>
+      <a class="spectrum-link" href="/archive/ideas">Find related bills ↗</a>
+      <details id="coverage" hidden>
+        <summary></summary>
+        <p class="note">Each count uses the House Clerk or Senate LIS index when available. DataDawn counts use its archived list. Later votes may be added.</p>
+      </details>
+    </div>
+    <div class="explorer">
+      <div>
+        <input
+          id="search"
+          type="search"
+          placeholder="Name, state code or Bioguide ID"
+          aria-label="Search members"
+        />
+        <p id="status" class="note" role="status">Loading members…</p>
+        <div id="members"></div>
+      </div>
+      <div id="detail" aria-live="polite"></div>
+    </div>
+    <section id="data">
+      <h2>About these records</h2>
+      <p>
+        Terms come from
+        <a href="https://unitedstates.github.io/congress-legislators/">Congress Legislators</a>. The
+        House Clerk and Senate LIS report each choice. Historical votes imported from DataDawn link to both the archive and the original roll call. Party and jurisdiction on votes reflect the roll
+        call. For 2001–2002 House rolls without identifiers, names and states were matched to the historical roster. Dates on terms cover the full source term, including portions outside this window.
+      </p>
+    </section>
+  </main>
+  <script type="module">
+    import { showRoles } from "/roles.mjs";
+    import { showAnalysis } from "/analysis.mjs";
+    let members = [];
+    const get = (id) => document.getElementById(id),
+      detail = get("detail"),
+      list = get("members");
+    function add(parent, tag, text, cls = "") {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      el.className = cls;
+      parent.append(el);
+      return el;
+    }
+    async function read(path) {
+      const r = await fetch(path);
+      if (!r.ok) throw Error(r.status);
+      return r.json();
+    }
+    const billTypes = {
+      hr: "house-bill",
+      s: "senate-bill",
+      hjres: "house-joint-resolution",
+      sjres: "senate-joint-resolution",
+      hres: "house-resolution",
+      sres: "senate-resolution",
+      hconres: "house-concurrent-resolution",
+      sconres: "senate-concurrent-resolution",
+    };
+    const billSources = new Map();
+    function readBill(id) {
+      if (!billSources.has(id)) {
+        billSources.set(id, read("/archive/bills/" + encodeURIComponent(id)).catch((error) => {
+          billSources.delete(id);
+          throw error;
+        }));
+      }
+      return billSources.get(id);
+    }
+    function showBillContext(item, bill) {
+      const parts = /^(\d+)-(hr|s|hjres|sjres|hres|sres|hconres|sconres)-(\d+)$/.exec(bill.id);
+      if (!parts) return;
+      const [, congress, kind, number] = parts;
+      const suffix = /1\d$/.test(congress) ? "th" : ({1: "st", 2: "nd", 3: "rd"}[congress.slice(-1)] || "th");
+      const panel = add(item, "details", "", "bill-context");
+      add(panel, "summary", "Bill context · " + kind.toUpperCase() + " " + number);
+      if (bill.title) add(panel, "p", bill.title);
+      if (bill.area) add(panel, "p", "Policy area: " + bill.area, "note");
+      if (bill.subjects?.length)
+        add(panel, "p", "Legislative subjects: " + bill.subjects.join(" · "), "note");
+      const links = add(panel, "p", "", "note");
+      add(links, "a", "Bill on Congress.gov ↗").href =
+        "https://www.congress.gov/bill/" + congress + suffix + "-congress/" + billTypes[kind] + "/" + number;
+      add(panel, "p", "See the roll-call question above for the action voted on, which may concern procedure or an amendment.", "note");
+      if (!bill.title) return;
+      links.append(" · ");
+      add(links,"a","Find related bills ↗").href="/archive/ideas?bill="+encodeURIComponent(bill.id)+"&member="+encodeURIComponent(selected);
+      const source = add(panel, "div", "");
+      let requested = false;
+      panel.ontoggle = async () => {
+        if (!panel.open || requested) return;
+        requested = true;
+        source.replaceChildren();
+        const status = add(source, "p", "Loading bill summary…", "note");
+        try {
+          const record = await readBill(bill.id);
+          status.remove();
+          if (record.summary) {
+            add(source, "p", "Bill summary · May describe a version from a different date than this roll call.", "note");
+            add(source, "p", record.summary);
+          } else {
+            add(source, "p", "No bill summary is available in the imported record.", "note");
+          }
+          const citation = add(source, "p", "", "note");
+          if (record.locator.startsWith("https://www.govinfo.gov/bulkdata/BILLSTATUS/"))
+            add(citation, "a", "GovInfo bill status XML ↗").href = record.locator;
+          else if (record.locator.startsWith("https://s3.amazonaws.com/pp-projects-static/congress/bills/"))
+            add(citation, "a", "ProPublica historical archive ZIP ↗").href = record.locator;
+          if (record.checked_at)
+            citation.append((citation.textContent ? " · " : "") + "Metadata checked " + record.checked_at.slice(0, 10));
+        } catch {
+          status.textContent = "Could not load the bill summary. Close and reopen bill context to retry.";
+          requested = false;
+        }
+      };
+    }
+    const chamber = (name) => (name === "house" ? "House" : "Senate");
+    read("/archive/coverage.json").then((sessions) => {
+      const panel = get("coverage");
+      const total = sessions.reduce((sum, s) => sum + s.imported, 0);
+      panel.querySelector("summary").textContent = total.toLocaleString() + " roll calls imported · View coverage";
+      for (const s of sessions) {
+        const label = s.year + " " + chamber(s.chamber);
+        if (s.indexed == null) {
+          add(panel, "div", label + " · " + s.imported +
+            " imported, highest roll " + s.highest + " · Official index unavailable", "note");
+          continue;
+        }
+        const checked = new Date(s.checked_at).toLocaleDateString();
+        add(panel, "div", label + " · " + (s.indexed - s.missing) + " of " + s.indexed +
+          " rolls imported · " + s.missing + " missing · " + (s.index_source === "DataDawn" ? "DataDawn snapshot " : "Official index checked ") + checked, "note");
+      }
+      panel.hidden = false;
+    }).catch(() => {});
+    const region = (t) => t.state + (t.district == null ? "" : "-" + (t.district || "AL"));
+    const normalize = (s) =>
+      String(s || "")
+        .normalize("NFD")
+        .replace(/\p{M}/gu, "")
+        .toLowerCase();
+    const params = new URLSearchParams(location.search);
+    let selected = params.get("member") || "J000298",
+      query = params.get("q") || "",
+      type = params.get("type") ?? "Vote",
+      year = params.get("year") || "",
+      request = 0,
+      events = [],
+      shown = 25;
+    function sync() {
+      const p = new URLSearchParams(location.search);
+      for (const key of ["member","q","type","year"]) p.delete(key);
+      if (selected) p.set("member", selected);
+      if (query) p.set("q", query);
+      if (type !== "Vote") p.set("type", type);
+      if (year) p.set("year", year);
+      history.replaceState(null, "", location.pathname + "?" + p);
+    }
+    function renderEvents(statementStatus = "") {
+      const container = get("events");
+      container.replaceChildren();
+      if (statementStatus) add(container, "p", statementStatus, "note");
+      const records = type ? events.filter((e) => e.kind === type) : events;
+      const searchQuery = normalize(query);
+      const matches = records.filter(
+        (e) =>
+          (!year || String(e.date || "").slice(0, 4) === year) &&
+          (!query ||
+            normalize(
+              [
+                e.kind,
+                e.date,
+                e.title,
+                e.summary,
+                e.speaker,
+                e.locator,
+                e.choice,
+                e.vp && "Vice presidential tie-break " + e.vp,
+                e.result,
+                e.roll,
+                e.bill?.title,
+                e.bill?.area,
+                ...(e.bill?.subjects ?? []),
+              ].join(" "),
+            ).includes(searchQuery)),
+      );
+      get("event-count").textContent = matches.length + " of " + records.length + " records";
+      if (!matches.length && !statementStatus)
+        add(
+          container,
+          "p",
+          records.length
+            ? "No records match these filters."
+            : type === "Vote"
+              ? "No votes have been imported for this member."
+              : "No records of this type have been imported for this member.",
+          "note",
+        );
+      for (const e of matches.slice(0, shown)) {
+        const item = add(container, "article", "", "event");
+        const row = add(item, "div", "", "row");
+        add(row, "small", [e.date, e.kind, e.roll].filter(Boolean).join(" · "));
+        if (e.url) {
+          const a = add(row, "a", e.kind === "Vote" ? "Source XML ↗" : "Source ↗");
+          a.href = e.url;
+        } else add(row, "small", "Local import");
+        if (e.archive) add(item, "a", "Imported via DataDawn ↗", "note").href = e.archive;
+        if (e.amendmentSource) add(row, "a", "Amendment ↗").href = e.amendmentSource;
+        if (e.title) add(item, "h5", e.title);
+        if (e.speaker) add(item, "h5", e.speaker);
+        if (e.summary) {
+          let label = e.kind === "Vote" ? "" : "Paraphrase: ";
+          if (e.origin === "source_index") label = "Automated source index: ";
+          else if (e.origin === "ai_review") label = "AI-reviewed paraphrase: ";
+          else if (e.revision != null) label = "Editor-reviewed paraphrase: ";
+          add(item, "p", label + e.summary);
+        }
+        if (e.locator)
+          add(item, "p", (e.kind === "Office release" ? "Jayapal’s office · " : "") + e.locator, "note");
+        if (e.choice) add(item, "strong", e.choice);
+        if (e.vp) {
+          const line = add(item, "p", "", "note");
+          add(line, "span", "Vice presidential tie-break", "vp-badge");
+          line.append(" ", e.vp);
+        }
+        if (e.correction) {
+          const line = add(item, "p", "The Clerk XML lists Pelosi. This vote follows the ", "note");
+          add(line, "a", "Congressional Record, p. H3 ↗").href = e.correction;
+        }
+        if (e.result) add(item, "p", "Result: " + e.result, "note");
+        if (e.bill) showBillContext(item, e.bill);
+      }
+      if (matches.length > shown) {
+        const b = add(container, "button", "Show more records");
+        b.onclick = () => {
+          shown += 25;
+          renderEvents(statementStatus);
+        };
+      }
+    }
+    async function show(m) {
+      const token = ++request;
+      selected = m.bioguide;
+      sync();
+      for (const b of list.children) b.setAttribute("aria-pressed", b.value === selected);
+      detail.replaceChildren();
+      add(detail, "small", selected);
+      add(detail, "h3", m.name);
+      const terms = m.terms.length > 2 ? add(detail, "details", "") : detail;
+      if (terms !== detail) {
+        const last = m.terms.at(-1);
+        add(terms, "summary", [chamber(last.chamber), region(last), last.party, m.terms.length + " terms"].join(" · "));
+      }
+      for (const t of m.terms)
+        add(
+          terms,
+          "p",
+          [chamber(t.chamber), region(t), t.party, t.start_date + " – " + t.end_date].join(" · "),
+          "note",
+        );
+      showRoles(add(detail,"div",""),m);
+      showAnalysis(add(detail,"div",""),m,members);
+      const heading = add(detail, "h4", "Loading records…");
+      try {
+        const memberPath = encodeURIComponent(selected);
+        const rolls = await read("/archive/records/" + memberPath);
+        if (token !== request) return;
+        events = rolls.map((r) => ({
+          kind: "Vote",
+          date: r.action_date,
+          roll: chamber(r.chamber) + " roll " + r.number,
+          title: r.house_amendment?.description || r.question,
+          amendmentSource: r.house_amendment?.source,
+          summary: r.house_amendment
+            ? [r.measure, r.question, r.house_amendment.sponsor].filter(Boolean).join(" · ")
+            : [r.measure, r.amendment && "Amendment " + r.amendment, r.description !== r.question && r.description].filter(Boolean).join(" · "),
+          choice: [r.choice, [r.party, r.state].filter(Boolean).join("-")].filter(Boolean).join(" · "),
+          vp: r.vp,
+          result: r.result,
+          url: r.source_url,
+          correction: r.correction_url,
+          archive: r.archive_url,
+          bill: r.bill,
+        }));
+        let statementsRequested = false;
+        let statementStatus = "";
+        const refresh = () => renderEvents(type === "Vote" ? "" : statementStatus);
+        async function loadStatements() {
+          if (type === "Vote" || statementsRequested) return;
+          statementsRequested = true;
+          statementStatus = "Loading statements…";
+          refresh();
+          try {
+            const statements = await read("/archive/statements/" + memberPath);
+            if (token !== request) return;
+            events.push(...statements.map((r) => ({ ...r, title: "" })));
+            events.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+            statementStatus = "";
+          } catch {
+            if (token !== request) return;
+            statementsRequested = false;
+            statementStatus = "Could not load statements. Switch record types to retry.";
+          }
+          refresh();
+        }
+        heading.textContent = "Member timeline";
+        const controls = add(detail, "div", "", "timeline-controls");
+        const label = add(controls, "label", "Search records ");
+        const search = add(label, "input", "");
+        search.type = "search";
+        search.value = query;
+        const typeLabel = add(controls, "label", " Type ");
+        const typeSelect = add(typeLabel, "select", "");
+        for (const value of ["Vote", "", "Floor remarks", "Office release"]) {
+          const o = add(typeSelect, "option", value || "All types");
+          o.value = value;
+        }
+        typeSelect.value = type;
+        const yearLabel = add(controls, "label", " Year ");
+        const yearSelect = add(yearLabel, "select", "");
+        add(yearSelect, "option", "All years").value = "";
+        for (let value = 2026; value >= 2001; value--) {
+          const o = add(yearSelect, "option", String(value));
+          o.value = value;
+        }
+        yearSelect.value = year;
+        const clear = add(controls, "button", "Clear filters");
+        clear.type = "button";
+        add(detail, "p", "", "note").id = "event-count";
+        add(detail, "div", "").id = "events";
+        search.oninput = () => {
+          query = search.value;
+          shown = 25;
+          sync();
+          refresh();
+        };
+        typeSelect.onchange = () => {
+          type = typeSelect.value;
+          shown = 25;
+          sync();
+          refresh();
+          loadStatements();
+        };
+        yearSelect.onchange = () => {
+          year = yearSelect.value;
+          shown = 25;
+          sync();
+          refresh();
+        };
+        clear.onclick = () => {
+          query = year = "";
+          type = "Vote";
+          search.value = yearSelect.value = "";
+          typeSelect.value = type;
+          shown = 25;
+          sync();
+          refresh();
+        };
+        shown = 25;
+        refresh();
+        loadStatements();
+      } catch {
+        if (token === request)
+          heading.textContent = "Could not load records. Try selecting the member again.";
+      }
+    }
+    try {
+      members = await read("/archive/members.json");
+      function filter() {
+        const q = normalize(get("search").value.trim()),
+          state = members.some((m) => m.terms.some((t) => normalize(t.state) === q));
+        const matches = members.filter((m) =>
+          state
+            ? m.terms.some((t) => normalize(t.state) === q)
+            : normalize(m.name).includes(q) || normalize(m.bioguide) === q,
+        );
+        get("status").textContent = matches.length + " of " + members.length + " members";
+        list.replaceChildren();
+        for (const m of matches) {
+          const b = add(list, "button", m.name);
+          b.value = m.bioguide;
+          b.setAttribute("aria-pressed", m.bioguide === selected);
+          add(
+            b,
+            "small",
+            [...new Set(m.terms.map((t) => chamber(t.chamber) + " · " + region(t)))].join(" / "),
+          );
+          b.onclick = () => show(m);
+        }
+        if (!matches.length) {
+          request++;
+          detail.textContent = members.length
+            ? "No members match that search."
+            : "No roster has been imported.";
+          get("status").textContent = detail.textContent;
+        } else if (
+          matches.length === 1 &&
+          (matches[0].bioguide !== selected || !detail.querySelector("h3"))
+        ) {
+          show(matches[0]);
+        } else if (!detail.querySelector("h3") || !matches.some((m) => m.bioguide === selected)) {
+          show(matches.find((m) => m.bioguide === selected) || matches[0]);
+        }
+      }
+      get("search").oninput = filter;
+      filter();
+    } catch {
+      get("status").textContent = "Could not load members. Reload to retry.";
+    }
+  </script>
+</html>

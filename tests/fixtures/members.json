@@ -1,0 +1,23 @@
+[
+  {
+    "id": { "bioguide": "X000001" },
+    "name": { "first": "Alex", "last": "Example", "official_full": "Alex Q. Example" },
+    "terms": [
+      { "start": "1999-01-03", "end": "2001-01-03" },
+      { "type": "rep", "start": "2023-01-03", "end": "2025-01-03", "state": "AK", "district": 0, "party": "Independent" },
+      { "start": "2027-01-03", "end": "2029-01-03" }
+    ]
+  },
+  {
+    "id": { "bioguide": "X000002", "lis": "S123" },
+    "name": { "first": "Casey", "last": "Example" },
+    "terms": [
+      { "type": "sen", "start": "2023-01-03", "end": "2029-01-03", "state": "OR", "party": "Democrat" }
+    ]
+  },
+  {
+    "terms": [
+      { "start": "1791-03-04", "end": "1793-03-04" }
+    ]
+  }
+]

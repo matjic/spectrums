@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow a policy idea · Spectrums</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .ideas-intro {border-bottom:1px solid var(--line)}
+  .ideas-layout {display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2.6fr);gap:clamp(24px,5vw,72px);margin:32px 0 64px}
+  .bill-search label {display:block;font-weight:650;margin-bottom:8px}
+  .bill-search ul,.related,.votes,.subjects {list-style:none;margin:0;padding:0}
+  .bill-search li,.related li,.votes li {border-top:1px solid var(--line);padding:14px 0}
+  .bill-search li:first-child {border-top:0}
+  .bill-search small,.related small,.votes small {display:block}
+  .bill-panel {padding:clamp(18px,3.3vw,36px);background:white;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}
+  .bill-panel h2 {margin:6px 0 16px}
+  .bill-panel h3 {font-size:26px;margin-bottom:8px}
+  .bill-panel section {margin:28px 0 0}
+  .bill-summary {white-space:pre-line}
+  .subjects {display:flex;gap:7px;flex-wrap:wrap}
+  .subjects li {padding:3px 9px;background:#eef1ea;border-radius:4px;font-size:13px}
+  .related a,.bill-search a {font-weight:650}
+  .related small,.votes small {margin:3px 0}
+  .choice {color:var(--teal);font-weight:650}
+  @media (max-width:720px) {
+    .ideas-layout {grid-template-columns:1fr;margin-top:20px}
+  }
+</style>
+<header>
+  <!--nav--><a href="/archive">Congressional records</a><!--/nav-->
+</header>
+<main>
+  <div class="intro ideas-intro">
+    <span class="label">Congressional records</span>
+    <h1>Follow a policy idea</h1>
+    <p>Start with a bill, then explore related legislation and recorded floor votes.</p>
+  </div>
+  <div class="ideas-layout">
+    <aside class="bill-search" aria-label="Bill search">
+      <label for="bill-query">Find a bill</label>
+      <input id="bill-query" type="search" placeholder="Bill number or keywords" autocomplete="off">
+      <p id="search-status" class="note" role="status">Try a bill number like HR 7888 or a phrase like foreign intelligence.</p>
+      <ul id="search-results" aria-label="Matching bills"></ul>
+    </aside>
+    <div>
+      <p id="bill-status" class="note" role="status"></p>
+      <div id="bill-panel" class="bill-panel" hidden></div>
+    </div>
+  </div>
+</main>
+<script type="module">
+  const params = new URLSearchParams(location.search);
+  const billId = params.get("bill");
+  const member = params.get("member");
+  if (member) document.querySelector('nav a[href="/archive"]').href = "/archive?" + new URLSearchParams({member});
+  const billTypes = {
+      hr: "house-bill",
+      s: "senate-bill",
+      hjres: "house-joint-resolution",
+      sjres: "senate-joint-resolution",
+      hres: "house-resolution",
+      sres: "senate-resolution",
+      hconres: "house-concurrent-resolution",
+      sconres: "senate-concurrent-resolution",
+    };
+  const input = document.querySelector("#bill-query");
+  const searchStatus = document.querySelector("#search-status");
+  const results = document.querySelector("#search-results");
+  const billStatus = document.querySelector("#bill-status");
+  const panel = document.querySelector("#bill-panel");
+  const searchHint = searchStatus.textContent;
+
+  function element(tag, content, className) {
+    const node = document.createElement(tag);
+    if (content != null) node.textContent = content;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function billLink(bill) {
+    const query = new URLSearchParams({ bill: bill.id });
+    if (member) query.set("member", member);
+    const link = element("a", bill.title || bill.id);
+    link.href = `/archive/ideas?${query}`;
+    return link;
+  }
+
+  function metadata(bill) {
+    return [bill.id, bill.area].filter(Boolean).join(" · ");
+  }
+
+  async function readJson(path, signal) {
+    const response = await fetch(path, { signal });
+    if (!response.ok) throw new Error(String(response.status));
+    return response.json();
+  }
+
+  let searchTimer;
+  let searchRequest;
+  input.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchRequest?.abort();
+    results.replaceChildren();
+    const query = input.value.trim();
+    searchStatus.textContent = query ? "Searching bills…" : searchHint;
+    if (query) searchTimer = setTimeout(() => search(query), 240);
+  });
+
+  async function search(query) {
+    const request = new AbortController();
+    searchRequest = request;
+    try {
+      const bills = await readJson(`/archive/ideas/search?${new URLSearchParams({ q: query })}`, request.signal);
+      if (request.signal.aborted) return;
+      searchStatus.textContent = bills.length ? "" : "No matching bills.";
+      for (const bill of bills) {
+        const item = element("li");
+        item.append(billLink(bill), element("small", metadata(bill)));
+        results.append(item);
+      }
+    } catch {
+      if (!request.signal.aborted) searchStatus.textContent = "Bill search is temporarily unavailable.";
+    }
+  }
+
+  function section(title) {
+    const node = element("section");
+    node.append(element("h3", title));
+    panel.append(node);
+    return node;
+  }
+
+  function renderBill(bill) {
+    document.title = `${bill.title || bill.id} · Spectrums`;
+    panel.append(element("small", metadata(bill)), element("h2", bill.title || bill.id));
+    const [congress,kind,number] = bill.id.split("-");
+    if (billTypes[kind]) {
+      const suffix = /1\d$/.test(congress) ? "th" : ({1:"st",2:"nd",3:"rd"}[congress.slice(-1)] || "th");
+      const source = element("a","Bill on Congress.gov ↗");
+      source.href = "https://www.congress.gov/bill/" + congress + suffix + "-congress/" + billTypes[kind] + "/" + number;
+      panel.append(source);
+    }
+    section("Bill summary").append(element("p", bill.summary || "No summary is available in the archive.", "bill-summary"));
+
+    if (bill.subjects?.length) {
+      const list = element("ul", null, "subjects");
+      for (const subject of bill.subjects) list.append(element("li", subject));
+      section("Subjects").append(list);
+    }
+
+    const related = section("Related bills");
+    related.append(element("p", "The archive ranks bills using TF-IDF cosine similarity, which gives more weight to distinctive shared terms. A higher score indicates more similar text. Shared terms can appear in bills with different policy proposals or positions.", "note"));
+    const matches = element("ul", null, "related");
+    for (const match of bill.related || []) {
+      const item = element("li");
+      item.append(billLink(match), element("small", metadata(match)));
+      if (Number.isFinite(match.score)) item.append(element("p", `Similarity ${Math.round(match.score * 100)}%`, "note"));
+      if (match.terms?.length) item.append(element("p", `Shared terms · ${match.terms.join(", ")}`, "note"));
+      matches.append(item);
+    }
+    related.append(matches.childElementCount ? matches : element("p", "No related bills were found in the archive."));
+
+    const votes = section("Recorded floor votes");
+    votes.append(element("p", "Votes can concern amendments or procedure. Check the question before interpreting a vote as support for the bill.", "note"));
+    const rolls = element("ul", null, "votes");
+    for (const vote of bill.votes || []) {
+      const item = element("li");
+      const roll = [vote.chamber, vote.number && `Roll call ${vote.number}`, vote.date].filter(Boolean).join(" · ");
+      item.append(element("small", roll), element("p", vote.question));
+      if (vote.house_amendment) {
+        const {description, sponsor, source} = vote.house_amendment;
+        const link = element("a", description);
+        link.href = source;
+        item.append(link, element("p", sponsor, "note"));
+      }
+      if (vote.result) item.append(element("p", vote.result));
+      if (member && vote.choice) item.append(element("p", `${bill.member_name || member} · ${vote.choice}`, "choice"));
+      rolls.append(item);
+    }
+    votes.append(rolls.childElementCount ? rolls : element("p", "No floor votes are linked to this bill in the archive."));
+    panel.hidden = false;
+  }
+
+  if (billId) {
+    billStatus.textContent = "Loading bill…";
+    const query = member ? `?${new URLSearchParams({ member })}` : "";
+    try {
+      const bill = await readJson(`/archive/ideas/${encodeURIComponent(billId)}${query}`);
+      renderBill(bill);
+      billStatus.textContent = "";
+    } catch (error) {
+      billStatus.textContent = error.message === "404" ? "This bill could not be found in the archive." : "This bill is temporarily unavailable.";
+    }
+  } else {
+    const example = { id: "118-hr-7888", title: "Explore H.R. 7888 from the 118th Congress" };
+    panel.append(element("h2", "Choose a bill"), element("p", "Search the archive or start with a bill to see its related legislation and votes."));
+    const exampleLine = element("p", null, "note");
+    exampleLine.append(billLink(example));
+    panel.append(exampleLine);
+    panel.hidden = false;
+  }
+</script>
+</html>

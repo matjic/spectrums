@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>House voting spectrum · Spectrums</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    html {scrollbar-gutter:stable}
+    .intro {padding-bottom:12px}
+    .intro h1,.intro p {max-width:none}
+    #coverage-summary {font:14px/1.5 system-ui;font-variant-numeric:tabular-nums;min-height:3lh}
+    #groups label {display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+    #groups details {font-size:14px;margin-top:6px}
+    #groups summary {cursor:pointer;color:var(--teal)}
+    #period {font-variant-numeric:tabular-nums}
+    #coverage-summary > :is(span,strong) {display:block}
+    @media(max-width:640px) {
+      #coverage-summary {min-height:5lh}
+    }
+    /* Both eras share the same space above the timeline. */
+    .period-context {min-height:70px;margin-bottom:12px;font-size:14px}
+    @media(max-width:415px){.period-context{min-height:90px}}
+    .period-context p {margin:0}
+    .period-context summary {cursor:pointer;color:var(--teal)}
+    .period-context details {margin:4px 0 0}
+    #groups select {min-width:0;flex:1 1 0;font:inherit;color:var(--ink);padding:8px;border-radius:5px;background:white;border:1px solid #86968d}
+    #groups p {margin-top:5px}
+    #groups ul {overflow-wrap:anywhere}
+    #neighbors:not(:empty) {margin-top:16px}
+    #neighbors h3 {font-size:23px;margin:0 0 8px}
+    #neighbors ol {max-height:180px;overflow:auto;margin:10px 0;padding-left:24px;font-size:14px}
+    #neighbors li {padding:7px 0;border-top:1px solid var(--line)}
+    #neighbors button {color:var(--teal);text-decoration:underline;display:inline;padding:0;width:auto;border:none}
+    .history-panel {border-block:1px solid var(--line);padding:24px 0}
+    .history-panel h2 {margin:6px 0 10px;font-size:clamp(24px,3vw,34px)}
+    .history-panel h3 {font:650 18px/1.4 system-ui;margin:22px 0 6px}
+    .history-panel p {max-width:850px}
+    .history-panel summary {cursor:pointer;color:var(--teal)}
+    .history-line {margin:26px 0 28px;font-variant-numeric:tabular-nums}
+    .history-plot {height:clamp(155px,18vw,224px);margin:0 22px 36px 50px;position:relative;color:var(--muted);font:12px system-ui;cursor:crosshair;touch-action:pan-y}
+    .history-plot:focus-visible {outline:2px solid var(--teal);outline-offset:7px}
+    .history-plot > * {position:absolute;pointer-events:none}
+    .history-plot svg {width:100%;height:100%;inset:0;overflow:visible;fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+    .history-grid {inset-inline:0;height:1px;background:var(--line);text-indent:-44px;line-height:1px}
+    .history-year {top:calc(100% + 10px);transform:translateX(-50%)}
+    .history-point {z-index:1;width:5px;height:5px;border-radius:50%;transform:translate(-50%,-50%)}
+    .history-point.current,.history-point.preview {width:10px;height:10px;box-shadow:0 0 0 2px white,0 0 0 4px var(--ink)}
+    .history-point.current {background:#e9b544!important}
+    .history-guide {top:0;bottom:0;border-left:1px dashed var(--muted)}
+    .history-readout {font-size:14px;font-weight:600;margin:0;min-height:1.5em}
+    @media(max-width:640px){.history-year.minor{display:none}.history-point{width:3px;height:3px}.history-readout{min-height:3em}}
+    [hidden] {display:none !important}
+    .timeline-control {min-width:0;position:relative}
+    .timeline-control input {min-width:0;margin:0;accent-color:var(--teal);padding:0}
+    .timeline-control output {font-weight:600;display:block;min-height:1lh}
+    #pending {position:absolute;right:0;top:0;background:white;color:var(--teal);font-size:14px;font-weight:600}
+    @media(max-width:440px){#pending{top:100%;font-size:12px}}
+    #congress-jump {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+    #congress-jump input {width:5em;padding:5px 6px}
+    #congress-jump button {width:auto;padding:5px 9px;border:1px solid var(--line);border-radius:5px}
+    .historic #members small {white-space:normal;text-align:right;overflow-wrap:anywhere}
+    #historical-note {font-size:14px;margin:0}
+    .spectrum-controls {display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:12px 0 4px;font-size:14px}
+    .spectrum-controls label {display:flex;flex:1 1 195px;flex-direction:column;gap:4px}
+    .spectrum-controls select {width:100%;padding:5px 8px}
+    .topic-box {margin-top:12px;border:1px solid var(--line);border-radius:6px;font-size:14px;position:relative;background:white}
+    .topic-box summary {padding:10px 12px;cursor:pointer;color:var(--teal);font-weight:600}
+    #topics > summary {padding-right:80px}
+    #topic-name {margin-left:10px;font-weight:400;color:var(--ink);overflow-wrap:anywhere}
+    .topic-box p {font-size:14px;margin:6px 0;line-height:1.5}
+    .topic-box button {width:auto;padding:6px 10px;color:var(--teal);border:1px solid var(--line);border-radius:5px}
+    #clear-topic {position:absolute;top:4px;right:6px;border:0;text-decoration:underline}
+    #topic-form,#topic-early,#topic-status:not(:empty),#topic-note {padding:0 12px 10px}
+    #topic-form .spectrum-controls {margin:4px 0 10px}
+    #topic-form select,#subject-search {padding:6px 8px;min-width:0}
+    #subject-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:3px 16px;max-height:190px;overflow:auto;border-block:1px solid var(--line);padding:6px 0;margin-top:8px}
+    #subject-options label {display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 6px;border-radius:4px;overflow-wrap:anywhere}
+    #subject-options label:hover,#subject-options label:has(:checked),#chosen-subjects button {background:#e6f2ee}
+    #subject-options input {width:auto;accent-color:var(--teal);margin:0}
+    #subject-options small {margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+    .topic-actions,#chosen-subjects {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+    .topic-actions,#chosen-subjects:not(:empty) {margin-top:10px}
+    #topic-apply {background:var(--teal);color:white;padding:8px 14px;margin-left:auto}
+    #topic-list {overflow-wrap:anywhere;max-height:320px;overflow:auto;padding:0 16px 0 38px}
+    #topic-list li {padding:6px 0;color:var(--muted)}
+    #topic-votes {border-top:1px solid var(--line)}
+    .vote-types {border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:0;margin:12px 0 4px;font-size:14px}
+    .vote-types legend {padding:0 4px;font-weight:600}
+    .vote-types button {background:none;border:0;color:var(--teal);font:inherit;text-decoration:underline;cursor:pointer;padding:0 4px;width:auto}
+    #type-options {display:flex;flex-wrap:wrap;gap:6px 16px}
+    #type-options label {display:inline-flex;align-items:center;gap:5px}
+    #type-options input {width:auto;margin:0;accent-color:var(--teal)}
+    #type-options small {letter-spacing:0;min-width:6.5ch;font-variant-numeric:tabular-nums}
+    .intro .vote-types p {font-size:14px;margin:8px 0 0;color:var(--muted)}
+    #orientation-readout {min-height:3em;margin:4px 0;font-size:14px}
+    @media(max-width:550px){#orientation-readout{min-height:4.5em}}
+    @media(max-width:420px){#orientation-readout{min-height:6em}}
+    .timeline-ends {display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:5px;color:var(--muted);font-size:13px}
+    /* Preserve the graph footprint while loading and for sparse periods. */
+    .plot-area {display:grid}
+    .plot-area > * {grid-area:1/1}
+    #plot-message {align-self:center;text-align:center;padding:16px;color:var(--muted)}
+    #plot-message button {width:auto;margin:8px auto;color:var(--teal);text-decoration:underline}
+    #explorer.empty :is(#plot,figcaption) {visibility:hidden}
+    #explorer.empty #members {color:var(--muted);font-size:14px}
+    #matches {min-height:1lh}
+    /* Keep long lists of historical parties within the caption. */
+    #party-legend {row-gap:4px;height:calc(3lh + 8px);align-content:start;overflow:auto}
+    @media(max-width:720px){#party-legend{height:calc(4lh + 12px)}}
+    .legend i {flex-shrink:0}
+    .axis-links {display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:14px}
+    .spectrum-layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:22px}
+    .spectrum-layout section,.plot {margin:0;background:white;border:1px solid var(--line);border-radius:8px;padding:20px}
+    .spectrum-layout h2,.axis h3 {font-size:26px}
+    .plot svg {display:block;width:100%;height:auto;overflow:visible}
+    .plot text {font:13px system-ui;fill:var(--muted)}
+    .plot .gridline {stroke:#e7eae4}
+    .plot .zero {stroke:#83948d;stroke-dasharray:4 4}
+    .plot .member {cursor:pointer;opacity:.72;stroke:white;stroke-width:1px}
+    .plot .vice-president {fill:#e9b544;stroke:#704b06;stroke-width:1.5px;cursor:pointer}
+    .plot .vice-president:hover,.plot .vice-president.active {stroke:var(--ink);stroke-width:2.5px}
+    .chart-help {font-size:14px;margin-top:8px;display:flex;gap:16px;align-items:baseline}
+    .chart-help a {flex:none}
+    #projection {min-width:0;overflow-wrap:anywhere}
+    #projection summary {cursor:pointer;color:var(--teal)}
+    #projection > summary::before {content:"◆ ";color:#b8870a}
+    #vp-votes .legend i {width:10px;height:10px;border-radius:0;transform:rotate(45deg);background:#e9b544;border:1px solid #704b06}
+    #vp-votes details + details {margin-top:6px}
+    #vp-votes ul {max-height:150px;overflow:auto;padding-left:22px}
+    .vp-badge {display:inline-block;padding:2px 6px;margin-top:3px;border-radius:4px;background:#f7e9be;color:#654200;font-size:12px}
+    .plot .dimmed {opacity:.16}
+    .plot .low-participation {fill:white;stroke:var(--party-color);stroke-width:1.7px}
+    .legend .low-participation {border:2px solid var(--ink);background:white}
+    .plot .selected {opacity:1;stroke:var(--ink);stroke-width:2px}
+    .plot .member:hover {opacity:1;stroke:var(--ink)}
+    .dem {--party-color:#245fb1;fill:var(--party-color);background:var(--party-color)}
+    .rep {--party-color:#ac482b;fill:var(--party-color);background:var(--party-color)}
+    .ind {--party-color:#136953;fill:var(--party-color);background:var(--party-color)}
+    .other {--party-color:#744499;fill:var(--party-color);background:var(--party-color)}
+    .legend {display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+    .legend span {display:flex;align-items:center;gap:6px}
+    .legend i {width:10px;height:10px;display:inline-block;border-radius:50%}
+    #lookup label {display:block;margin:12px 0 4px;font-size:14px;font-weight:600}
+    #members {height:290px}
+    #members button {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    #members small {white-space:nowrap}
+    #selection {min-height:72px;padding-top:8px;border-top:1px solid var(--line)}
+    #selection a {display:inline-block}
+    #selection .vote-comparison {margin:4px 0}
+    .axis {border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+    .poles {display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0 20px}
+    .pole {min-width:0;overflow-wrap:anywhere;background:#f0f2eb;border-radius:6px;padding:14px}
+    .axis summary {cursor:pointer;color:var(--teal);font-weight:600}
+    .pole h4 {margin:0}
+    #components p {margin-top:8px}
+    .axis details {margin-top:10px}
+    .pole .vote {margin-top:10px}
+    .vote .vote-title {font-weight:650}
+    .vote .vote-context {font-size:15px;margin:4px 0}
+    /* Keep each vote together. Align only the disclosure controls. */
+    @media(min-width:721px) {
+      .poles {row-gap:0}
+      .pole {display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start}
+    }
+    #components .pole .note {margin:2px 0}
+    @media(max-width:720px) {
+      .spectrum-layout {grid-template-columns:1fr}
+      .plot,.spectrum-layout section {padding:12px}
+      #members {height:176px}
+      .poles {grid-template-columns:1fr;gap:10px}
+    }
+  </style>
+</head>
+<body>
+  <header><!--nav--><a href="/archive">Congressional records ↗</a><!--/nav--></header>
+  <main>
+    <div class="intro">
+      <div class="label" id="chamber-label">U.S. House · 1789–2026</div>
+      <h1 id="spectrum-heading">House voting spectrum</h1>
+      <p>Explore how members voted relative to the chamber’s yes-vote rate on each roll call. Each dot represents one member. <a href="/archive/spectrum/trends">House voting trends ↗</a> · <a id="validation-link" href="/archive/spectrum/validation?chamber=house">Validation study ↗</a></p>
+      <div class="spectrum-controls">
+        <label>Chamber
+          <select id="chamber">
+            <option value="house">House</option>
+            <option value="senate">Senate</option>
+          </select>
+        </label>
+        <label>Axis orientation
+          <select id="orientation" aria-describedby="orientation-readout">
+            <option value="sign">Sign-aligned</option>
+            <option value="raw">Original orientation</option>
+            <option value="aligned">Procrustes-aligned</option>
+          </select>
+        </label>
+      </div>
+      <div class="topic-box">
+        <details id="topics">
+          <summary>Explore topics <span id="topic-name">All topics</span></summary>
+          <div id="topic-status" role="status"></div>
+          <div id="topic-early" hidden>Congressional subject tags in this archive start in 2001. <a href="/archive/spectrum?congress=107" id="topic-start">Go to the 107th Congress</a></div>
+          <form id="topic-form" hidden>
+            <div class="spectrum-controls">
+              <label>Policy area<select id="policy-area"></select></label>
+              <label>Legislative subjects<input id="subject-search" type="search" placeholder="Search subjects…" autocomplete="off"></label>
+            </div>
+            <p><strong id="topic-scope"></strong> · Counts show distinct measures before vote filters, even if several votes concern the same bill.</p>
+            <div id="chosen-subjects"></div>
+            <div id="subject-options" role="group" aria-label="Legislative subjects"></div>
+            <p id="topic-limit" hidden>You can select up to 32 subjects.</p>
+            <div class="topic-actions">
+              <select id="subject-mode" aria-label="Match selected subjects">
+                <option value="any">Match any subject</option>
+                <option value="all">Match all subjects</option>
+              </select>
+              <span id="topic-preview" role="status"></span>
+              <button id="topic-apply" type="submit">Apply topics</button>
+            </div>
+            <p>The policy area narrows the subject results. <a href="https://www.loc.gov/librarians/controlled-vocabularies/">CRS subject terms</a> changed in 2009. Earlier terms may differ.</p>
+          </form>
+        </details>
+        <button id="clear-topic" type="button" hidden>Clear</button>
+        <div id="topic-note" hidden>2001 onward · Tags describe the linked measure. Individual amendments and motions may address other issues. Voting neighbors and validation require all topics.</div>
+        <details id="topic-votes" hidden>
+          <summary id="topic-count"></summary>
+          <ol id="topic-list"></ol>
+        </details>
+      </div>
+      <fieldset class="vote-types" aria-describedby="type-description">
+        <legend>Vote types</legend>
+        <div id="type-options">
+          <label><input type="checkbox" value="passage" checked>Passage<small></small></label>
+          <label><input type="checkbox" value="amendment">Amendment<small></small></label>
+          <label><input type="checkbox" value="resolution">Resolution<small></small></label>
+          <label><input type="checkbox" value="procedure">Procedure<small></small></label>
+          <label><input type="checkbox" value="nomination">Nomination<small></small></label>
+          <label><input type="checkbox" value="veto">Veto override<small></small></label>
+          <label><input type="checkbox" value="other">Other<small></small></label>
+        </div>
+        <p id="type-description">Counts show available roll calls before filtering. Roll calls still need at least 5% of votes on the minority side. <button type="button" id="all-types">All types</button> <button type="button" id="passage-only">Passage only</button></p>
+        <p id="passage-only-note" hidden>History charts follow the selected vote types. Voting neighbors require Passage only and all topics from 2001 onward.</p>
+      </fieldset>
+      <p id="orientation-readout" class="note" role="status"></p>
+      <p id="coverage-summary" class="note" role="status">Loading voting spectrum…</p>
+    </div>
+    <div class="period-context">
+      <div id="historical-note" class="note" hidden>
+        <p>Voteview counts each roll separately. Coverage varies. Groups, voting neighbors and validation start in 2001.</p>
+        <details id="historical-ties" hidden></details>
+      </div>
+      <div id="groups" hidden></div>
+    </div>
+    <div id="explorer" aria-busy="true">
+      <div class="spectrum-layout">
+        <figure class="plot">
+          <div class="timeline-control">
+            <output for="congress" id="period"></output>
+            <span id="pending" role="status"></span>
+            <form id="congress-jump">
+              <label for="jump-period">Jump to Congress</label>
+              <input id="jump-period" name="congress" type="number" min="1" max="119" step="1" required>
+              <button type="submit">Go</button>
+            </form>
+            <div class="timeline-ends">
+              <span id="first-year">1789</span>
+              <input id="congress" aria-label="Congress" type="range" min="1" max="119" step="1" value="118">
+              <span>2026</span>
+            </div>
+          </div>
+          <div class="plot-area">
+            <div id="plot-message" hidden></div>
+            <svg id="plot" viewBox="0 0 600 480" role="img" aria-labelledby="plot-title plot-desc">
+              <title id="plot-title">House member voting patterns</title>
+              <desc id="plot-desc">Scatter plot with Component 1 on the horizontal axis and Component 2 on the vertical axis. Search or select a member beside the chart to access their scores.</desc>
+            </svg>
+          </div>
+          <figcaption>
+            <div id="party-legend" class="legend" aria-label="Party affiliations"></div>
+            <div class="axis-links">
+              <a href="#component-1" data-axis="1">Component 1 roll calls</a>
+              <a href="#component-2" data-axis="2">Component 2 roll calls</a>
+            </div>
+            <div class="chart-help">
+              <a href="#method-heading">Chart guide</a>
+              <details id="projection" hidden>
+                <summary>VP projections</summary>
+                <div id="vp-votes"></div>
+              </details>
+            </div>
+          </figcaption>
+        </figure>
+        <section id="lookup" aria-labelledby="lookup-heading">
+          <h2 id="lookup-heading">Find a member</h2>
+          <label for="search">Name, state abbreviation, or party</label>
+          <input id="search" type="search" autocomplete="off">
+          <p id="matches" class="note" role="status"></p>
+          <div id="members" aria-label="Matching members"></div>
+          <div id="selection" aria-live="polite"><p class="note">Select a member to see their scores and voting record.</p></div>
+          <div id="neighbors"></div>
+        </section>
+      </div>
+    </div>
+    <div id="history"></div>
+    <section id="components" hidden>
+      <h2>Which votes move a dot in each direction?</h2>
+      <p>Each dot combines a member’s votes across all included roll calls. The examples below show the votes that count most in each direction. A no vote pulls the dot the opposite way. A missed vote adds nothing.</p>
+      <p class="note">Left and right refer to positions on the chart. The chart doesn’t assign a political meaning to either direction.</p>
+      <div id="axes"></div>
+    </section>
+    <section id="data" aria-labelledby="method-heading">
+      <h2 id="method-heading">How to read the spectrum</h2>
+      <p>Principal component analysis (PCA) orders directions by how much variation they capture in votes after centering each roll call. The plot shows the first two components. PCA learns each roll call’s weight from the voting data. Signs are arbitrary, and the axes describe patterns in the included roll calls. The positions can change with a different set of bills or members. Each party’s share of variation is the sum of its squared member scores divided by the total for that component. Party labels use the latest eligible roll.</p>
+      <p>Through the 106th Congress, each Voteview roll call counts separately. From the 107th onward, passage uses the latest vote in the selected chamber for each distinct H.R. or S. bill. Other categories count each roll call separately. Procedural motions include cloture and tabling. Related roll calls can give a single issue more influence and raise split-half correlations. House passage votes include motions to suspend the rules and pass. The model fits recorded yes and no votes from every affiliation. The fit includes every member with at least one usable yes or no vote on an included roll call. Roll calls need at least 5% of votes on the minority side.</p>
+      <p>Full Congress participation counts recorded votes, including Present, across all archived roll calls in that chamber. It excludes paired and announced positions and uses the entire Congress even for members who served a partial term. The plot counts only yes and no votes on the included roll calls.</p>
+      <p>Open circles mark members who voted on fewer than half the included roll calls. Missing votes contribute zero residual, so sparse voting records can pull positions toward the center. Members with zero usable votes appear in the member list.</p>
+      <p>The background follows the <a href="https://history.house.gov/Institution/Presidents-Coinciding/Party-Government/">House control table</a> and the majority listed in the <a href="https://www.senate.gov/about/parties-leadership/party-division.shtml">Senate party divisions</a>. For the early House it follows the largest faction in the <a href="https://history.house.gov/Institution/Party-Divisions/Party-Divisions/">House party divisions</a>. Each Congress has one tint, even when control changed during the term.</p>
+      <p>For each roll call, the analysis subtracts the yes-vote rate among eligible members of the chamber who voted yes or no. It sets missing residuals to zero and runs PCA without scaling the roll calls. Party labels annotate the plot.</p>
+      <p>Both comparisons exclude the selected member, missing votes and ties among the other eligible voters. Party comparisons use the recorded affiliation on each vote, including named historical parties. Independent votes count toward the chamber comparison only.</p>
+      <p>Variance is each component’s share of the total variation in the analyzed votes. The median absolute split-half correlation across seven deterministic roll-call splits compares the corresponding member scores from two independent fits using separate sets of roll calls. Values closer to 1 indicate more closely aligned scores in the two halves after allowing for a sign flip.</p>
+      <p>For the full set of vote types, aligned views use the 118th Congress as the modern anchor and the 106th as the historical anchor. Each other Congress uses its neighbor one step closer to its anchor as its reference. Historical vote-type subsets use the fit for all vote types in the same Congress as their reference. Modern subsets align across Congresses using the selected vote types. Fit is the normalized dot product of shared members’ two-dimensional scores after orientation and ranges from −1 to 1. Values closer to 1 indicate better alignment.</p>
+      <p>Sign alignment preserves the order of the components. Procrustes alignment can mix the two components through a rotation or reflection, which can make collective changes look smaller. The displayed bill weights and variance follow the transformed axes. Split-half correlations apply only to the original components.</p>
+    </section>
+  </main>
+  <script type="module">
+    import {chamberMajority, partyColors} from "/majority.mjs";
+    import {topicPicker, topicFrom, writeTopic, topicLabel} from "/topics.mjs";
+    import {showHistory, periodYears} from "/history.mjs";
+    import {showGroups, fetchGroups} from "/groups.mjs";
+    import {showNeighbors, fetchNeighbors} from "/neighbors.mjs";
+
+    const byId = (id) => document.getElementById(id);
+    const html = (tag, content, parent) => {
+      const node = document.createElement(tag);
+      if (content !== null) node.textContent = content;
+      parent.append(node);
+      return node;
+    };
+    const svg = (tag, attrs, parent) => {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+      parent.append(node);
+      return node;
+    };
+    const pct = new Intl.NumberFormat("en", {style: "percent", maximumFractionDigits: 1});
+    const count = new Intl.NumberFormat("en");
+    const affiliations = new Map([
+      ["D", {label: "Democrat", color: "dem"}],
+      ["R", {label: "Republican", color: "rep"}],
+      ["I", {label: "Independent", color: "ind"}]
+    ]);
+    const affiliation = (code) => affiliations.get(code) ?? {label: code, color: "other"};
+    const orderAffiliations = (codes) => [
+      ...[...affiliations.keys()].filter((code) => codes.has(code)),
+      ...[...codes].filter((code) => !affiliations.has(code)).sort()
+    ];
+
+    const historicalCongress = (period) => period < 107;
+    const historicalColors = ["#744499", "#8a630d", "#11646e", "#9d376c", "#526628", "#56516d", "#76513c", "#555952"];
+    const ordinal = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] ?? "th"));
+
+    const chamberLabel = (chamber) => chamber === "senate" ? "Senate" : "House";
+    function voteComparison(opposed, shared) {
+      return Number.isFinite(opposed) && shared > 0
+        ? count.format(opposed) + " of " + count.format(shared) + " (" + pct.format(opposed / shared) + ")"
+        : "Unavailable";
+    }
+
+    const axisLabel = (mode, index) => (mode === "aligned" ? "Aligned axis " : "Component ") + index;
+
+    function showAxes(axes, open, mode) {
+      axes.forEach((axis, index) => {
+        const box = html("div", null, byId("axes"));
+        box.className = "axis";
+        box.id = "component-" + (index + 1);
+        const [negative, positive] = index === 0 ? ["left", "right"] : ["down", "up"];
+        const direction = index === 0 ? "Horizontal" : "Vertical";
+        html("h3", direction + " axis · " + axisLabel(mode, index + 1), box);
+        html("p", "This axis captures " + pct.format(axis.variance) + " of the differences in how members voted.", box);
+        const poles = html("div", null, box);
+        poles.className = "poles";
+        for (const [end, bills] of [[negative, axis.negative], [positive, axis.positive]]) {
+          const panel = html("div", null, poles);
+          panel.className = "pole";
+          if (!bills.length) {
+            html("h4", "No yes votes pull " + end, panel);
+            continue;
+          }
+          html("h4", "A yes vote pulls " + end, panel);
+          let parent = panel;
+          for (const [i, bill] of bills.entries()) {
+            if (i === 1) {
+              parent = html("details", null, panel);
+              parent.id = box.id + "-" + end;
+              parent.open = open.has(parent.id);
+              html("summary", "More votes in this direction", parent);
+            }
+            const item = html("div", null, parent);
+            item.className = "vote";
+            const {parent: description, author, ayes, noes, result, source} = bill.details || {};
+            const title = html("a", bill.title || bill.measure || "Roll call", item);
+            title.className = "vote-title";
+            title.href = source || (bill.id ? "/archive/ideas?" + new URLSearchParams({bill: bill.id}) : bill.url);
+            const measure = bill.measure.replace(/^H R /, "H.R. ").replace(/^H RES /, "H.Res. ").replace(/^S (\d)/, "S. $1");
+            const context = [...new Set([measure, bill.area, description].filter(text => text && text !== bill.title))];
+            html("div", context.join(" · "), item).className = "vote-context";
+            const meta = html("div", author ? author + " · " : "", item);
+            meta.className = "note";
+            html("a", bill.year + " roll " + bill.number, meta).href = bill.url;
+            if (result) meta.append(" · " + result);
+            if (Number.isInteger(ayes) && Number.isInteger(noes)) meta.append(" " + ayes + "–" + noes);
+            if (bill.vp) html("div", "Tie-breaking vote · " + bill.vp, meta).className = "vp-badge";
+            if (Number.isFinite(bill.weight)) {
+              html("div", "Weight " + (bill.weight > 0 ? "+" : "") + bill.weight.toFixed(3), item).className = "note";
+            }
+          }
+        }
+        const stats = html("details", null, box);
+        stats.id = box.id + "-stats";
+        stats.open = open.has(stats.id);
+        html("summary", "How to read the weights and statistics", stats);
+        html("p", "A negative weight means a yes vote pulls " + negative + ". A positive weight means it pulls " + positive + ". The farther the weight is from zero, the bigger the difference between voting yes and voting no. The calculation uses the chamber’s yes rate as a baseline, counting only yes and no votes. A rare yes pulls harder than a common yes.", stats);
+        if (axis.stability != null) {
+          html("p", "Split-half correlation · " + axis.stability.toFixed(2) + ". This measures how similar members’ scores are when the roll calls are split into two groups. Closer to 1 means more similar scores.", stats);
+        }
+        const shares = axis.party_shares ?? {};
+        const breakdown = orderAffiliations(new Set(Object.keys(shares))).map((code) =>
+          affiliation(code).label + " " + pct.format(shares[code])
+        );
+        if (breakdown.length) {
+          html("p", "Each party’s share of the variation in scores depends on how many members it has and how far they sit from zero on this axis.", stats);
+          html("p", breakdown.join(" · "), stats);
+        }
+        if (axis.subjects?.length) {
+          const topics = html("details", null, box);
+          topics.id = box.id + "-topics";
+          topics.open = open.has(topics.id);
+          html("summary", "Which subjects are associated with each direction?", topics);
+          html("p", "These subjects appear on at least five roll calls and have the strongest correlations with vote weights. Positive values point " + positive + " and negative values point " + negative + ". A roll call can have several subjects.", topics).className = "note";
+          const tags = html("ul", null, topics);
+          for (const topic of axis.subjects) {
+            html("li", topic.name + " · " + topic.count + " roll calls · r = " + (topic.r > 0 ? "+" : "") + topic.r.toFixed(2),tags);
+          }
+        }
+      });
+    }
+
+    const hasPosition = ({x, y}) => Number.isFinite(x) && Number.isFinite(y);
+
+    function showHistoricalTies(votes = []) {
+      const panel = byId("historical-ties");
+      panel.replaceChildren();
+      panel.hidden = !votes.length;
+      panel.open = false;
+      if (!votes.length) return;
+      html("summary", votes.length + " VP tie-breaking " + (votes.length === 1 ? "vote" : "votes"), panel);
+      html("p", "This list covers all vote types. Gold diamonds use only selected roll calls with a known Yea or Nay.", panel);
+      const list = html("ul", null, panel);
+      for (const vote of votes) {
+        const row = html("li", vote.date + " · " + vote.name + " · " + (vote.choice || "Direction unknown") + " · ", list);
+        if (vote.url) html("a", "Voteview roll " + vote.number, row).href = vote.url;
+        else row.append("No linked roll");
+      }
+      html("a", "Senate Historical Office index (PDF)", panel).href = "https://www.senate.gov/about/resources/pdf/vice-president-tie-votes-1789-present.pdf";
+    }
+
+    function showVicePresidents(plot, origins, scale, people, onSelect, signal) {
+      const panel = byId("vp-votes");
+      if (!people.length) {
+        html("p", "No vice-presidential tie-breakers on the selected roll calls.", panel).className = "note";
+        return;
+      }
+      const legend = html("div", null, panel);
+      legend.className = "legend";
+      const item = html("span", null, legend);
+      html("i", null, item).setAttribute("aria-hidden", "true");
+      item.append("Vice-presidential tie-breaking votes");
+      html("p", "These projections use only the vice president’s recorded tie-breakers on the included roll calls. Missing votes can pull the points toward the center.", panel).className = "note";
+
+      for (const person of people) {
+        const details = html("details", null, panel);
+        const label = person.name + " · " + count.format(person.votes) + " tie-breaking " + (person.votes === 1 ? "vote" : "votes");
+        const summary = html("summary", label, details);
+        const list = html("ul", null, details);
+        for (const roll of person.rolls) {
+          const row = html("li", null, list);
+          const text = roll.year + " · Senate roll " + roll.number + " · " + roll.choice;
+          const link = html(roll.url ? "a" : "span", text, row);
+          if (roll.url) link.href = roll.url;
+        }
+        if (!hasPosition(person)) continue;
+        const cx = origins.x + person.x / scale;
+        const cy = origins.y - person.y / scale;
+        const points = [[cx, cy - 7], [cx + 7, cy], [cx, cy + 7], [cx - 7, cy]];
+        const marker = svg("polygon", {points: points.map((point) => point.join(",")).join(" "), class: "vice-president"}, plot);
+        svg("title", {}, marker).textContent = label;
+        marker.addEventListener("click", () => {
+          byId("projection").open = true;
+          details.open = true;
+          summary.focus({preventScroll: true});
+        });
+        details.addEventListener("toggle", () => {
+          marker.classList.toggle("active", details.open);
+          if (details.open) onSelect();
+        }, {signal});
+      }
+    }
+
+    function clearPlot() {
+      byId("plot").querySelectorAll("line, text, circle, polygon, rect").forEach(node => node.remove());
+      byId("party-legend").replaceChildren();
+      byId("party-legend").scrollTop = 0;
+      byId("vp-votes").replaceChildren();
+    }
+
+    function showMembers(members, congress, initialMember, signal, groups, preferred, peers, mode, chamber, rolls, congressRolls, vicePresidents) {
+      const plot = byId("plot");
+      const bounds = {left: 38, right: 586, top: 14, bottom: 435};
+      const majority = chamberMajority(chamber, congress);
+      if (majority) {
+        svg("rect", {
+          x: bounds.left, y: bounds.top, width: bounds.right - bounds.left,
+          height: bounds.bottom - bounds.top, rx: 5, opacity: 0.075,
+          fill: majority.color, "aria-hidden": "true"
+        }, plot);
+      }
+      const scale = Math.max(1e-9, ...[...members, ...vicePresidents].filter(hasPosition).map(({x, y}) => Math.max(Math.abs(x) / 274, Math.abs(y) / 210.5))) * 1.09;
+      const origin = {x: (bounds.left + bounds.right) / 2, y: (bounds.top + bounds.bottom) / 2};
+      for (const part of [.25, .5, .75]) {
+        const x = bounds.left + (bounds.right - bounds.left) * part;
+        const y = bounds.top + (bounds.bottom - bounds.top) * part;
+        const cls = part === .5 ? "zero" : "gridline";
+        svg("line", {x1: x, y1: bounds.top, x2: x, y2: bounds.bottom, class: cls}, plot);
+        svg("line", {x1: bounds.left, y1: y, x2: bounds.right, y2: y, class: cls}, plot);
+      }
+      const horizontal = axisLabel(mode, 1);
+      const vertical = axisLabel(mode, 2);
+      byId("plot-desc").textContent = "Scatter plot with " + horizontal + " horizontally and " + vertical + " vertically. Use the member lookup to access scores." + (vicePresidents.length ? " Gold diamonds show vice-presidential tie-breaking projections." : "");
+      document.querySelector('[data-axis="1"]').textContent = horizontal + " roll calls";
+      document.querySelector('[data-axis="2"]').textContent = vertical + " roll calls";
+      svg("text", {x: origin.x, y: 461, "text-anchor": "middle"}, plot).textContent = "←  " + horizontal + "  →";
+      svg("text", {x: 16, y: origin.y, transform: "rotate(-90 16 " + origin.y + ")", "text-anchor": "middle"}, plot).textContent = "←  " + vertical + "  →";
+      const legend = byId("party-legend");
+      const partyOrder = orderAffiliations(new Set(members.map((member) => member.party)));
+      const historicalPalette = new Map();
+      if (historicalCongress(congress)) {
+        const reserved = new Set(partyOrder.map(code => partyColors.get(code)));
+        const remaining = historicalColors.filter(color => !reserved.has(color));
+        let index = 0;
+        for (const code of partyOrder.filter((code) => !affiliations.has(code))) {
+          historicalPalette.set(code, partyColors.get(code) ?? remaining[index++] ?? "hsl(" + Math.round(index * 137.5 % 360) + " 55% 34%)");
+        }
+      }
+      if (majority && !partyOrder.includes(majority.party)) {
+        const item = html("span", null, legend);
+        html("i", null, item).style.background = majority.color;
+        item.append(affiliation(majority.party).label + " · " + majority.label);
+      }
+      for (const code of partyOrder) {
+        const {label, color} = affiliation(code);
+        const item = html("span", null, legend);
+        const swatch = html("i", null, item);
+        swatch.className = color;
+        if (historicalPalette.has(code)) swatch.style.setProperty("--party-color", historicalPalette.get(code));
+        swatch.setAttribute("aria-hidden", "true");
+        item.append(code === majority?.party ? label + " · " + majority.label : label);
+      }
+      const sparseLegend = html("span", null, legend);
+      const sparseSwatch = html("i", null, sparseLegend);
+      sparseSwatch.className = "low-participation";
+      sparseSwatch.setAttribute("aria-hidden", "true");
+      sparseLegend.append("Voted on fewer than half the included roll calls");
+      const participation = (member) => count.format(member.votes ?? 0) + " of " + count.format(rolls) +
+        " included roll calls (" + pct.format(rolls > 0 ? (member.votes ?? 0) / rolls : 0) + ")";
+      const lowParticipation = (member) => rolls > 0 && member.votes * 2 < rolls;
+      const dots = new Map();
+      for (const member of members.filter(hasPosition)) {
+        const dot = svg("circle", {
+          cx: origin.x + member.x / scale,
+          cy: origin.y - member.y / scale,
+          r: 5,
+          class: "member " + affiliation(member.party).color + (lowParticipation(member) ? " low-participation" : "")
+        }, plot);
+        if (historicalPalette.has(member.party)) dot.style.setProperty("--party-color", historicalPalette.get(member.party));
+        svg("title", {}, dot).textContent = member.name + " · " + affiliation(member.party).label + " · " + member.state + " · " + participation(member) + (lowParticipation(member) ? " · Low participation" : "");
+        dot.addEventListener("click", () => {
+          byId("search").value = "";
+          renderList();
+          select(member);
+          buttons.get(member.id)?.scrollIntoView({block: "nearest"});
+        });
+        dots.set(member.id, dot);
+      }
+      const buttons = new Map();
+      let selected = null;
+      let groupIds = null;
+      function clearMember() {
+        if (selected) {
+          dots.get(selected.id)?.classList.remove("selected");
+          buttons.get(selected.id)?.setAttribute("aria-pressed", "false");
+          selected = null;
+        }
+      }
+      const selectionPrompt = "Select a member to see their scores and voting record.";
+      function deselectMember() {
+        if (!selectedId) return;
+        clearMember();
+        selectedId = null;
+        writeUrl(congress, null);
+        byId("selection").replaceChildren();
+        html("p", selectionPrompt, byId("selection")).className = "note";
+        loadMemberPanels(congress, null, false);
+      }
+      showVicePresidents(plot, origin, scale, vicePresidents, deselectMember, signal);
+      plot.addEventListener("click", (event) => {
+        if (event.target === plot || event.target.matches("rect, line")) deselectMember();
+      }, {signal});
+
+      function select(member, preloaded) {
+        byId("vp-votes").querySelectorAll("details[open]").forEach(details => details.open = false);
+        plot.querySelectorAll(".vice-president.active").forEach(marker => marker.classList.remove("active"));
+        clearMember();
+        selected = member;
+        selectedId = member.id;
+        writeUrl(congress, selectedId);
+        loadMemberPanels(congress, selectedId, hasPosition(member), preloaded);
+        const dot = dots.get(member.id);
+        if (dot) {
+          dot.classList.add("selected");
+          plot.insertBefore(dot, plot.querySelector(".vice-president"));
+        }
+        buttons.get(member.id)?.setAttribute("aria-pressed", "true");
+        const info = byId("selection");
+        info.replaceChildren();
+        html("strong", member.name + " · " + affiliation(member.party).label + " · " + member.state, info);
+        const scores = dot
+          ? horizontal + " " + member.x.toFixed(2) + " · " + vertical + " " + member.y.toFixed(2)
+          : "No position. This member cast no usable votes on the included roll calls.";
+        html("p", scores, info).className = "note";
+        const total = congressRolls > 0 ? count.format(member.congress_votes) + " of " +
+          count.format(congressRolls) + " roll calls (" + pct.format(member.congress_votes / congressRolls) + ")" : "Unavailable";
+        html("p", "Full Congress · " + total, info).className = "vote-comparison";
+        html("p", "On this plot · " + participation(member), info).className = "note vote-comparison";
+        html("p", "Votes against party · " + voteComparison(member.party_opposed, member.party_shared), info).className = "note vote-comparison";
+        html("p", "Votes against chamber majority · " + voteComparison(member.opposed, member.shared), info).className = "note vote-comparison";
+        if (historicalCongress(congress)) {
+          const records = new URLSearchParams({chamber, congress, member: member.id});
+          html("a", "View historical votes ↗", info).href = "/archive/historical?" + records;
+          if (member.voteview_url) {
+            info.append(" · ");
+            html("a", "View Voteview profile ↗", info).href = member.voteview_url;
+          }
+        } else {
+          html("a", "View voting record ↗", info).href = "/archive?member=" + encodeURIComponent(member.id);
+        }
+      }
+
+      function renderList() {
+        const query = byId("search").value.trim().toLowerCase();
+        const list = byId("members");
+        const matching = members.filter((member) => {
+          if (groupIds && !groupIds.has(member.id)) return false;
+          const label = member.name + " " + member.state + " " + affiliation(member.party).label;
+          return label.toLowerCase().includes(query) || member.party.toLowerCase() === query;
+        });
+        const ids = new Set(matching.map(({id}) => id));
+        for (const [id, dot] of dots) dot.classList.toggle("dimmed", !ids.has(id));
+        list.replaceChildren();
+        buttons.clear();
+        byId("matches").textContent = matching.length ? count.format(matching.length) + " matching members" : "No matching members.";
+        for (const member of matching) {
+          const button = html("button", null, list);
+          button.type = "button";
+          button.setAttribute("aria-pressed", String(selected?.id === member.id));
+          html("span", member.name, button);
+          html("small", member.party + "–" + member.state, button);
+          button.addEventListener("click", () => select(member));
+          buttons.set(member.id, button);
+        }
+      }
+
+      byId("search").addEventListener("input", renderList, {signal});
+      renderList();
+      const knownMembers = new Map(members.map((member) => [member.id, member]));
+      activeSelect = (id) => {
+        const member = knownMembers.get(id);
+        if (!member) return false;
+        select(member);
+        return true;
+      };
+      const previous = knownMembers.get(initialMember);
+      if (previous) {
+        select(previous, peers);
+      } else {
+        const message = initialMember
+          ? "The selected member has no score in this Congress. Select another member or move the timeline."
+          : selectionPrompt;
+        html("p", message, byId("selection")).className = "note";
+        loadMemberPanels(congress, initialMember, false);
+      }
+      const groupPanel = resetPanel("groups");
+      if (historicalCongress(congress)) return;
+      runPanel(groupPanel, () => showGroups(groupPanel, congress, members, (ids) => {
+        if (!groupPanel.isConnected || signal.aborted) return;
+        groupIds = ids;
+        renderList();
+      }, groups, preferred, chamber));
+    }
+
+    const slider = byId("congress");
+    const orientation = byId("orientation");
+    const chamberControl = byId("chamber");
+    const typeControls = new Map([...byId("type-options").querySelectorAll("input")].map(input => [input.value, input]));
+    const typeLabels = Object.fromEntries([...typeControls].map(([key, input]) => [key, input.parentElement.textContent]));
+    const typeCounts = new Map([...typeControls].map(([key, input]) => [key, input.nextElementSibling]));
+    const selectedTypes = () => [...typeControls].filter(([, input]) => input.checked).map(([key]) => key).join(",");
+    const isPassage = (types) => types === "passage";
+
+    function updateTypes(types) {
+      const selected = new Set(types.split(","));
+      for (const [key, checkbox] of typeControls) checkbox.checked = selected.has(key);
+      byId("passage-only-note").hidden = isPassage(types);
+    }
+
+    function showAvailable(available) {
+      for (const [key, value] of typeCounts) {
+        value.textContent = available ? "(" + count.format(available[key] ?? 0) + ")" : "";
+      }
+    }
+    let selectedId = null;
+    let generation = 0;
+    let listeners;
+    let displayed = null;
+    let displayedMode = null;
+    let displayedChamber = null;
+    let displayedTypes = null;
+    let displayedTopic = "";
+    let topic = topicFrom(new URLSearchParams(location.search));
+    const renderTopics = topicPicker(next => {
+      topic = next;
+      navigate(slider.value);
+    });
+    byId("topic-start").onclick = event => {
+      event.preventDefault();
+      navigate(107);
+    };
+    let displayedAvailable;
+    let activeSelect = null;
+    let timer;
+
+    function periodLabel(congress) {
+      return ordinal(congress) + " Congress · " + periodYears(congress);
+    }
+
+    function writeUrl(congress, memberId) {
+      const params = new URLSearchParams(location.search);
+      params.set("congress", congress);
+      params.set("mode", displayedMode);
+      params.delete("adjustment");
+      params.set("chamber", displayedChamber);
+      params.delete("coverage");
+      params.delete("participation");
+      params.set("types", displayedTypes);
+      writeTopic(params, displayedTopic);
+      params.delete("pair");
+      if (memberId) params.set("member", memberId);
+      else params.delete("member");
+      history.replaceState(null, "", location.pathname + "?" + params + location.hash);
+    }
+
+    function resetPanel(id) {
+      const panel = byId(id).cloneNode(false);
+      byId(id).replaceWith(panel);
+      return panel;
+    }
+
+    async function runPanel(panel, render) {
+      try {
+        await render();
+      } catch {
+        if (panel.isConnected) {
+          panel.replaceChildren();
+          html("p", "Could not load this view.", panel).className = "note";
+        }
+      }
+    }
+
+    function loadMemberPanels(congress, memberId, hasScore = true, peers) {
+      const neighbors = resetPanel("neighbors");
+      if (!displayedTypes) {
+        resetPanel("history");
+        return;
+      }
+      const timeline = byId("history");
+      const sample = displayedTypes === allTypes ? "All vote types" : displayedTypes.split(",").map(key => typeLabels[key]).join(" + ");
+      runPanel(timeline, () => showHistory(timeline, congress, memberId,
+        (period, id) => navigate(period, id, true), displayedChamber, displayedTypes, displayedTopic ? sample + " · " + topicLabel(displayedTopic) : sample, displayedTopic));
+      if (!displayedTopic && isPassage(displayedTypes) && !historicalCongress(congress) && memberId && hasScore) {
+        runPanel(neighbors, () => showNeighbors(neighbors, congress, memberId, navigate, peers, displayedChamber));
+      }
+    }
+
+    function updateSlider(congress) {
+      slider.value = congress;
+      byId("jump-period").value = congress;
+      byId("period").textContent = periodLabel(congress);
+      slider.setAttribute("aria-valuetext", periodLabel(congress));
+    }
+
+    const snapshots = new Map();
+    // Coverage changes only the visible roster. Keep one result for both views.
+    function snapshotKey(period, mode, chamber, types) {
+      const params = new URLSearchParams({congress: period, mode, chamber, coverage: "all", types});
+      if (topic) params.set("topic", topic);
+      return params.toString();
+    }
+    function snapshot(period, mode, chamber, types) {
+      const key = snapshotKey(period, mode, chamber, types);
+      if (!snapshots.has(key)) {
+        const pending = fetch("/archive/spectrum.json?" + key)
+          .then(response => {
+            if (!response.ok) throw Error("Spectrum request failed");
+            return response.json();
+          })
+          .catch(error => {
+            if (snapshots.get(key) === pending) snapshots.delete(key);
+            throw error;
+          });
+        snapshots.set(key, pending);
+        if (snapshots.size > 48) snapshots.delete(snapshots.keys().next().value);
+      }
+      const result = snapshots.get(key);
+      snapshots.delete(key);
+      snapshots.set(key, result);
+      return result;
+    }
+
+    let frame, warmTimer;
+    function warmNearby(period, direction, mode, chamber, types) {
+      if (topic || !types || navigator.connection?.saveData) return;
+      // Wait for dragging to settle. Fetch one neighboring period at a time.
+      warmTimer = setTimeout(async () => {
+        for (const next of [period + direction, period - direction]) {
+          if (document.hidden || displayed !== period || displayedTypes !== types ||
+              displayedChamber !== chamber || displayedMode !== mode || Number(slider.value) !== period) return;
+          if (next < 1 || next > 119) continue;
+          const pending = [snapshot(next, mode, chamber, types)];
+          if (!historicalCongress(period) && !historicalCongress(next)) pending.push(fetchGroups(next, chamber));
+          await Promise.allSettled(pending);
+        }
+      }, 250);
+    }
+
+    function showOrientation(period, mode, alignment) {
+      const readout = byId("orientation-readout");
+      if (mode === "raw") {
+        readout.textContent = "Original orientation uses the axes from each Congress’s PCA fit.";
+        return;
+      }
+      if (period === 118 || (period === 106 && displayedTypes === allTypes)) {
+        readout.textContent = "The " + ordinal(period) + " Congress anchors the " + (historicalCongress(period) ? "historical" : "modern") + " aligned views.";
+        return;
+      }
+      const description = mode === "sign"
+        ? "Sign alignment can flip each component."
+        : "Procrustes alignment can rotate or reflect the two axes.";
+      if (alignment?.fit == null || alignment.reference == null) {
+        readout.textContent = description + " Fit unavailable" +
+          (alignment?.reference != null ? " with the " + ordinal(alignment.reference) + " Congress" : "") +
+          (alignment?.shared != null ? " · " + count.format(alignment.shared) + " shared members" : "") + ".";
+        return;
+      }
+      const flipped = alignment.flipped?.flatMap((flip, i) => flip ? [i + 1] : []) ?? [];
+      const flips = mode !== "sign" ? "" : flipped.length ? " · Flipped component " + flipped.join(" and ") : " · No sign flips";
+      const reference = alignment.reference === period ? "All vote types in this Congress" : ordinal(alignment.reference) + " Congress reference";
+      readout.textContent = description + " " + reference + " · " +
+        count.format(alignment.shared) + " shared members · Fit " + alignment.fit.toFixed(2) + flips + ".";
+    }
+
+    // Keep the displayed period interactive until a complete replacement is ready.
+    function preview(period, mode, chamber, types) {
+      clearTimeout(timer);
+      timer = undefined;
+      cancelAnimationFrame(frame);
+      clearTimeout(warmTimer);
+      generation++;
+      updateSlider(period);
+      orientation.value = mode;
+      chamberControl.value = chamber;
+      updateTypes(types);
+      const busy = period !== displayed || mode !== displayedMode || chamber !== displayedChamber || types !== displayedTypes || topic !== displayedTopic;
+      byId("explorer").setAttribute("aria-busy", String(busy));
+      byId("pending").textContent = busy && displayed ? "Updating…" : "";
+      return busy;
+    }
+
+    async function navigate(congress, memberId = selectedId, fromHistory = false) {
+      const mode = orientation.value;
+      const chamber = chamberControl.value;
+      const types = selectedTypes();
+      const period = Number(congress);
+      const requestedTopic = topic;
+      if (displayed === null && topic) renderTopics(chamber, period, topic, []);
+      if (!Number.isInteger(period) || period < (topic ? 107 : 1) || period > 119) return;
+      if (!preview(period, mode, chamber, types)) {
+        if (memberId !== selectedId) activeSelect?.(memberId);
+        return;
+      }
+
+      const token = generation;
+      const before = selectedId;
+      try {
+        const [data, groups] = await Promise.all([
+          types ? snapshot(period, mode, chamber, types) : {
+            members: [], axes: [], rolls: 0,
+            available: period === displayed && chamber === displayedChamber && requestedTopic === displayedTopic ? displayedAvailable : undefined
+          },
+          types && !historicalCongress(period) ? fetchGroups(period, chamber).catch(() => null) : null
+        ]);
+        if (token !== generation) return;
+        const {axes, rolls, excluded, members_excluded, alignment, available, vice_presidents = []} = data;
+        const members = data.members;
+        const hasPlot = members.length > 0 && axes.length > 0;
+        if (selectedId !== before) memberId = selectedId;
+        const peers = !requestedTopic && fromHistory && !historicalCongress(period) && hasPlot && isPassage(types) && memberId && members.some(member => member.id === memberId && hasPosition(member))
+          ? await fetchNeighbors(period, memberId, chamber).catch(() => null)
+          : undefined;
+        if (token !== generation) return;
+        const loadedFor = memberId;
+        if (selectedId !== before) memberId = selectedId;
+        // A missing score removes the comparisons above the historical charts.
+        // Keep the active point under the pointer even if that panel changes height.
+        const chart = byId("history");
+        const chartTop = chart.getBoundingClientRect().top;
+        const keepChart = fromHistory && chartTop < innerHeight && chart.getBoundingClientRect().bottom > 0;
+        const open = new Set([...byId("axes").querySelectorAll("details[open]")].map(el => el.id));
+        const previousGroup = byId("groups").querySelector("select")?.value;
+        const groupOpen = byId("groups").querySelector("details")?.open;
+        const listTop = byId("members").scrollTop;
+        listeners?.abort();
+        listeners = new AbortController();
+        selectedId = memberId;
+        const direction = displayed !== null && period > displayed ? 1 : -1;
+        displayed = period;
+        displayedMode = mode;
+        displayedChamber = chamber;
+        displayedTypes = types;
+        displayedTopic = requestedTopic;
+        slider.min = byId("jump-period").min = displayedTopic ? 107 : 1;
+        byId("first-year").textContent = displayedTopic ? "2001" : "1789";
+        renderTopics(chamber,period,displayedTopic,data.included);
+        displayedAvailable = available;
+        warmNearby(period, direction, mode, chamber, types);
+        showAvailable(available);
+        const chamberName = chamberLabel(chamber);
+        byId("chamber-label").textContent = "U.S. " + chamberName + (displayedTopic ? " · 2001–2026" : " · 1789–2026");
+        byId("spectrum-heading").textContent = chamberName + " voting spectrum";
+        byId("plot-title").textContent = chamberName + " member voting patterns";
+        document.title = chamberName + " voting spectrum · Spectrums";
+        byId("validation-link").href = "/archive/spectrum/validation?" + new URLSearchParams({chamber});
+        byId("selection").replaceChildren();
+        byId("axes").replaceChildren();
+        const summary = byId("coverage-summary");
+        summary.replaceChildren();
+        showOrientation(period, mode, alignment);
+        writeUrl(period, selectedId);
+        byId("groups").hidden = !hasPlot || historicalCongress(period);
+        showHistoricalTies(data.historical_ties);
+        byId("projection").hidden = chamber !== "senate";
+        byId("projection").open = false;
+        byId("search").disabled = !hasPlot;
+        byId("historical-note").hidden = !historicalCongress(period);
+        byId("passage-only-note").hidden = isPassage(types);
+        byId("explorer").classList.toggle("historic", historicalCongress(period));
+        byId("explorer").classList.toggle("empty", !hasPlot);
+        byId("components").hidden = !hasPlot;
+        byId("pending").textContent = "";
+        clearPlot();
+        const message = byId("plot-message");
+        message.hidden = hasPlot;
+        message.replaceChildren();
+        if (!hasPlot) {
+          activeSelect = null;
+          byId("matches").textContent = "No scores for this selection.";
+          const list = byId("members");
+          list.replaceChildren();
+          if (available) {
+            html("strong", "Available roll calls before filtering", list);
+            for (const [key, label] of Object.entries(typeLabels)) {
+              html("p", label + " · " + count.format(available[key] ?? 0), list);
+            }
+          }
+          html("p", "Change vote types or move the timeline to find members.", byId("selection")).className = "note";
+          loadMemberPanels(period, selectedId, false);
+          if (!types) {
+            summary.textContent = "Select at least one vote type to display the spectrum.";
+          } else {
+            summary.textContent = rolls < 6
+              ? "Only " + count.format(rolls) + " qualifying roll " + (rolls === 1 ? "call" : "calls") + ". The graph needs at least 6."
+              : "Too few members with qualifying votes to fit two axes.";
+          }
+          message.textContent = summary.textContent;
+          if (types && types !== allTypes) {
+            const showAll = html("button", "Show all vote types", message);
+            showAll.type = "button";
+            showAll.addEventListener("click", () => byId("all-types").click());
+          }
+          if (keepChart) window.scrollBy(0, chart.getBoundingClientRect().top - chartTop);
+          return;
+        }
+        showMembers(members, period, selectedId, listeners.signal, groups, previousGroup,
+          selectedId === loadedFor ? peers : undefined, mode, chamber, rolls, data.congress_rolls,
+          chamber === "senate" ? vice_presidents : []);
+        byId("members").scrollTop = listTop;
+        const details = byId("groups").querySelector("details");
+        if (details && groupOpen) details.open = true;
+        showAxes(axes, open, mode);
+        const plotted = members.filter(hasPosition);
+        const sparse = plotted.filter((member) => member.votes * 2 < rolls).length;
+        html("span", count.format(plotted.length) + " plotted · " + count.format(sparse) + " voted on fewer than half the rolls · " +
+          count.format(members.length - plotted.length) + " with no usable votes.", summary);
+        html("span", count.format(rolls) + " roll calls included · " + count.format(excluded) + " excluded.", summary);
+        if (data.fitted < 20) {
+          html("strong", "Small sample · Only " + data.fitted + " members determined these axes.", summary);
+        }
+        if (alignment?.reference != null && alignment.shared < 5 && mode !== "raw") {
+          html("strong", "Few returning members. Axis direction may be unstable.", summary);
+        }
+        const stability = axes.map(a=>a.stability == null ? "—" : a.stability.toFixed(2));
+        html("span", "Two-axis variance " + pct.format(axes[0].variance + axes[1].variance) +
+          (mode === "aligned" ? "" : " · Split-half correlations " + stability.join(" / ")) +
+          (rolls < 35 ? " · Small sample" : ""), summary);
+        if (keepChart) window.scrollBy(0, chart.getBoundingClientRect().top - chartTop);
+      } catch (error) {
+        if (token !== generation) return;
+        if (displayed) {
+          topic = displayedTopic;
+          updateSlider(displayed);
+          orientation.value = displayedMode;
+          chamberControl.value = displayedChamber;
+          updateTypes(displayedTypes);
+          byId("pending").textContent = "Couldn’t load " + chamberLabel(chamber) + " · " + ordinal(period) + " Congress";
+        } else {
+          byId("coverage-summary").textContent = "Could not load this Congress. Try another period or reload.";
+        }
+        console.error(error);
+      } finally {
+        if (token === generation) byId("explorer").setAttribute("aria-busy", "false");
+      }
+    }
+
+    byId("congress-jump").addEventListener("submit", (event) => {
+      event.preventDefault();
+      navigate(byId("jump-period").value);
+    });
+
+    slider.addEventListener("input", () => {
+      const period = Number(slider.value);
+      const types = selectedTypes();
+      if (!preview(period, orientation.value, chamberControl.value, types)) return;
+      if (snapshots.has(snapshotKey(period, orientation.value, chamberControl.value, types))) {
+        frame = requestAnimationFrame(() => navigate(period));
+      } else {
+        timer = setTimeout(() => navigate(period), 65);
+      }
+    });
+    slider.addEventListener("change", () => {
+      if (timer !== undefined) navigate(slider.value);
+    });
+
+    for (const control of [orientation, chamberControl, ...typeControls.values()]) {
+      control.addEventListener("change", () => navigate(slider.value));
+    }
+
+    const allTypes = [...typeControls.keys()].join(",");
+    for (const [id, preset] of [["all-types", allTypes], ["passage-only", "passage"]]) {
+      byId(id).addEventListener("click", () => {
+        updateTypes(preset);
+        navigate(slider.value);
+      });
+    }
+
+    const initial = new URLSearchParams(location.search);
+    orientation.value = ["raw", "aligned"].includes(initial.get("mode")) ? initial.get("mode") : "sign";
+    chamberControl.value = initial.get("chamber") === "senate" ? "senate" : "house";
+    const initialTypes = initial.get("types");
+    const validTypes = initialTypes?.split(",").filter((key) => typeControls.has(key)).join(",");
+    updateTypes(initialTypes === "" ? "" : validTypes || "passage");
+    const initialCongress = Number(initial.get("congress"));
+    navigate(Math.max(topic ? 107 : 1, initialCongress >= 1 && initialCongress <= 119 && Number.isInteger(initialCongress) ? initialCongress : 118), initial.get("member"));
+  </script>
+</body>
+</html>

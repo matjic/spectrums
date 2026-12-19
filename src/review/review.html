@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editorial review · Spectrums</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f2a;--accent:#086c5d;--line:#ccd5cd;--soft:#eff3ed;--muted:#516760;--paper:#fbfaf5}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+header{background:var(--ink);color:white;display:flex;align-items:center;justify-content:space-between;padding:16px 3vw;gap:12px}
+header a{color:inherit;text-decoration:none;font:bold 26px Georgia;letter-spacing:-1px}
+header a:before{content:"";display:inline-block;width:25px;height:19px;transform:skew(-17deg);margin-right:10px;background:repeating-linear-gradient(to right,#f3c571 0 3px,transparent 3px 6px)}
+header span{font-size:13px;color:#dbebe4}
+main{max-width:1600px;margin:0 auto;padding:24px 3vw 40px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:normal 34px/1.2 Georgia,serif}
+h2{font-size:26px} h3{font-size:21px}
+h1+ p,.note{font-size:14px;color:var(--muted);margin:6px 0}
+small,.tag{font:600 12px/1.5 ui-monospace,monospace;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a{color:var(--accent);text-underline-offset:3px}
+button,select,input,textarea{font:inherit;color:inherit;min-width:0;padding:9px 11px;border:1px solid #93a69c;border-radius:5px;background:white}
+select,input,textarea{width:100%}
+textarea{resize:vertical;display:block}
+button,summary{cursor:pointer}
+button:hover:not(:disabled){background:var(--soft)}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button.primary:hover:not(:disabled){background:#095448}
+button.danger{color:#963619}
+#layout{margin-top:17px;display:grid;grid-template-columns:minmax(230px,23%) 1fr;gap:18px;align-items:start}
+#detail{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(310px,1fr);gap:18px;align-items:start}
+.panel{padding:20px;background:white;border:1px solid var(--line);border-radius:7px;min-width:0;overflow-wrap:anywhere}
+aside{position:sticky;top:10px;min-width:0}
+#filter{margin-bottom:8px}
+#list{max-height:calc(100vh - 315px);min-height:160px;overflow:auto}
+#list button{display:block;text-align:left;width:100%;border-radius:0;border:0;border-top:1px solid var(--line);padding:13px 12px;background:transparent}
+#list button:hover{background:var(--soft)}
+#list [aria-pressed=true]{box-shadow:inset 4px 0 var(--accent);background:#dfede5}
+#list p{font-size:14px;color:var(--muted);line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#list small{font-size:11px}
+#list b{font-size:14px}
+#count{margin:9px 0}
+#body{font:19px/1.6 Georgia,serif;padding:16px 0;white-space:pre-line}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{font-weight:600}
+details p{margin-top:8px}
+.tag{display:inline-block;padding:3px 7px;background:#fbedd1;border-radius:3px;margin:7px 6px 0 0;color:#684b16;font-size:11px}
+#triage-reasons{padding-left:20px}
+label{display:block;margin:14px 0 5px;font-weight:600}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:400}
+input[type=checkbox]{width:17px;height:17px;flex-shrink:0;accent-color:var(--accent)}
+.actions{justify-content:start;margin:17px 0}
+#notice:not(:empty),#error:not(:empty){margin:12px 0;padding:12px;background:#f8eddd;color:#75341a;border-radius:5px}
+#notice.success{color:var(--accent);background:#dfede5}
+.vote{display:flex;align-items:baseline;gap:8px;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.vote span{flex:1}
+.vote a,.vote b{white-space:nowrap}
+.revision{border-left:2px solid var(--line);padding:5px 10px;margin:12px 0}
+[hidden]{display:none!important}
+@media(max-width:1090px){#detail{grid-template-columns:1fr}#layout{grid-template-columns:240px minmax(0,1fr)}}
+@media(max-width:680px){#layout{display:block}aside{position:static}#list{max-height:195px;min-height:0;margin-bottom:12px}.panel{padding:15px}header span{font-size:12px}h1{font-size:29px}main{padding-top:16px}}
+</style>
+<header><a href="http://127.0.0.1:3000/" referrerpolicy="no-referrer" aria-label="Spectrums home">Spectrums</a><span id="identity">Private workspace</span></header>
+<main>
+<div class="row"><h1>Optional audit</h1><button id="reload">Refresh turns</button></div>
+<p>No manual review is required. Deferred holds stay private automatically. You can inspect turns and check their context before approving a paraphrase for the member archive.</p>
+<div id="notice" role="status"></div>
+<div id="layout" hidden>
+<aside>
+<select id="filter" aria-label="Filter by triage or decision"></select>
+<input id="search" type="search" placeholder="Speaker, topic, page or opening words" aria-label="Search speaker, topic, page or opening words">
+<p id="count" class="note" role="status"></p>
+<div id="list" aria-label="Extracted turns"></div>
+</aside>
+<div id="detail"></div>
+</div>
+</main>
+<template id="card">
+<section class="panel">
+<div class="row"><small id="source"></small><a id="original" target="_blank" rel="noopener noreferrer">Open Record ↗</a></div>
+<h2 id="speaker"></h2>
+<p><span id="triage-label" class="tag"></span></p>
+<div id="topics"></div>
+<ul id="triage-reasons" class="note" aria-label="Automatic triage reasons"></ul>
+<p id="body"></p>
+<details id="suggestions"><summary>Private suggestions</summary><p class="note">Hints only; these are not added to the paraphrase automatically.</p><div id="suggestion-list"></div></details>
+<details><summary>Surrounding turns</summary>
+<p class="note">Extraction can omit interjections, headings or inserted text. Open the Record for the full debate.</p><div id="nearby"></div></details>
+<details id="rolls"><summary>House votes on this date</summary>
+<p class="note">A shared date alone does not establish that the remarks address a particular vote.</p><div id="votes"></div></details>
+<details><summary>Source details</summary><p id="source-info" class="note"></p></details>
+</section>
+<section class="panel">
+<div class="row"><h2>Decision</h2><small id="state"></small></div>
+<label for="member">Speaker</label><select id="member"></select>
+<p class="note" id="match"></p>
+<label for="summary">Public paraphrase</label><textarea id="summary" rows="5" maxlength="1500" placeholder="Summarize the member’s own remarks and any qualifications."></textarea>
+<p class="note">Keep the scope of the motion clear. Leave interpretations and claims of a reversal out of the summary.</p>
+<label for="note">Private review note</label><textarea id="note" maxlength="1000" rows="3" placeholder="Give a reason to defer, reject or withdraw."></textarea>
+<label class="check"><input type="checkbox" id="confirm">I checked the original passage, speaker, context and permission to publish this paraphrase.</label>
+<div id="error" role="alert"></div>
+<div class="actions">
+<button id="approve" class="primary">Approve &amp; publish</button>
+<button id="defer">Defer</button><button id="reject" class="danger">Reject</button>
+<button id="withdraw" class="danger">Withdraw</button>
+</div>
+<details><summary id="history-label">Decision history</summary><div id="history"></div></details>
+</section>
+</template>
+<script type="module" src="/review.mjs"></script>
+</html>

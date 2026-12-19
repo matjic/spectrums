@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does the graph tell us beyond party? · Spectrums</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+<style>
+  .intro {padding-bottom:20px}
+  .intro h1, .intro p {max-width:none}
+  h2 {font-size:clamp(25px,3.5vw,36px);margin-bottom:10px}
+  section {margin:26px 0}
+  .controls {display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;border-block:1px solid var(--line);padding:12px 0}
+  #status:empty {display:none}
+  #finding {font:clamp(23px,3vw,32px)/1.25 Georgia,serif;color:var(--teal);margin-bottom:12px}
+  #example {margin:12px 0}
+  .stats[hidden] {display:none}
+  .stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);background:white;border-radius:8px;margin:20px 0}
+  .stat {padding:16px}
+  .stat + .stat {border-left:1px solid var(--line)}
+  .stat strong {display:block;font:clamp(24px,4vw,42px)/1.18 Georgia,serif}
+  .stat span {display:block;font-size:14px;color:var(--muted)}
+  .scroll {overflow:auto}
+  table {width:100%;margin-top:0;table-layout:auto;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  th,td {padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;overflow-wrap:normal}
+  th:first-child {text-align:left;width:auto}
+  td {white-space:nowrap}
+  thead {background:#edf1eb}
+  thead th {vertical-align:bottom}
+  tbody th {white-space:nowrap}
+  .scores {width:30%;min-width:180px}
+  .score {display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+  .score + .score {margin-top:3px}
+  .track {height:7px;background:#ebeee8;border-radius:6px;overflow:hidden}
+  .bar {display:block;height:100%;background:var(--rust)}
+  .pca {background:var(--teal)}
+  .legend {display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0;font-size:14px}
+  .legend i {display:inline-block;width:.75em;height:.75em;margin-right:6px;border-radius:2px}
+  .methods {border-block:1px solid var(--line);padding:15px 0;margin-bottom:34px}
+  .methods p {margin:10px 0}
+  .methods summary {cursor:pointer;color:var(--teal)}
+  @media(min-width:581px) and (max-width:1100px) {
+    .stats {grid-template-columns:1.6fr 1fr 1fr}
+    .stat strong {font-size:3.6vw}
+  }
+  @media(max-width:850px) {
+    th,td {padding-inline:4px}
+    .scores {min-width:160px}
+  }
+  @media(max-width:580px) {
+    .stats {grid-template-columns:1fr}
+    .stat {padding:12px}
+    .stat + .stat {border-left:0;border-top:1px solid var(--line)}
+    nav {height:auto;min-height:68px;padding-block:9px}
+  }
+</style>
+<header><!--nav--><a id="spectrum" href="/archive/spectrum">Voting spectrum ↗</a><!--/nav--></header>
+<main>
+  <div class="intro">
+    <div class="label">Congressional voting · Model validation</div>
+    <h1>What does the graph tell us beyond party?</h1>
+    <p>We hid some recorded votes on congressional roll calls and tried to fill them in. Would knowing where a member sits on the voting graph help us estimate how they voted?</p>
+  </div>
+  <div class="controls">
+    <label>Chamber <select id="chamber"><option value="house">U.S. House</option><option value="senate">U.S. Senate</option></select></label>
+    <label>Vote sample <select id="types"><option value="passage">Passage only</option><option value="all">All vote types</option></select></label>
+    <a id="data-link" href="/archive/spectrum/validation.json?chamber=house">Download results as JSON</a>
+  </div>
+  <p id="status" class="note" role="status">Loading validation results…</p>
+  <section id="validation-results" hidden aria-labelledby="results-title">
+    <h2 id="results-title" hidden>Validation results</h2>
+    <p id="finding"></p>
+    <p id="example"><strong>Imagine a roll call where 8 of 10 party colleagues voted yes.</strong> The party estimate gives a member an 80% chance of voting yes. The second estimate also uses the member’s position on a graph built from other roll calls. If nearby members tended to vote no on this roll call, that estimate might be lower.</p>
+    <p>We compared both estimates with the actual votes to see how well the models fill in missing votes on roll calls where others have already voted.</p>
+    <div id="stats" class="stats" hidden></div>
+    <h2>How the estimates compare by Congress</h2>
+    <p>Shorter bars mean less error. Each pair compares the same votes. A positive error reduction means adding the graph helped. “Roll calls improved” shows how often it helped across individual roll calls.</p>
+    <div class="legend">
+      <span><i class="bar" aria-hidden="true"></i>Party alone</span>
+      <span><i class="bar pca" aria-hidden="true"></i>Party + graph position</span>
+    </div>
+
+    <div class="scroll" tabindex="0" role="region" aria-label="Results by Congress">
+      <table>
+        <thead><tr>
+          <th scope="col">Congress</th><th scope="col">Prediction error</th><th scope="col">Error reduction</th><th scope="col">Roll calls improved</th><th scope="col">Test / eligible roll calls</th><th scope="col">Members</th><th scope="col">Test votes</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <details class="methods">
+    <summary>Methods and limitations</summary>
+    <p>We measure error with the Brier score. For a yes vote, an 80% estimate scores (1 − 0.8)² = 0.04. For a no vote, it scores (0 − 0.8)² = 0.64. We average these errors across votes. A score of zero means every prediction was perfect. Error reduction is the drop in that average divided by the party-only average.</p>
+    <p>We keep roll calls with at least 5% of yes and no votes on the minority side and include every member with at least one yes or no vote on a retained roll call. Those rules use the full sample, including test roll calls and votes. Forecasting future votes or evaluating excluded votes would require a different study.</p>
+    <p>Within each Congress, five folds rotate which roll calls are held out from fitting the spectrum. Related votes, such as an amendment and a passage vote on the same bill, can appear in both training and test sets. The model uses the first two unadjusted principal components from the remaining roll calls. On each held-out roll call, a second five-fold split rotates which members’ yes and no votes are held out for scoring.</p>
+    <p>The baseline uses the yes rate of other Democrats or Republicans voting on the same roll call, with the chamber rate as a fallback. The second model adds a ridge regression on the two component scores, centered at the calibration voters’ party means, or the chamber means for other affiliations. The scores are scaled to unit root mean square. The ridge penalty is 10 on summed squared errors and predictions are clipped to the probability range. Both models are evaluated on the same held-out votes.</p>
+  </details>
+</main>
+<script type="module">
+const get = (id) => document.getElementById(id);
+const add = (parent, tag, text) => {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  parent.append(element);
+  return element;
+};
+const number = new Intl.NumberFormat("en-US");
+const percent = (value) => (100 * value).toFixed(1) + "%";
+const score = (value) => value.toFixed(4);
+const scored = (row) => row.votes > 0 && Number.isFinite(row.baseline_brier) && Number.isFinite(row.pca_brier);
+const reduction = (baseline, pca) => baseline > 0 ? percent((baseline - pca) / baseline) : "—";
+const years = (congress) => {
+  const first = 1787 + congress * 2;
+  return first + "–" + (first + 1);
+};
+const ordinal = (value) => value + ((value % 100 >= 11 && value % 100 <= 13) ? "th" : ({1:"st", 2:"nd", 3:"rd"}[value % 10] || "th"));
+const chamber = get("chamber");
+const types = get("types");
+const initial = new URLSearchParams(location.search);
+chamber.value = initial.get("chamber") === "senate" ? "senate" : "house";
+types.value = initial.get("types") === "all" ? "all" : "passage";
+
+function spectrumLink(selected, sample, congress) {
+  const params = new URLSearchParams({chamber:selected});
+  params.set("types", sample === "all" ? "passage,amendment,resolution,procedure,nomination,veto,other" : "passage");
+  if (congress != null) params.set("congress", congress);
+  return "/archive/spectrum?" + params;
+}
+let request;
+
+function summary(periods, selected, sample) {
+  const stats = get("stats");
+  stats.replaceChildren();
+  get("finding").textContent = "";
+  stats.hidden = !periods.length;
+  if (!periods.length) return;
+  let votes = 0, baseline = 0, pca = 0, wins = 0;
+  for (const row of periods) {
+    votes += row.votes;
+    baseline += row.votes * row.baseline_brier;
+    pca += row.votes * row.pca_brier;
+    wins += Number(row.pca_brier < row.baseline_brier);
+  }
+  const name = selected === "house" ? "House" : "Senate";
+  const change = baseline === pca ? "left average prediction error unchanged" :
+    (baseline > pca ? "reduced" : "increased") + " average prediction error" +
+    (baseline > 0 ? " by " + percent(Math.abs(baseline - pca) / baseline) : "");
+  const scope = sample === "passage" ? " votes on bill passage" : " votes across all roll-call types";
+  get("finding").textContent = "Across " + number.format(votes) + " " + name + scope + ", adding graph position " + change + ".";
+  for (const [value, label] of [
+    [score(baseline / votes), "Average error with party alone"],
+    [score(pca / votes), "Average error with party + graph"],
+    [wins + " of " + periods.length, "Congresses where the graph helped"],
+  ]) {
+    const stat = add(stats, "div");
+    stat.className = "stat";
+    add(stat, "strong", value);
+    add(stat, "span", label);
+  }
+}
+
+function render(periods, selected, sample) {
+  const evaluated = periods.filter(scored);
+  summary(evaluated, selected, sample);
+  const maximum = Math.max(0.001, ...evaluated.map((row) => Math.max(row.baseline_brier, row.pca_brier)));
+  const rows = get("rows");
+  rows.replaceChildren();
+  for (const row of periods) {
+    const tr = add(rows, "tr");
+    const head = add(tr, "th");
+    head.scope = "row";
+    const link = add(head, "a", ordinal(row.congress) + " · " + years(row.congress));
+    link.href = spectrumLink(selected, sample, row.congress);
+    const scores = add(tr, "td");
+    scores.className = "scores";
+    if (scored(row)) {
+      for (const [value, name, css] of [[row.baseline_brier,"Party baseline","bar"],[row.pca_brier,"Party and two components","bar pca"]]) {
+        const line = add(scores, "div");
+        line.className = "score";
+        const track = add(line, "span");
+        track.className = "track";
+        track.setAttribute("aria-hidden", "true");
+        const bar = add(track, "i");
+        bar.className = css;
+        bar.style.width = percent(value / maximum);
+        const label = add(line, "span", score(value));
+        label.title = name;
+        line.setAttribute("role", "group");
+        line.setAttribute("aria-label", name);
+      }
+    } else scores.textContent = "Unavailable";
+    add(tr, "td", scored(row) ? reduction(row.baseline_brier, row.pca_brier) : "—");
+    add(tr, "td", scored(row) && Number.isFinite(row.bills_improved_fraction) ? percent(row.bills_improved_fraction) : "—");
+    add(tr, "td", number.format(row.bills) + " / " + number.format(row.eligible_bills));
+    add(tr, "td", number.format(row.members));
+    add(tr, "td", number.format(row.votes));
+  }
+}
+
+async function load() {
+  request?.abort();
+  const current = new AbortController();
+  request = current;
+  const selected = chamber.value;
+  const sample = types.value;
+  const query = new URLSearchParams({chamber:selected, types:sample});
+  get("spectrum").href = spectrumLink(selected, sample);
+  get("data-link").href = "/archive/spectrum/validation.json?" + query;
+  get("status").textContent = "Loading validation results…";
+  get("validation-results").hidden = true;
+  try {
+    const response = await fetch(get("data-link").href, {signal:current.signal});
+    if (!response.ok) throw new Error(response.status);
+    const data = await response.json();
+    if (current.signal.aborted) return;
+    render(data.periods, selected, data.types ?? sample);
+    get("validation-results").hidden = !data.periods.length;
+    get("status").textContent = data.periods.some(scored) ? "" : "No evaluation scores are available for this chamber and vote sample.";
+  } catch {
+    if (!current.signal.aborted) get("status").textContent = "Could not load validation results. Try another vote sample or reload the page.";
+  }
+}
+
+for (const control of [chamber, types]) {
+  control.addEventListener("change", () => {
+    const url = new URL(location.href);
+    url.searchParams.set("chamber", chamber.value);
+    url.searchParams.set("types", types.value);
+    history.replaceState(history.state, "", url);
+    load();
+  });
+}
+load();
+</script>
+</html>

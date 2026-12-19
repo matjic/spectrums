@@ -1,0 +1,310 @@
+congress,session,number,date,name,choice
+1,,2,1789-07-18,John Adams,Nay
+1,,7,1789-08-25,John Adams,Yea
+1,,16,1789-09-21,John Adams,Yea
+1,,19,1789-09-24,John Adams,Yea
+1,,26,1790-05-21,John Adams,
+1,,28,1790-05-26,John Adams,Yea
+1,,29,1790-05-26,John Adams,Nay
+1,,30,1790-05-27,John Adams,Yea
+1,,32,1790-06-08,John Adams,Nay
+1,,48,1790-06-29,John Adams,Nay
+1,,50,1790-06-29,John Adams,Nay
+1,,51,1790-06-29,John Adams,Nay
+1,,55,1790-07-01,John Adams,Nay
+1,,71,1790-07-28,John Adams,Yea
+1,,72,1790-07-28,John Adams,Nay
+1,,78,1790-07-28,John Adams,Yea
+2,,5,1791-12-08,John Adams,Yea
+2,,7,1791-12-15,John Adams,Nay
+2,,8,1791-12-20,John Adams,Yea
+2,,37,1792-04-16,John Adams,
+3,,17,1794-03-12,John Adams,Nay
+3,,18,1794-03-12,John Adams,Yea
+3,,21,1794-03-12,John Adams,Yea
+3,,22,1794-03-13,John Adams,Nay
+3,,23,1794-03-13,John Adams,Yea
+3,,33,1794-04-28,John Adams,Nay
+4,,35,1796-04-12,John Adams,Yea
+4,,45,1796-05-06,John Adams,Yea
+4,,72,1797-02-06,John Adams,Nay
+5,,,1798-04-23,Thomas Jefferson,
+5,,90,1798-05-30,Thomas Jefferson,Yea
+6,,73,1800-05-05,Thomas Jefferson,Yea
+7,,14,1802-01-26,Aaron Burr,Yea
+7,,15,1802-01-27,Aaron Burr,Yea
+7,,18,1802-02-09,Aaron Burr,Yea
+9,,,1806-01-28,George Clinton,
+9,,46,1806-03-17,George Clinton,Yea
+9,,,1807-01-21,George Clinton,
+10,,,1808-03-16,George Clinton,
+10,,52,1808-12-16,George Clinton,
+10,,67,1809-01-11,George Clinton,
+11,,,1810-01-23,George Clinton,
+11,,25,1810-02-05,George Clinton,
+11,,68,1810-04-09,George Clinton,Yea
+11,,81,1810-04-14,George Clinton,Yea
+11,,,1811-01-10,George Clinton,
+11,,,1811-02-05,George Clinton,
+11,,153,1811-02-20,George Clinton,Yea
+12,,,1812-04-09,George Clinton,
+13,,,1813-07-24,Elbridge Gerry,
+13,,,1813-07-31,Elbridge Gerry,
+13,,,1814-03-01,Elbridge Gerry,
+13,,,1814-03-15,Elbridge Gerry,
+13,,129,1814-03-28,Elbridge Gerry,Nay
+13,,,1814-04-13,Elbridge Gerry,
+13,,150,1814-04-16,Elbridge Gerry,
+13,,,1814-04-16,Elbridge Gerry,
+13,,,1814-04-16,Elbridge Gerry,
+15,,,1818-03-04,Daniel D. Tompkins,
+15,,,1818-03-11,Daniel D. Tompkins,
+15,,,1818-03-26,Daniel D. Tompkins,
+15,,97,1819-01-21,Daniel D. Tompkins,Nay
+15,,106,1819-02-10,Daniel D. Tompkins,Nay
+18,,109,1824-05-17,Daniel D. Tompkins,Yea
+19,,33,1826-02-16,John C. Calhoun,
+19,,96,1826-04-28,John C. Calhoun,Yea
+19,,109,1826-05-10,John C. Calhoun,Nay
+19,,175,1827-02-14,John C. Calhoun,Nay
+19,,194,1827-02-23,John C. Calhoun,Yea
+19,,214,1827-02-28,John C. Calhoun,Yea
+20,,24,1828-02-25,John C. Calhoun,Nay
+20,,,1828-03-21,John C. Calhoun,Yea
+20,,,1828-03-21,John C. Calhoun,Yea
+20,,54,1828-04-09,John C. Calhoun,Yea
+20,,,1828-04-30,John C. Calhoun,Yea
+20,,95,1828-05-05,John C. Calhoun,Nay
+20,,105,1828-05-06,John C. Calhoun,Nay
+20,,117,1828-05-10,John C. Calhoun,Nay
+20,,118,1828-05-10,John C. Calhoun,Nay
+20,,194,1829-02-16,John C. Calhoun,Nay
+20,,215,1829-02-26,John C. Calhoun,Nay
+21,,,1829-12-14,John C. Calhoun,
+21,,121,1830-05-10,John C. Calhoun,Yea
+21,,174,1830-05-28,John C. Calhoun,Nay
+21,,175,1830-05-28,John C. Calhoun,Yea
+22,,6,1832-01-13,John C. Calhoun,Yea
+22,,8,1832-01-25,John C. Calhoun,Nay
+22,,,1832-02-16,John C. Calhoun,Nay
+22,,39,1832-04-13,John C. Calhoun,Yea
+22,,54,1832-04-25,John C. Calhoun,Yea
+22,,66,1832-05-09,John C. Calhoun,Yea
+22,,214,1832-07-05,John C. Calhoun,Nay
+22,,220,1832-07-05,John C. Calhoun,Nay
+22,,232,1832-07-06,John C. Calhoun,Nay
+22,,235,1832-07-06,John C. Calhoun,Nay
+24,,58,1836-03-28,Martin Van Buren,Nay
+24,,143,1836-05-21,Martin Van Buren,Nay
+24,,167,1836-06-02,Martin Van Buren,Yea
+24,,250,1836-12-21,Martin Van Buren,Yea
+25,,89,1838-01-27,Richard M. Johnson,Nay
+25,,106,1838-02-21,Richard M. Johnson,Nay
+25,,279,1838-12-19,Richard M. Johnson,Yea
+25,,329,1839-02-04,Richard M. Johnson,Yea
+25,,333,1839-02-06,Richard M. Johnson,Yea
+25,,345,1839-02-20,Richard M. Johnson,Yea
+26,,28,1840-02-07,Richard M. Johnson,Nay
+26,,29,1840-02-07,Richard M. Johnson,Nay
+26,,,1840-03-25,Richard M. Johnson,Nay
+26,,,1840-03-25,Richard M. Johnson,Yea
+26,,,1840-03-25,Richard M. Johnson,Yea
+26,,98,1840-05-07,Richard M. Johnson,Nay
+26,,120,1840-06-05,Richard M. Johnson,Yea
+26,,281,1841-01-20,Richard M. Johnson,Nay
+29,,33,1846-02-03,George M. Dallas,Yea
+29,,43,1846-04-14,George M. Dallas,Yea
+29,,46,1846-04-15,George M. Dallas,Yea
+29,,74,1846-05-15,George M. Dallas,Nay
+29,,179,1846-07-23,George M. Dallas,Nay
+29,,194,1846-07-28,George M. Dallas,Nay
+29,,195,1846-07-28,George M. Dallas,Yea
+29,,257,1846-12-23,George M. Dallas,Nay
+29,,269,1847-01-16,George M. Dallas,Yea
+29,,273,1847-01-19,George M. Dallas,Nay
+29,,282,1847-01-22,George M. Dallas,Nay
+29,,286,1847-01-25,George M. Dallas,Yea
+29,,345,1847-02-27,George M. Dallas,Nay
+29,,348,1847-02-27,George M. Dallas,Nay
+30,,3,1847-12-29,George M. Dallas,Yea
+30,,52,1848-03-08,George M. Dallas,Nay
+30,,127,1848-06-20,George M. Dallas,Nay
+30,,132,1848-06-22,George M. Dallas,Nay
+30,,301,1849-02-08,George M. Dallas,Yea
+31,,13,1850-01-07,Millard Fillmore,Yea
+31,,,1850-01-09,Millard Fillmore,
+31,,17,1850-01-14,Millard Fillmore,Yea
+35,,125,1858-03-15,John C. Breckinridge,Nay
+35,,237,1858-05-12,John C. Breckinridge,Nay
+35,,254,1858-05-18,John C. Breckinridge,Yea
+35,,343,1858-06-07,John C. Breckinridge,Yea
+35,,443,1858-12-15,John C. Breckinridge,Nay
+35,,575,1859-02-17,John C. Breckinridge,Yea
+36,,153,1860-04-11,John C. Breckinridge,Nay
+36,,519,1861-02-21,John C. Breckinridge,Yea
+36,,,1861-02-28,John C. Breckinridge,Nay
+36,,588,1861-03-02,John C. Breckinridge,Yea
+37,,210,1862-03-12,Hannibal Hamlin,Nay
+37,,217,1862-03-17,Hannibal Hamlin,Yea
+37,,227,1862-03-24,Hannibal Hamlin,Nay
+37,,573,1863-01-14,Hannibal Hamlin,Nay
+37,,630,1863-02-03,Hannibal Hamlin,Yea
+38,,540,1865-02-28,Hannibal Hamlin,Yea
+38,,551,1865-03-01,Hannibal Hamlin,Yea
+41,,,1869-12-08,Schuyler Colfax,Yea
+41,,146,1870-02-14,Schuyler Colfax,Nay
+41,,182,1870-03-11,Schuyler Colfax,Nay
+41,,195,1870-03-15,Schuyler Colfax,Nay
+41,,209,1870-03-29,Schuyler Colfax,Yea
+41,,314,1870-05-23,Schuyler Colfax,Yea
+41,,,1870-06-07,Schuyler Colfax,Yea
+41,,629,1871-02-17,Schuyler Colfax,Yea
+41,,636,1871-02-20,Schuyler Colfax,Yea
+42,,14,1871-03-22,Schuyler Colfax,Nay
+42,,159,1872-02-09,Schuyler Colfax,Yea
+42,,315,1872-04-24,Schuyler Colfax,Nay
+42,,339,1872-04-30,Schuyler Colfax,Yea
+42,,341,1872-04-30,Schuyler Colfax,Yea
+42,,377,1872-05-09,Schuyler Colfax,Nay
+42,,379,1872-05-09,Schuyler Colfax,Yea
+42,,381,1872-05-09,Schuyler Colfax,Yea
+42,,707,1873-02-15,Schuyler Colfax,Nay
+43,,388,1875-03-02,Henry Wilson,Yea
+45,,,1877-11-22,William A. Wheeler,Yea
+45,,33,1877-11-26,William A. Wheeler,Yea
+45,,75,1877-11-28,William A. Wheeler,Yea
+45,,76,1877-11-28,William A. Wheeler,Nay
+45,,365,1878-12-20,William A. Wheeler,Yea
+45,,392,1879-01-31,William A. Wheeler,Yea
+47,,11,1881-03-18,Chester A. Arthur,Yea
+47,,12,1881-03-18,Chester A. Arthur,Yea
+47,,16,1881-03-24,Chester A. Arthur,Nay
+51,,400,1891-01-14,Levi P. Morton,Yea
+51,,409,1891-01-16,Levi P. Morton,Yea
+52,,105,1892-12-15,Levi P. Morton,Yea
+52,,137,1893-02-09,Levi P. Morton,Yea
+53,,102,1894-02-15,Adlai E. Stevenson,Yea
+53,,446,1894-08-11,Adlai E. Stevenson,Yea
+55,,352,1899-02-14,Garret A. Hobart,Nay
+61,,235,1911-02-02,James S. Sherman,Yea
+61,,237,1911-02-02,James S. Sherman,Yea
+61,,238,1911-02-02,James S. Sherman,Yea
+62,,24,1911-06-12,James S. Sherman,Yea
+63,,179,1913-12-19,Thomas R. Marshall,Nay
+63,,224,1914-03-19,Thomas R. Marshall,Yea
+63,,,1914-05-19,Thomas R. Marshall,Nay
+63,,360,1914-08-17,Thomas R. Marshall,Yea
+63,,538,1915-02-12,Thomas R. Marshall,Yea
+63,,540,1915-02-15,Thomas R. Marshall,Yea
+63,,541,1915-02-15,Thomas R. Marshall,Yea
+64,,12,1916-02-02,Thomas R. Marshall,Yea
+65,,366,1919-02-14,Thomas R. Marshall,Yea
+70,,105,1928-05-21,Charles G. Dawes,Nay
+70,,122,1928-05-28,Charles G. Dawes,Nay
+71,,219,1930-03-12,Charles Curtis,Nay
+71,,226,1930-03-13,Charles Curtis,Yea
+71,,332,1930-05-19,Charles Curtis,Yea
+73,,70,1933-06-02,John N. Garner,Yea
+73,,168,1934-04-17,John N. Garner,Yea
+76,,118,1940-02-06,John N. Garner,Yea
+77,,148,1942-06-26,Henry A. Wallace,Yea
+77,,149,1942-06-26,Henry A. Wallace,Yea
+77,,155,1942-07-16,Henry A. Wallace,Nay
+77,,156,1942-07-17,Henry A. Wallace,Nay
+79,,22,1945-04-10,Harry S. Truman,Nay
+81,,182,1949-09-15,Alben W. Barkley,Nay
+81,,183,1949-09-15,Alben W. Barkley,Yea
+81,,211,1949-10-04,Alben W. Barkley,Nay
+81,,212,1949-10-04,Alben W. Barkley,Yea
+81,,313,1950-05-03,Alben W. Barkley,Yea
+81,,343,1950-06-05,Alben W. Barkley,Yea
+81,,363,1950-06-26,Alben W. Barkley,Yea
+82,,250,1952-06-04,Alben W. Barkley,Yea
+83,,45,1953-06-18,Richard M. Nixon,Yea
+83,,46,1953-06-18,Richard M. Nixon,Yea
+84,,104,1956-03-09,Richard M. Nixon,Yea
+84,,161,1956-05-29,Richard M. Nixon,Yea
+85,,128,1958-03-12,Richard M. Nixon,Yea
+86,,37,1959-04-22,Richard M. Nixon,Yea
+86,,226,1960-02-03,Richard M. Nixon,Yea
+86,,300,1960-05-02,Richard M. Nixon,Yea
+89,,186,1965-08-17,Hubert H. Humphrey,Nay
+89,,219,1965-09-13,Hubert H. Humphrey,Yea
+90,,82,1967-05-09,Hubert H. Humphrey,Nay
+90,,347,1968-03-11,Hubert H. Humphrey,Yea
+91,,54,1969-08-06,Spiro T. Agnew,Nay
+93,,287,1973-07-17,Spiro T. Agnew,Yea
+95,,623,1977-11-04,Walter Mondale,Yea
+98,,180,1983-07-13,George H. W. Bush,Yea
+98,,332,1983-11-08,George H. W. Bush,Yea
+98,,503,1984-06-14,George H. W. Bush,Yea
+99,,72,1985-05-10,George H. W. Bush,Yea
+99,,543,1986-07-23,George H. W. Bush,Nay
+99,,565,1986-08-07,George H. W. Bush,Nay
+100,,259,1987-09-22,George H. W. Bush,Yea
+103,,190,1993-06-25,Al Gore,Yea
+103,,247,1993-08-06,Al Gore,Yea
+103,,650,1994-08-03,Al Gore,Yea
+106,,134,1999-05-20,Al Gore,Yea
+107,1,65,2001-04-03,Richard Cheney,Yea
+107,1,79,2001-04-05,Richard Cheney,Yea
+107,2,119,2002-05-21,Richard Cheney,Yea
+108,1,134,2003-04-11,Richard Cheney,Yea
+108,1,171,2003-05-15,Richard Cheney,Yea
+108,1,196,2003-05-23,Richard Cheney,Yea
+109,1,363,2005-12-21,Richard Cheney,Yea
+110,2,47,2008-03-13,Richard Cheney,Yea
+115,1,54,2017-02-07,Michael Pence,Yea
+115,1,100,2017-03-30,Michael Pence,Yea
+115,1,101,2017-03-30,Michael Pence,Yea
+115,1,167,2017-07-25,Michael Pence,Yea
+115,1,249,2017-10-24,Michael Pence,Yea
+115,1,298,2017-12-01,Michael Pence,Yea
+115,2,22,2018-01-24,Michael Pence,Yea
+115,2,23,2018-01-24,Michael Pence,Yea
+115,2,40,2018-02-28,Michael Pence,Yea
+115,2,249,2018-11-28,Michael Pence,Yea
+115,2,251,2018-11-29,Michael Pence,Yea
+115,2,258,2018-12-11,Michael Pence,Yea
+115,2,274,2018-12-21,Michael Pence,Yea
+117,1,52,2021-02-05,Kamala Harris,Yea
+117,1,54,2021-02-05,Kamala Harris,Yea
+117,1,73,2021-03-04,Kamala Harris,Yea
+117,1,161,2021-04-21,Kamala Harris,Yea
+117,1,244,2021-06-22,Kamala Harris,Yea
+117,1,245,2021-06-22,Kamala Harris,Yea
+117,1,269,2021-07-20,Kamala Harris,Yea
+117,1,273,2021-07-21,Kamala Harris,Yea
+117,1,398,2021-09-30,Kamala Harris,Yea
+117,1,418,2021-10-20,Kamala Harris,Yea
+117,1,419,2021-10-20,Kamala Harris,Yea
+117,1,462,2021-11-03,Kamala Harris,Yea
+117,1,471,2021-11-17,Kamala Harris,Yea
+117,1,485,2021-12-08,Kamala Harris,Yea
+117,1,486,2021-12-08,Kamala Harris,Yea
+117,2,115,2022-03-30,Kamala Harris,Yea
+117,2,127,2022-04-05,Kamala Harris,Yea
+117,2,166,2022-05-10,Kamala Harris,Yea
+117,2,168,2022-05-11,Kamala Harris,Yea
+117,2,169,2022-05-11,Kamala Harris,Yea
+117,2,171,2022-05-11,Kamala Harris,Yea
+117,2,172,2022-05-11,Kamala Harris,Yea
+117,2,174,2022-05-12,Kamala Harris,Yea
+117,2,287,2022-08-06,Kamala Harris,Yea
+117,2,324,2022-08-07,Kamala Harris,Yea
+117,2,325,2022-08-07,Kamala Harris,Yea
+118,1,30,2023-02-28,Kamala Harris,Yea
+118,1,31,2023-02-28,Kamala Harris,Yea
+118,1,32,2023-03-01,Kamala Harris,Yea
+118,1,168,2023-06-21,Kamala Harris,Yea
+118,1,183,2023-07-12,Kamala Harris,Yea
+118,1,327,2023-12-05,Kamala Harris,Yea
+118,1,328,2023-12-05,Kamala Harris,Yea
+119,1,15,2025-01-24,JD Vance,Yea
+119,1,226,2025-04-30,JD Vance,Yea
+119,1,370,2025-07-01,JD Vance,Yea
+119,1,371,2025-07-01,JD Vance,Yea
+119,1,372,2025-07-01,JD Vance,Yea
+119,1,391,2025-07-15,JD Vance,Yea
+119,1,392,2025-07-15,JD Vance,Yea
+119,2,9,2026-01-14,JD Vance,Yea
