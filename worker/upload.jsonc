@@ -1,0 +1,8 @@
+{
+  "name": "spectrums-upload-preview",
+  "main": "upload.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "r2_buckets": [{"binding": "DATA", "bucket_name": "spectrums-data", "preview_bucket_name": "spectrums-data"}]
+}

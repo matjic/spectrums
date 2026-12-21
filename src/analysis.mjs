@@ -34,6 +34,56 @@ function metric(row, name, numerator, denominator, tone) {
   bar.style.width = rate + "%";
 }
 
+export function compareAnnualVotes(years, peerYears) {
+  const peerRolls = new Map();
+  for (const year of peerYears) {
+    let choices = peerRolls.get(year.chamber);
+    if (!choices) {
+      choices = {sourceId: year.source_id, rolls: new Map()};
+      peerRolls.set(year.chamber, choices);
+    }
+    for (const roll of year.yes_rolls) choices.rolls.set(roll, true);
+    for (const roll of year.no_rolls) choices.rolls.set(roll, false);
+  }
+  return years.map(year => {
+    let shared = 0;
+    let agree = 0;
+    const choices = peerRolls.get(year.chamber);
+    if (choices && choices.sourceId !== year.source_id) {
+      for (const [rolls, yes] of [[year.yes_rolls, true], [year.no_rolls, false]]) {
+        for (const roll of rolls) {
+          const choice = choices.rolls.get(roll);
+          if (choice === undefined) continue;
+          shared++;
+          if (choice === yes) agree++;
+        }
+      }
+    }
+    return {...year, shared, agree};
+  });
+}
+
+async function fetchAnalysis(url, signal) {
+  const response = await fetch(url, {signal});
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
+
+async function loadYears(member, peer, signal) {
+  const path = "/archive/analysis/" + encodeURIComponent(member.bioguide);
+  if (document.documentElement.dataset.static === "1") {
+    if (!peer) return (await fetchAnalysis(path + ".json", signal)).years;
+    const [memberData, peerData] = await Promise.all([
+      fetchAnalysis(path + ".json", signal),
+      fetchAnalysis("/archive/analysis/" + encodeURIComponent(peer.bioguide) + ".json", signal),
+    ]);
+    return compareAnnualVotes(memberData.years, peerData.years);
+  }
+  const url = new URL(path, location.origin);
+  if (peer) url.searchParams.set("peer", peer.bioguide);
+  return (await fetchAnalysis(url, signal)).years;
+}
+
 export function showAnalysis(container, member, members) {
   container.classList.add("member-analysis");
   const title = add(container, "h4", "Voting analysis");
@@ -137,13 +187,9 @@ export function showAnalysis(container, member, members) {
     results.replaceChildren();
 
     try {
-      const url = new URL("/archive/analysis/" + encodeURIComponent(member.bioguide), location.origin);
-      if (peer) url.searchParams.set("peer", peer.bioguide);
-      const response = await fetch(url, {signal: current.signal});
-      if (!response.ok) throw new Error(response.status);
-      const payload = await response.json();
+      const annual = await loadYears(member, peer, current.signal);
       if (current.signal.aborted || !container.isConnected) return;
-      data = payload.years.sort((a, b) => a.year - b.year || a.chamber.localeCompare(b.chamber));
+      data = annual.sort((a, b) => a.year - b.year || a.chamber.localeCompare(b.chamber));
       const years = [...new Set(data.map((item) => String(item.year)))];
       const previousFrom = from.value;
       const previousThrough = through.value;

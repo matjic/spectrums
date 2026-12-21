@@ -1,0 +1,9 @@
+{
+  "rules": [{
+    "allowed": {
+      "origins": ["https://spectrums.matj.io"],
+      "methods": ["GET", "HEAD"]
+    },
+    "maxAgeSeconds": 86400
+  }]
+}

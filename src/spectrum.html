@@ -6,6 +6,11 @@
   <title>House voting spectrum · Spectrums</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
+  <link rel="modulepreload" href="/majority.mjs">
+  <link rel="modulepreload" href="/topics.mjs">
+  <link rel="modulepreload" href="/history.mjs">
+  <link rel="modulepreload" href="/groups.mjs">
+  <link rel="modulepreload" href="/neighbors.mjs">
   <style>
     html {scrollbar-gutter:stable}
     .intro {padding-bottom:12px}
@@ -171,6 +176,85 @@
       #members {height:176px}
       .poles {grid-template-columns:1fr;gap:10px}
     }
+    .intro {padding:26px 0 16px}
+    .intro h1 {font-size:clamp(32px,4.5vw,55px);margin:8px 0 18px}
+    .map-controls,.map-tools,.period-row,#zoom-controls,#map-pick {display:flex;align-items:center;gap:8px}
+    .map-controls select,.map-controls button,.map-tools button,.period-row button,#done,#clear-pick {
+      flex:none;width:auto;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);
+      border-radius:7px;background:white;color:var(--teal);text-align:center;font-weight:600
+    }
+    .map-controls button:hover,.map-tools button:hover,.period-row button:hover,#clear-pick:hover {background:#edf4ee}
+    .map-controls select {border-color:#86968d;color:var(--ink)}
+    #filters {display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto}
+    #filters::after {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none}
+    #filters[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+    #filter-label {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:400;color:var(--muted)}
+    .lookup-link {margin-left:auto;white-space:nowrap;font-size:15px}
+    #settings {padding:4px 0 12px}
+    #settings .spectrum-controls label {flex:0 1 340px;min-width:0}
+    #done {background:var(--teal);color:white;margin-top:8px}
+    #settings :is(input:not([type=checkbox]),select) {min-height:44px;font-size:16px}
+    #type-options label,#subject-options label,.vote-types button,.topic-box button {min-height:44px;cursor:pointer}
+    #type-options input,#subject-options input {height:18px;width:18px;flex:none}
+    #type-options {row-gap:0}
+    #orientation-readout,.period-context {min-height:0}
+    .map-notes {margin:14px 0;color:var(--muted);font-size:14px}
+    .map-tools,.period-row,#map-pick {justify-content:space-between}
+    .period-row button,#zoom-in,#zoom-out,#clear-pick {font:24px/1 system-ui}
+    .plot button:disabled {opacity:.38;cursor:default}
+    #period {font-size:clamp(14px,2vw,18px);text-align:center}
+    #congress {height:40px;cursor:pointer}
+    #pending {right:0;top:100%;font-size:12px;z-index:1}
+    #congress-jump {margin:0;gap:5px}
+    #congress-jump input {height:44px;font-size:16px;width:4.6em}
+    #zoom-controls {gap:4px}
+    #zoom-reset {padding:0 6px;min-width:48px;font-size:14px;font-variant-numeric:tabular-nums}
+    .map-tools {margin:6px 0 12px;flex-wrap:wrap}
+    #plot {overflow:hidden;touch-action:pan-y}
+    #plot.magnified {touch-action:none;cursor:grab}
+    #plot.magnified:active {cursor:grabbing}
+    #map-pick {background:#edf4ee;border-radius:6px;margin:8px 0}
+    #pick-link {font-weight:600;font-size:14px;line-height:20px;padding:12px;flex:1}
+    #selection {scroll-margin:16px}
+    #explorer.empty #zoom-controls {visibility:hidden}
+    @media(min-width:721px) {
+      #map-pick {display:none}
+      .spectrum-layout {align-items:start}
+    }
+    @media(min-width:981px) {
+      .intro {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%);gap:6px 14px;padding:16px 0}
+      .intro h1 {font-size:clamp(34px,3.8vw,46px);margin:0}
+      .map-controls {grid-column:2;grid-row:1/3;align-self:center;justify-content:end}
+      .lookup-link {display:none}
+      #settings {grid-column:1/-1}
+      #plot {max-width:max(480px,calc(125vh - 475px));margin:auto}
+    }
+    @media(max-width:980px) {#congress-jump label span {display:none}}
+    @media(max-width:720px) {
+      .intro {padding:16px 0 12px}
+      .intro h1 {margin:5px 0 12px;font-size:clamp(26px,7.6vw,38px)}
+      .lookup-link {display:none}
+      #filters {flex:1}
+      #filters::after {margin-left:auto}
+      .period-row {gap:4px}
+      .plot {padding:10px}
+      #party-legend {height:auto;max-height:calc(4lh + 12px);gap:5px 12px}
+      .axis-links {margin-top:6px;padding-top:4px;gap:0 12px}
+      .axis-links a,.chart-help a,.chart-help summary {display:inline-flex;align-items:center;min-height:44px}
+      .chart-help {margin-top:0}
+      .plot text {font-size:18px}
+      .spectrum-layout {gap:12px}
+      .map-tools {gap:4px}
+      #congress-jump input {width:3.6em}
+      #congress-jump button {padding:5px}
+      nav>a:not(.brand) {display:none}
+      nav button[popovertarget] {min-height:44px}
+      #topic-form .spectrum-controls label {flex-basis:100%}
+    }
+    @media(max-width:370px) {
+      #congress-jump label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      #period {font-size:13px}
+    }
   </style>
 </head>
 <body>
@@ -179,14 +263,16 @@
     <div class="intro">
       <div class="label" id="chamber-label">U.S. House · 1789–2026</div>
       <h1 id="spectrum-heading">House voting spectrum</h1>
-      <p>Explore how members voted relative to the chamber’s yes-vote rate on each roll call. Each dot represents one member. <a href="/archive/spectrum/trends">House voting trends ↗</a> · <a id="validation-link" href="/archive/spectrum/validation?chamber=house">Validation study ↗</a></p>
-      <div class="spectrum-controls">
-        <label>Chamber
-          <select id="chamber">
-            <option value="house">House</option>
-            <option value="senate">Senate</option>
-          </select>
-        </label>
+      <div class="map-controls">
+        <select id="chamber" aria-label="Chamber">
+          <option value="house">House</option>
+          <option value="senate">Senate</option>
+        </select>
+        <button id="filters" type="button" aria-controls="settings" aria-expanded="false">Filters <span id="filter-label">Passage</span></button>
+        <a class="lookup-link" href="#search">Find a member ↓</a>
+      </div>
+      <div id="settings" hidden>
+        <div class="spectrum-controls">
         <label>Axis orientation
           <select id="orientation" aria-describedby="orientation-readout">
             <option value="sign">Sign-aligned</option>
@@ -242,26 +328,26 @@
         <p id="passage-only-note" hidden>History charts follow the selected vote types. Voting neighbors require Passage only and all topics from 2001 onward.</p>
       </fieldset>
       <p id="orientation-readout" class="note" role="status"></p>
-      <p id="coverage-summary" class="note" role="status">Loading voting spectrum…</p>
-    </div>
-    <div class="period-context">
+      <div class="period-context">
       <div id="historical-note" class="note" hidden>
         <p>Voteview counts each roll separately. Coverage varies. Groups, voting neighbors and validation start in 2001.</p>
         <details id="historical-ties" hidden></details>
       </div>
-      <div id="groups" hidden></div>
+        <div id="groups" hidden></div>
+      </div>
+      <button id="done" type="button">Back to map</button>
+      </div>
     </div>
     <div id="explorer" aria-busy="true">
       <div class="spectrum-layout">
         <figure class="plot">
           <div class="timeline-control">
-            <output for="congress" id="period"></output>
+            <div class="period-row">
+              <button type="button" id="earlier" aria-label="Previous Congress">‹</button>
+              <output for="congress" id="period"></output>
+              <button type="button" id="later" aria-label="Next Congress">›</button>
+            </div>
             <span id="pending" role="status"></span>
-            <form id="congress-jump">
-              <label for="jump-period">Jump to Congress</label>
-              <input id="jump-period" name="congress" type="number" min="1" max="119" step="1" required>
-              <button type="submit">Go</button>
-            </form>
             <div class="timeline-ends">
               <span id="first-year">1789</span>
               <input id="congress" aria-label="Congress" type="range" min="1" max="119" step="1" value="118">
@@ -274,6 +360,22 @@
               <title id="plot-title">House member voting patterns</title>
               <desc id="plot-desc">Scatter plot with Component 1 on the horizontal axis and Component 2 on the vertical axis. Search or select a member beside the chart to access their scores.</desc>
             </svg>
+          </div>
+          <div class="map-tools">
+            <form id="congress-jump">
+              <label for="jump-period">Jump<span> to Congress</span></label>
+              <input id="jump-period" name="congress" inputmode="numeric" type="number" min="1" max="119" step="1" required>
+              <button type="submit">Go</button>
+            </form>
+            <div id="zoom-controls" role="group" aria-label="Map zoom">
+              <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" id="zoom-reset" aria-label="Reset zoom" title="Reset zoom">1×</button>
+              <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in, then drag to pan">+</button>
+            </div>
+          </div>
+          <div id="map-pick" hidden>
+            <a href="#selection" id="pick-link"></a>
+            <button type="button" id="clear-pick" aria-label="Clear member selection">×</button>
           </div>
           <figcaption>
             <div id="party-legend" class="legend" aria-label="Party affiliations"></div>
@@ -296,10 +398,14 @@
           <input id="search" type="search" autocomplete="off">
           <p id="matches" class="note" role="status"></p>
           <div id="members" aria-label="Matching members"></div>
-          <div id="selection" aria-live="polite"><p class="note">Select a member to see their scores and voting record.</p></div>
+          <div id="selection" tabindex="-1" aria-live="polite"><p class="note">Select a member to see their scores and voting record.</p></div>
           <div id="neighbors"></div>
         </section>
       </div>
+    </div>
+    <div class="map-notes">
+      <p id="coverage-summary" class="note" role="status">Loading voting spectrum…</p>
+      <p>Explore how members voted relative to the chamber’s yes-vote rate on each roll call. Each dot represents one member. <a href="/archive/spectrum/trends">House voting trends ↗</a> · <a id="validation-link" href="/archive/spectrum/validation?chamber=house">Validation study ↗</a></p>
     </div>
     <div id="history"></div>
     <section id="components" hidden>
@@ -506,14 +612,111 @@
       }
     }
 
+    // Keep data coordinates unchanged. Use the SVG viewport for magnification.
+    const chart = byId("plot");
+    const view = {x:0, y:0, zoom:1};
+    const clamp = (n, max) => Math.max(0, Math.min(max, n));
+    function setView(x, y, zoom) {
+      view.zoom = Math.min(6, Math.max(1, zoom));
+      const w = 600 / view.zoom, h = 480 / view.zoom;
+      view.x = clamp(x, 600 - w);
+      view.y = clamp(y, 480 - h);
+      chart.setAttribute("viewBox", [view.x,view.y,w,h].join(" "));
+      chart.classList.toggle("magnified", view.zoom > 1);
+      byId("zoom-out").disabled = view.zoom <= 1;
+      byId("zoom-in").disabled = view.zoom >= 6;
+      byId("zoom-reset").textContent = +view.zoom.toFixed(1) + "×";
+    }
+    function resetView() { setView(0,0,1); }
+    function revealDot(dot) {
+      const x = dot.cx.baseVal.value, y = dot.cy.baseVal.value;
+      if (x < view.x || x > view.x + 600/view.zoom || y < view.y || y > view.y + 480/view.zoom)
+        setView(x - 300/view.zoom, y - 240/view.zoom, view.zoom);
+    }
+    function zoomBy(factor) {
+      const dot = chart.querySelector(".selected");
+      const zoom = Math.min(6, Math.max(1, view.zoom * factor));
+      const x = dot ? dot.cx.baseVal.value : view.x + 300/view.zoom;
+      const y = dot ? dot.cy.baseVal.value : view.y + 240/view.zoom;
+      setView(x - 300/zoom, y - 240/zoom, zoom);
+    }
+    byId("zoom-in").onclick = () => zoomBy(1.6);
+    byId("zoom-out").onclick = () => zoomBy(1/1.6);
+    byId("zoom-reset").onclick = resetView;
+
+    const pointers = new Map();
+    let gesture, moved = false, touchTap = false;
+    function midpoint() {
+      const [a,b=a] = pointers.values();
+      return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, distance:Math.hypot(a.x-b.x,a.y-b.y)};
+    }
+    function startGesture() {
+      const {x,y,distance} = midpoint();
+      const box = chart.getBoundingClientRect();
+      gesture = {x,y,distance,box, zoom:view.zoom,
+        anchorX:view.x + (x-box.left)*600/box.width/view.zoom,
+        anchorY:view.y + (y-box.top)*480/box.height/view.zoom};
+    }
+    chart.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      if (!pointers.size) {
+        moved = false;
+        touchTap = event.pointerType !== "mouse";
+      } else moved = true;
+      pointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
+      startGesture();
+    });
+    chart.addEventListener("pointermove", event => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
+      const point = midpoint();
+      const {x,y,box,distance,zoom,anchorX,anchorY} = gesture;
+      if (!moved && Math.hypot(point.x-x, point.y-y) < 6) return;
+      moved = true;
+      if (!distance && zoom === 1) return;
+      if (!chart.hasPointerCapture(event.pointerId)) chart.setPointerCapture(event.pointerId);
+      const next = distance ? Math.min(6, Math.max(1, zoom*point.distance/distance)) : zoom;
+      setView(anchorX - (point.x-box.left)*600/box.width/next,
+        anchorY - (point.y-box.top)*480/box.height/next, next);
+    });
+    function endGesture(event) {
+      if (!pointers.delete(event.pointerId)) return;
+      if (pointers.size) startGesture();
+    }
+    for (const type of ["pointerup","pointercancel"]) window.addEventListener(type, endGesture);
+    // Permit vertical page scrolling at 1× and reserve two-finger pinches for the chart.
+    chart.addEventListener("touchstart", event => {
+      if (event.touches.length === 2 && event.cancelable) event.preventDefault();
+    }, {passive:false});
+    chart.addEventListener("click", event => {
+      if (moved) {
+        event.stopImmediatePropagation();
+        return;
+      }
+      if (!touchTap || event.target.closest(".vice-president")) return;
+      const point = new DOMPoint(event.clientX,event.clientY).matrixTransform(chart.getScreenCTM().inverse());
+      let nearest, best = (20 / chart.getScreenCTM().a) ** 2;
+      for (const dot of chart.querySelectorAll("circle.member:not(.dimmed)")) {
+        const d = (point.x-dot.cx.baseVal.value)**2 + (point.y-dot.cy.baseVal.value)**2;
+        if (d < best) { best = d; nearest = dot; }
+      }
+      if (nearest && nearest !== event.target) {
+        event.stopImmediatePropagation();
+        touchTap = false;
+        nearest.dispatchEvent(new MouseEvent("click", {bubbles:true}));
+      }
+    }, true);
+
     function clearPlot() {
+      resetView();
+      byId("map-pick").hidden = true;
       byId("plot").querySelectorAll("line, text, circle, polygon, rect").forEach(node => node.remove());
       byId("party-legend").replaceChildren();
       byId("party-legend").scrollTop = 0;
       byId("vp-votes").replaceChildren();
     }
 
-    function showMembers(members, congress, initialMember, signal, groups, preferred, peers, mode, chamber, rolls, congressRolls, vicePresidents) {
+    function showMembers(members, congress, initialMember, signal, groups, preferred, groupOpen, peers, mode, chamber, rolls, congressRolls, vicePresidents) {
       const plot = byId("plot");
       const bounds = {left: 38, right: 586, top: 14, bottom: 435};
       const majority = chamberMajority(chamber, congress);
@@ -584,14 +787,26 @@
         if (historicalPalette.has(member.party)) dot.style.setProperty("--party-color", historicalPalette.get(member.party));
         svg("title", {}, dot).textContent = member.name + " · " + affiliation(member.party).label + " · " + member.state + " · " + participation(member) + (lowParticipation(member) ? " · Low participation" : "");
         dot.addEventListener("click", () => {
-          byId("search").value = "";
-          renderList();
+          if (byId("search").value) {
+            byId("search").value = "";
+            renderList();
+          }
           select(member);
-          buttons.get(member.id)?.scrollIntoView({block: "nearest"});
+          // Scroll only the roster. A tap on the map should never move the page.
+          const row = buttons.get(member.id);
+          if (row) {
+            const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+            if (offset < 0 || offset + row.offsetHeight > list.clientHeight) list.scrollTop += offset;
+          }
         });
         dots.set(member.id, dot);
       }
+      const list = byId("members");
       const buttons = new Map();
+      list.addEventListener("click", event => {
+        const button = event.target.closest("button");
+        if (button) select(knownMembers.get(button.dataset.member));
+      }, {signal});
       let selected = null;
       let groupIds = null;
       function clearMember() {
@@ -606,11 +821,13 @@
         if (!selectedId) return;
         clearMember();
         selectedId = null;
+        byId("map-pick").hidden = true;
         writeUrl(congress, null);
         byId("selection").replaceChildren();
         html("p", selectionPrompt, byId("selection")).className = "note";
         loadMemberPanels(congress, null, false);
       }
+      byId("clear-pick").addEventListener("click", deselectMember, {signal});
       showVicePresidents(plot, origin, scale, vicePresidents, deselectMember, signal);
       plot.addEventListener("click", (event) => {
         if (event.target === plot || event.target.matches("rect, line")) deselectMember();
@@ -626,6 +843,7 @@
         loadMemberPanels(congress, selectedId, hasPosition(member), preloaded);
         const dot = dots.get(member.id);
         if (dot) {
+          revealDot(dot);
           dot.classList.add("selected");
           plot.insertBefore(dot, plot.querySelector(".vice-president"));
         }
@@ -633,6 +851,8 @@
         const info = byId("selection");
         info.replaceChildren();
         html("strong", member.name + " · " + affiliation(member.party).label + " · " + member.state, info);
+        byId("pick-link").textContent = member.name + " · " + member.state + " · Details ↓";
+        byId("map-pick").hidden = false;
         const scores = dot
           ? horizontal + " " + member.x.toFixed(2) + " · " + vertical + " " + member.y.toFixed(2)
           : "No position. This member cast no usable votes on the included roll calls.";
@@ -657,7 +877,6 @@
 
       function renderList() {
         const query = byId("search").value.trim().toLowerCase();
-        const list = byId("members");
         const matching = members.filter((member) => {
           if (groupIds && !groupIds.has(member.id)) return false;
           const label = member.name + " " + member.state + " " + affiliation(member.party).label;
@@ -665,16 +884,30 @@
         });
         const ids = new Set(matching.map(({id}) => id));
         for (const [id, dot] of dots) dot.classList.toggle("dimmed", !ids.has(id));
-        list.replaceChildren();
+        // Reuse visible rows across filter changes and nearby periods.
+        if (list.firstElementChild?.tagName !== "BUTTON") list.replaceChildren();
+        const existing = new Map([...list.children].map(row => [row.dataset.member, row]));
+        for (const [id, row] of existing) if (!ids.has(id)) row.remove();
         buttons.clear();
         byId("matches").textContent = matching.length ? count.format(matching.length) + " matching members" : "No matching members.";
+        let next = list.firstElementChild;
         for (const member of matching) {
-          const button = html("button", null, list);
-          button.type = "button";
-          button.setAttribute("aria-pressed", String(selected?.id === member.id));
-          html("span", member.name, button);
-          html("small", member.party + "–" + member.state, button);
-          button.addEventListener("click", () => select(member));
+          let button = existing.get(member.id);
+          const detail = member.party + "–" + member.state;
+          const pressed = String(selected?.id === member.id);
+          if (!button) {
+            button = document.createElement("button");
+            button.type = "button";
+            button.dataset.member = member.id;
+            html("span", member.name, button);
+            html("small", detail, button);
+          } else {
+            if (button.firstChild.textContent !== member.name) button.firstChild.textContent = member.name;
+            if (button.lastChild.textContent !== detail) button.lastChild.textContent = detail;
+          }
+          if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+          if (button !== next) list.insertBefore(button, next);
+          next = button.nextElementSibling;
           buttons.set(member.id, button);
         }
       }
@@ -700,11 +933,18 @@
       }
       const groupPanel = resetPanel("groups");
       if (historicalCongress(congress)) return;
-      runPanel(groupPanel, () => showGroups(groupPanel, congress, members, (ids) => {
+      groupPanel.dataset.preferred = preferred || "";
+      groupPanel.dataset.open = String(groupOpen);
+      runPanel(groupPanel, async () => {
+        const records = groups instanceof Promise ? await groups : groups;
         if (!groupPanel.isConnected || signal.aborted) return;
-        groupIds = ids;
-        renderList();
-      }, groups, preferred, chamber));
+        showGroups(groupPanel, congress, members, (ids) => {
+          if (groupIds === ids) return;
+          groupIds = ids;
+          renderList();
+        }, records, preferred, chamber);
+        if (groupOpen) groupPanel.querySelector("details").open = true;
+      });
     }
 
     const slider = byId("congress");
@@ -716,10 +956,27 @@
     const selectedTypes = () => [...typeControls].filter(([, input]) => input.checked).map(([key]) => key).join(",");
     const isPassage = (types) => types === "passage";
 
+    function setFilters(open) {
+      byId("filters").setAttribute("aria-expanded", String(open));
+      byId("settings").hidden = !open;
+    }
+    byId("filters").onclick = () => setFilters(byId("settings").hidden);
+    byId("done").onclick = () => {
+      setFilters(false);
+      byId("filters").focus();
+    };
+    byId("settings").addEventListener("keydown", event => {
+      if (event.key === "Escape") byId("done").click();
+    });
+    byId("earlier").onclick = () => navigate(Number(slider.value) - 1);
+    byId("later").onclick = () => navigate(Number(slider.value) + 1);
+
     function updateTypes(types) {
       const selected = new Set(types.split(","));
       for (const [key, checkbox] of typeControls) checkbox.checked = selected.has(key);
       byId("passage-only-note").hidden = isPassage(types);
+      const sample = types === allTypes ? "All votes" : types ? types.split(",").map(k => typeLabels[k]).join(" + ") : "No votes";
+      byId("filter-label").textContent = topic ? topicLabel(topic) + " · " + sample : sample;
     }
 
     function showAvailable(available) {
@@ -738,6 +995,7 @@
     let topic = topicFrom(new URLSearchParams(location.search));
     const renderTopics = topicPicker(next => {
       topic = next;
+      if (next && matchMedia("(max-width: 720px)").matches) byId("done").click();
       navigate(slider.value);
     });
     byId("topic-start").onclick = event => {
@@ -801,6 +1059,8 @@
     }
 
     function updateSlider(congress) {
+      byId("earlier").disabled = congress <= (topic ? 107 : 1);
+      byId("later").disabled = congress >= 119;
       slider.value = congress;
       byId("jump-period").value = congress;
       byId("period").textContent = periodLabel(congress);
@@ -814,18 +1074,43 @@
       if (topic) params.set("topic", topic);
       return params.toString();
     }
-    function snapshot(period, mode, chamber, types) {
+    // The offline exporter marks only the vote sets and periods it has written.
+    const published = document.documentElement.dataset;
+    const publishedTypes = new Set(published.maps?.split(" "));
+    let topicClient;
+    async function loadSnapshot(key, period, mode, chamber, types, filter, priority) {
+      if (filter && published.static === "1") {
+        topicClient ??= await import("/topic-worker-client.mjs");
+        return topicClient.topicSnapshot(chamber, types, period, mode, filter);
+      }
+      const precalculated = !filter && period >= Number(published.first) &&
+        period <= Number(published.last) && publishedTypes.has(types);
+      if (!precalculated && published.static === "1") {
+        throw Error("Selection outside this export");
+      }
+      const url = precalculated
+        ? `/maps/${chamber}/${types}/${period}/${mode}.json`
+        : "/archive/spectrum.json?" + key;
+      const response = await fetch(url, {priority});
+      if (!response.ok) throw Error("Spectrum request failed");
+      return response.json();
+    }
+    function snapshot(period, mode, chamber, types, priority = "auto") {
       const key = snapshotKey(period, mode, chamber, types);
       if (!snapshots.has(key)) {
-        const pending = fetch("/archive/spectrum.json?" + key)
-          .then(response => {
-            if (!response.ok) throw Error("Spectrum request failed");
-            return response.json();
-          })
+        const pending = loadSnapshot(key, period, mode, chamber, types, topic, priority)
           .catch(error => {
             if (snapshots.get(key) === pending) snapshots.delete(key);
             throw error;
           });
+        // A later worker request can cancel this one. Only reuse completed topic fits.
+        if (topic && published.static === "1") {
+          return pending.then(data => {
+            snapshots.set(key, pending);
+            if (snapshots.size > 48) snapshots.delete(snapshots.keys().next().value);
+            return data;
+          });
+        }
         snapshots.set(key, pending);
         if (snapshots.size > 48) snapshots.delete(snapshots.keys().next().value);
       }
@@ -837,14 +1122,30 @@
 
     let frame, warmTimer;
     function warmNearby(period, direction, mode, chamber, types) {
-      if (topic || !types || navigator.connection?.saveData) return;
+      if (!types || navigator.connection?.saveData || (topic && !topicClient)) return;
+      const filter = topic;
+      const token = generation;
       // Wait for dragging to settle. Fetch one neighboring period at a time.
       warmTimer = setTimeout(async () => {
         for (const next of [period + direction, period - direction]) {
-          if (document.hidden || displayed !== period || displayedTypes !== types ||
+          if (token !== generation || document.hidden || displayed !== period || displayedTypes !== types ||
               displayedChamber !== chamber || displayedMode !== mode || Number(slider.value) !== period) return;
           if (next < 1 || next > 119) continue;
-          const pending = [snapshot(next, mode, chamber, types)];
+          if (published.static === "1" && (next < Number(published.first) || next > Number(published.last))) continue;
+          if (filter) {
+            if (next < 107) continue;
+            const key = snapshotKey(next, mode, chamber, types);
+            if (!snapshots.has(key)) {
+              const result = await topicClient.prefetchPreset(chamber, types, next, mode, filter);
+              if (!result) return;
+              if (!snapshots.has(key)) {
+                snapshots.set(key, Promise.resolve(result));
+                if (snapshots.size > 48) snapshots.delete(snapshots.keys().next().value);
+              }
+            }
+            continue;
+          }
+          const pending = [snapshot(next, mode, chamber, types, "low")];
           if (!historicalCongress(period) && !historicalCongress(next)) pending.push(fetchGroups(next, chamber));
           await Promise.allSettled(pending);
         }
@@ -900,6 +1201,7 @@
       const types = selectedTypes();
       const period = Number(congress);
       const requestedTopic = topic;
+      if (!requestedTopic) topicClient?.cancelTopicWork();
       if (displayed === null && topic) renderTopics(chamber, period, topic, []);
       if (!Number.isInteger(period) || period < (topic ? 107 : 1) || period > 119) return;
       if (!preview(period, mode, chamber, types)) {
@@ -910,13 +1212,15 @@
       const token = generation;
       const before = selectedId;
       try {
-        const [data, groups] = await Promise.all([
-          types ? snapshot(period, mode, chamber, types) : {
-            members: [], axes: [], rolls: 0,
-            available: period === displayed && chamber === displayedChamber && requestedTopic === displayedTopic ? displayedAvailable : undefined
-          },
-          types && !historicalCongress(period) ? fetchGroups(period, chamber).catch(() => null) : null
-        ]);
+        const request = types && snapshot(period, mode, chamber, types);
+        let groups = types && !historicalCongress(period)
+          ? fetchGroups(period, chamber).catch(() => null) : null;
+        const data = types ? await request : {
+          members: [], axes: [], rolls: 0,
+          available: period === displayed && chamber === displayedChamber && requestedTopic === displayedTopic ? displayedAvailable : undefined
+        };
+        // Restore panels synchronously before measuring the history scroll offset.
+        if (fromHistory) groups = await groups;
         if (token !== generation) return;
         const {axes, rolls, excluded, members_excluded, alignment, available, vice_presidents = []} = data;
         const members = data.members;
@@ -931,11 +1235,12 @@
         // A missing score removes the comparisons above the historical charts.
         // Keep the active point under the pointer even if that panel changes height.
         const chart = byId("history");
-        const chartTop = chart.getBoundingClientRect().top;
+        const chartTop = fromHistory ? chart.getBoundingClientRect().top : 0;
         const keepChart = fromHistory && chartTop < innerHeight && chart.getBoundingClientRect().bottom > 0;
         const open = new Set([...byId("axes").querySelectorAll("details[open]")].map(el => el.id));
-        const previousGroup = byId("groups").querySelector("select")?.value;
-        const groupOpen = byId("groups").querySelector("details")?.open;
+        const panel = byId("groups");
+        const previousGroup = panel.querySelector("select")?.value ?? panel.dataset.preferred;
+        const groupOpen = panel.querySelector("details")?.open ?? (panel.dataset.open === "true");
         const listTop = byId("members").scrollTop;
         listeners?.abort();
         listeners = new AbortController();
@@ -1008,12 +1313,12 @@
           if (keepChart) window.scrollBy(0, chart.getBoundingClientRect().top - chartTop);
           return;
         }
-        showMembers(members, period, selectedId, listeners.signal, groups, previousGroup,
+        showMembers(members, period, selectedId, listeners.signal, groups, previousGroup, groupOpen,
           selectedId === loadedFor ? peers : undefined, mode, chamber, rolls, data.congress_rolls,
           chamber === "senate" ? vice_presidents : []);
-        byId("members").scrollTop = listTop;
-        const details = byId("groups").querySelector("details");
-        if (details && groupOpen) details.open = true;
+        if (listTop) byId("members").scrollTop = listTop;
+        performance.clearMarks("spectrum-map-ready");
+        performance.mark("spectrum-map-ready");
         showAxes(axes, open, mode);
         const plotted = members.filter(hasPosition);
         const sparse = plotted.filter((member) => member.votes * 2 < rolls).length;

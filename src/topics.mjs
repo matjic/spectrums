@@ -144,7 +144,11 @@ export function topicPicker(apply) {
     if (period < 107) return;
     status.textContent = "Loading congressional subjects…";
     if (!cache.has(chamber)) {
-      cache.set(chamber, fetch("/archive/spectrum/topics.json?chamber="+chamber).then(response => {
+      const selectedChamber = encodeURIComponent(chamber);
+      const url = document.documentElement.dataset.static === "1"
+        ? `/panels/${selectedChamber}/topics.json`
+        : `/archive/spectrum/topics.json?chamber=${selectedChamber}`;
+      cache.set(chamber, fetch(url).then(response => {
         if (!response.ok) throw Error();
         return response.json();
       }));

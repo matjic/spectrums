@@ -113,7 +113,8 @@ export function showRoles(container, member) {
     const status = add(body, 'p', 'Loading committee and leadership records…', 'note');
     status.setAttribute('role', 'status');
     try {
-      const response = await fetch('/archive/roles/' + encodeURIComponent(member.bioguide));
+      const path = '/archive/roles/' + encodeURIComponent(member.bioguide);
+      const response = await fetch(document.documentElement.dataset.static === '1' ? path + '.json' : path);
       if (!response.ok) throw new Error('Roles request failed');
       const { leadership, committees } = await response.json();
       status.remove();

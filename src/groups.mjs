@@ -8,9 +8,13 @@ function add(parent, tag, text) {
 const groupRequests = new Map();
 
 export async function fetchGroups(congress, chamber = 'house') {
-  const key = String(congress) + ':' + chamber;
+  const period = encodeURIComponent(congress);
+  const selectedChamber = encodeURIComponent(chamber);
+  const key = globalThis.document?.documentElement.dataset.static === '1'
+    ? `/panels/${selectedChamber}/groups/${period}.json`
+    : `/archive/groups/${period}?chamber=${selectedChamber}`;
   if (!groupRequests.has(key)) {
-    const request = fetch('/archive/groups/' + encodeURIComponent(congress) + '?chamber=' + encodeURIComponent(chamber))
+    const request = fetch(key)
       .then(response => {
         if (!response.ok) throw new Error('Group request failed');
         return response.json();

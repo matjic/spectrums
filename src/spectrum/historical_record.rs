@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use axum::{
     Json,
     extract::{Query, State},
@@ -6,7 +8,10 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use super::{App, Chamber, historical};
+use super::{App, Chamber, historical, voteview::Period};
+
+type RecordError = (StatusCode, &'static str);
+const MISSING: RecordError = (StatusCode::NOT_FOUND, "Historical member record not found");
 
 #[derive(Deserialize)]
 pub(super) struct Selection {
@@ -18,36 +23,65 @@ pub(super) struct Selection {
 pub(super) async fn record(
     State((pool, _)): State<App>,
     Query(selection): Query<Selection>,
-) -> Result<Json<Value>, (StatusCode, &'static str)> {
+) -> Result<Json<Value>, RecordError> {
     let Selection {
         chamber,
         congress,
         member,
     } = selection;
-    let missing = (StatusCode::NOT_FOUND, "Historical member record not found");
-    if !(1..=106).contains(&congress) {
-        return Err(missing);
+    let period = load(&pool, congress, chamber).await?;
+    member_record(&period, congress, chamber, &member)
+        .map(Json)
+        .ok_or(MISSING)
+}
+
+#[derive(Deserialize)]
+pub(super) struct PeriodSelection {
+    chamber: Chamber,
+    congress: i32,
+}
+
+pub(super) async fn period_records(
+    State((pool, _)): State<App>,
+    Query(PeriodSelection { chamber, congress }): Query<PeriodSelection>,
+) -> Result<Json<BTreeMap<String, Value>>, RecordError> {
+    let period = load(&pool, congress, chamber).await?;
+    let mut records = BTreeMap::new();
+    for person in &period.members {
+        let id = historical::id(person);
+        records
+            .entry(id.clone())
+            .or_insert_with(|| member_record(&period, congress, chamber, &id).unwrap());
     }
-    let period = historical::load(&pool, congress, chamber)
+    Ok(Json(records))
+}
+
+async fn load(pool: &sqlx::PgPool, congress: i32, chamber: Chamber) -> Result<Period, RecordError> {
+    if !(1..=106).contains(&congress) {
+        return Err(MISSING);
+    }
+    historical::load(pool, congress, chamber)
         .await
         .map_err(|error| {
             if matches!(
                 error.downcast_ref::<sqlx::Error>(),
                 Some(sqlx::Error::RowNotFound)
             ) {
-                return missing;
+                return MISSING;
             }
             eprintln!("Historical vote record failed: {error:#}");
             (StatusCode::INTERNAL_SERVER_ERROR, "Historical query failed")
-        })?;
+        })
+}
 
+fn member_record(period: &Period, congress: i32, chamber: Chamber, member: &str) -> Option<Value> {
     let members: Vec<_> = period
         .members
         .iter()
         .enumerate()
         .filter(|(_, candidate)| historical::id(candidate) == member)
         .collect();
-    let (_, person) = members.first().copied().ok_or(missing)?;
+    let (_, person) = members.first().copied()?;
     let mut affiliations = Vec::new();
     for (_, candidate) in &members {
         if !affiliations.contains(&candidate.party.as_str()) {
@@ -84,7 +118,7 @@ pub(super) async fn record(
             "url": historical::roll_url(congress, chamber, roll.number),
         }));
     }
-    Ok(Json(json!({
+    Some(json!({
         "name": person.name,
         "party": affiliations.join(" / "),
         "state": person.state,
@@ -92,7 +126,7 @@ pub(super) async fn record(
         "congress": congress,
         "voteview_url": historical::profile(person),
         "rolls": rolls,
-    })))
+    }))
 }
 
 // https://voteview.com/articles/data_help_votes

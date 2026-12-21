@@ -12,7 +12,12 @@ function append(parent, tag, text) {
 }
 
 export async function fetchNeighbors(congress, memberId, chamber = "house") {
-  const url = `/archive/spectrum/${encodeURIComponent(congress)}/neighbors/${encodeURIComponent(memberId)}?chamber=${encodeURIComponent(chamber)}`;
+  const period = encodeURIComponent(congress);
+  const member = encodeURIComponent(memberId);
+  const selectedChamber = encodeURIComponent(chamber);
+  const url = globalThis.document?.documentElement.dataset.static === "1"
+    ? `/panels/${selectedChamber}/neighbors/${period}/${member}.json`
+    : `/archive/spectrum/${period}/neighbors/${member}?chamber=${selectedChamber}`;
   if (!cache.has(url)) {
     const pending = fetch(url).then((response) => {
       if (response.status === 404) return null;

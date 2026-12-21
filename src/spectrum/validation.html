@@ -206,7 +206,9 @@ async function load() {
   const sample = types.value;
   const query = new URLSearchParams({chamber:selected, types:sample});
   get("spectrum").href = spectrumLink(selected, sample);
-  get("data-link").href = "/archive/spectrum/validation.json?" + query;
+  get("data-link").href = document.documentElement.dataset.static === "1"
+    ? `/archive/spectrum/validation/${selected}/${sample}.json`
+    : "/archive/spectrum/validation.json?" + query;
   get("status").textContent = "Loading validation results…";
   get("validation-results").hidden = true;
   try {

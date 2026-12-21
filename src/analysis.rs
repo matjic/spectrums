@@ -9,9 +9,11 @@ use serde_json::Value;
 use sqlx::PgPool;
 
 pub fn routes(pool: PgPool) -> Router {
-    Router::new()
-        .route("/archive/analysis/{id}", get(analysis))
-        .with_state(pool)
+    let mut router = Router::new().route("/archive/analysis/{id}", get(analysis));
+    if std::env::var("SPECTRUM_EXPORT").as_deref() == Ok("1") {
+        router = router.route("/archive/analysis-export/{id}", get(analysis_export));
+    }
+    router.with_state(pool)
 }
 
 #[derive(Deserialize)]
@@ -24,10 +26,27 @@ async fn analysis(
     Path(id): Path<String>,
     Query(query): Query<AnalysisQuery>,
 ) -> Result<Json<Value>, (StatusCode, &'static str)> {
+    analysis_payload(&pool, id, query.peer, false).await
+}
+
+async fn analysis_export(
+    State(pool): State<PgPool>,
+    Path(id): Path<String>,
+) -> Result<Json<Value>, (StatusCode, &'static str)> {
+    analysis_payload(&pool, id, None, true).await
+}
+
+async fn analysis_payload(
+    pool: &PgPool,
+    id: String,
+    peer: Option<String>,
+    include_rolls: bool,
+) -> Result<Json<Value>, (StatusCode, &'static str)> {
     sqlx::query_scalar(ANALYSIS_SQL)
         .bind(id)
-        .bind(query.peer)
-        .fetch_one(&pool)
+        .bind(peer)
+        .bind(include_rolls)
+        .fetch_one(pool)
         .await
         .map(Json)
         .map_err(|error| {
@@ -64,7 +83,7 @@ selected AS (
     WHERE m.bioguide = $1
 ),
 comparisons AS (
-    SELECT s.year, s.chamber, s.party, s.choice,
+    SELECT s.year, s.chamber, s.party, s.choice, s.source_id, s.version_id,
            s.choice IN ('yea', 'aye') AS votes_yes,
            bloc.yes_count - (s.choice IN ('yea', 'aye'))::integer
              - bloc.no_count + (s.choice IN ('nay', 'no'))::integer AS party_margin,
@@ -79,17 +98,24 @@ comparisons AS (
         AND s.choice IN ('yea', 'aye', 'nay', 'no')
 ),
 years AS (
-    SELECT year, chamber, party, count(*) AS recorded,
+    SELECT year, chamber, party, source_id, count(*) AS recorded,
            count(*) FILTER (WHERE choice <> 'not voting') AS participated,
            count(*) FILTER (WHERE party_margin <> 0) AS party_comparable,
            count(*) FILTER (WHERE party_margin <> 0 AND votes_yes = (party_margin > 0)) AS party_agree,
            count(*) FILTER (WHERE choice IN ('yea', 'aye', 'nay', 'no') AND shared) AS shared,
            count(*) FILTER (WHERE choice IN ('yea', 'aye', 'nay', 'no')
-                            AND shared AND votes_yes = peer_yes) AS agree
+                            AND shared AND votes_yes = peer_yes) AS agree,
+           coalesce(array_agg(version_id::text ORDER BY version_id) FILTER (
+               WHERE $3 AND choice IN ('yea', 'aye')), ARRAY[]::text[]) AS yes_rolls,
+           coalesce(array_agg(version_id::text ORDER BY version_id) FILTER (
+               WHERE $3 AND choice IN ('nay', 'no')), ARRAY[]::text[]) AS no_rolls
     FROM comparisons
-    GROUP BY year, chamber, party
+    GROUP BY year, chamber, party, source_id
 )
 SELECT jsonb_build_object('years', coalesce(
-    jsonb_agg(to_jsonb(years) ORDER BY year, chamber, party), '[]'::jsonb
+    jsonb_agg(
+        CASE WHEN $3 THEN to_jsonb(years)
+        ELSE to_jsonb(years) - 'source_id' - 'yes_rolls' - 'no_rolls' END
+        ORDER BY year, chamber, party), '[]'::jsonb
 ))
 FROM years";

@@ -50,6 +50,8 @@
   </div>
 </main>
 <script type="module">
+  const staticSite = document.documentElement.dataset.static === "1";
+  const staticData = "/archive/ideas/data";
   const params = new URLSearchParams(location.search);
   const billId = params.get("bill");
   const member = params.get("member");
@@ -96,6 +98,80 @@
     return response.json();
   }
 
+  async function optionalJson(path, signal) {
+    try {
+      return await readJson(path, signal);
+    } catch (error) {
+      if (error.message === "404") return null;
+      throw error;
+    }
+  }
+
+  async function staticSearch(query, signal) {
+    const partition = (family, value) => {
+      const prefix = value.match(/^[a-z0-9]{1,2}/)?.[0] || "_";
+      const key = `${family}/${prefix}`;
+      if (!requests.has(key)) requests.set(key, optionalJson(`${staticData}/${key}.json`, signal));
+      return requests.get(key).then(entries => Object.hasOwn(entries || {}, value) ? entries[value] : null);
+    };
+    const requests = new Map();
+    const normalized = query.toLowerCase();
+    const number = normalized.replace(/[^a-z0-9]/g, "");
+    const tokens = new Set(normalized.match(/[\p{L}\p{N}]+/gu) || []);
+    const [numberMatches, words] = await Promise.all([
+      number ? partition("numbers", number) : null,
+      Promise.all([...tokens].map(async token => await partition("words", token) ?? [token])),
+    ]);
+    const stems = [...new Set(words.flat())];
+    const postings = await Promise.all(stems.map(async stem => await partition("postings", stem) ?? []));
+    postings.sort((a, b) => a.length - b.length);
+    const rank = frequency => 1 - 1 / Math.max(1, frequency);
+    const matched = new Map((postings[0] || []).map(([id, frequency]) => [id, rank(frequency)]));
+    for (const posting of postings.slice(1)) {
+      const next = new Map(posting);
+      for (const [id, score] of matched) {
+        if (next.has(id)) matched.set(id, score + rank(next.get(id)));
+        else matched.delete(id);
+      }
+      if (!matched.size) break;
+    }
+    const congress = id => Math.floor(id / 1_000_000);
+    const compare = (a, b) => (matched.get(b) || 0) - (matched.get(a) || 0) ||
+      congress(b) - congress(a) || a - b;
+    const numberIds = [...(numberMatches || [])].sort(compare);
+    const numberSet = new Set(numberIds);
+    const keywordIds = [...matched.keys()].filter(id => !numberSet.has(id)).sort(compare);
+    const getBill = async id => {
+      const position = id % 1_000_000;
+      const chunk = `catalog/${congress(id)}-${Math.floor(position / 256)}`;
+      if (!requests.has(chunk)) requests.set(chunk, readJson(`${staticData}/${chunk}.json`, signal));
+      return (await requests.get(chunk))[position % 256];
+    };
+    // An exact ID has at most one result. Abbreviated bill numbers can
+    // match across Congresses, and take precedence over keyword matches.
+    const numberBills = await Promise.all(numberIds.slice(0, 20).map(getBill));
+    numberBills.sort((a, b) =>
+      Number(b.id.replaceAll("-", "") === number) - Number(a.id.replaceAll("-", "") === number)
+    );
+    return numberBills.concat(await Promise.all(keywordIds.slice(0, 20 - numberBills.length).map(getBill)));
+  }
+
+  async function staticBill(id) {
+    if (!/^[0-9]+-[a-z]+-[0-9]+$/.test(id)) throw new Error("404");
+    const bill = await readJson(`${staticData}/bills/${id}.json`);
+    if (member && bill.has_choices) {
+      const [choices, names] = await Promise.all([
+        readJson(`${staticData}/choices/${id}.json`),
+        readJson(`${staticData}/members.json`),
+      ]);
+      bill.member_name = Object.hasOwn(names, member) ? names[member] : null;
+      bill.votes.forEach((vote, i) => {
+        vote.choice = Object.hasOwn(choices[i], member) ? choices[i][member] : null;
+      });
+    }
+    return bill;
+  }
+
   let searchTimer;
   let searchRequest;
   input.addEventListener("input", () => {
@@ -111,7 +187,9 @@
     const request = new AbortController();
     searchRequest = request;
     try {
-      const bills = await readJson(`/archive/ideas/search?${new URLSearchParams({ q: query })}`, request.signal);
+      const bills = staticSite
+        ? await staticSearch(query, request.signal)
+        : await readJson(`/archive/ideas/search?${new URLSearchParams({ q: query })}`, request.signal);
       if (request.signal.aborted) return;
       searchStatus.textContent = bills.length ? "" : "No matching bills.";
       for (const bill of bills) {
@@ -186,7 +264,9 @@
     billStatus.textContent = "Loading bill…";
     const query = member ? `?${new URLSearchParams({ member })}` : "";
     try {
-      const bill = await readJson(`/archive/ideas/${encodeURIComponent(billId)}${query}`);
+      const bill = staticSite
+        ? await staticBill(billId)
+        : await readJson(`/archive/ideas/${encodeURIComponent(billId)}${query}`);
       renderBill(bill);
       billStatus.textContent = "";
     } catch (error) {

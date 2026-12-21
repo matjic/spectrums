@@ -2,9 +2,11 @@
 
 Explore how members of the U.S. House and Senate vote together, how those patterns change across Congresses, and which roll calls explain the differences. Spectrums builds a separate map for each chamber and Congress from recorded votes. Party labels help you read the map, but they play no role in calculating positions.
 
-[Run locally](#run-locally) · [Explore topics](#explore-topics) · [Read the charts](#voting-analysis) · [Data imports](docs/ingestion.md) · [Section 702 case study](#section-702-case-study)
+[Run locally](#run-locally) · [Build the static site](docs/static-frontend.md) · [Explore topics](#explore-topics) · [Read the charts](#voting-analysis) · [Data imports](docs/ingestion.md) · [Section 702 case study](#section-702-case-study)
 
 ## Run locally
+
+For hosting without a running application server, [export a static release](docs/static-frontend.md) from a populated archive. The public site reads precomputed files and loads a browser worker for custom topics.
 
 Use a stable Rust toolchain supporting edition 2024. The server embeds the browser assets at build time. No JavaScript build step is required. The app links below open on your own machine.
 

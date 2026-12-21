@@ -1,20 +1,54 @@
 import {partyColors} from "./majority.mjs";
 const pending = new Map();
-function historyData(chamber, types, memberId, topic) {
-  const query = new URLSearchParams({chamber, types, member:memberId || ""});
-  if (topic) query.set("topic",topic);
-  const url = "/archive/spectrum/history.json?" + query;
+function cachedHistory(url, load) {
   if (pending.has(url)) return pending.get(url);
-  const request = fetch(url).then(response => {
-    if (!response.ok) throw Error("Historical data unavailable");
-    return response.json();
-  }).catch(error => {
-    pending.delete(url);
+  const request = load().catch(error => {
+    if (pending.get(url) === request) pending.delete(url);
     throw error;
   });
   if (pending.size >= 32) pending.delete(pending.keys().next().value);
   pending.set(url, request);
   return request;
+}
+
+function fetchHistory(url) {
+  return cachedHistory(url, async () => {
+    const response = await fetch(url);
+    if (!response.ok) throw Error("Historical data unavailable");
+    return response.json();
+  });
+}
+
+function memberBucket(memberId) {
+  let bucket = 0;
+  for (const character of memberId) {
+    bucket = (31 * bucket + character.charCodeAt(0)) % 128;
+  }
+  return bucket;
+}
+
+export async function historyData(chamber, types, memberId, topic) {
+  if (document.documentElement.dataset.static === "1") {
+    if (topic) {
+      const {topicHistory} = await import("/topic-worker-client.mjs");
+      return topicHistory(chamber, types, memberId, topic);
+    }
+    const directory = "/data/history/" + chamber + "/" + types;
+    const [totals, members] = await Promise.all([
+      fetchHistory(directory + "/totals.json"),
+      memberId && /^[A-Za-z0-9_-]+$/.test(memberId)
+        ? fetchHistory(directory + "/members/" + memberBucket(memberId) + ".json")
+        : {},
+    ]);
+    const career = Object.hasOwn(members, memberId) ? members[memberId] : {};
+    return totals.map(row => ({
+      ...row,
+      members: Object.hasOwn(career, row.congress) ? [career[row.congress]] : [],
+    }));
+  }
+  const query = new URLSearchParams({chamber, types, member:memberId || ""});
+  if (topic) query.set("topic", topic);
+  return fetchHistory("/archive/spectrum/history.json?" + query);
 }
 
 function add(parent, tag, text, cls) {

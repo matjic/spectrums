@@ -178,8 +178,9 @@
       parent.append(el);
       return el;
     }
+    const staticArchive = document.documentElement.dataset.static === "1";
     async function read(path) {
-      const r = await fetch(path);
+      const r = await fetch(staticArchive && !path.endsWith(".json") ? path + ".json" : path);
       if (!r.ok) throw Error(r.status);
       return r.json();
     }
@@ -291,7 +292,7 @@
       if (year) p.set("year", year);
       history.replaceState(null, "", location.pathname + "?" + p);
     }
-    function renderEvents(statementStatus = "") {
+    function renderEvents(statementStatus = "", paging) {
       const container = get("events");
       container.replaceChildren();
       if (statementStatus) add(container, "p", statementStatus, "note");
@@ -319,12 +320,16 @@
               ].join(" "),
             ).includes(searchQuery)),
       );
-      get("event-count").textContent = matches.length + " of " + records.length + " records";
+      const matchCount = paging?.matchCount ?? matches.length;
+      const total = paging?.total ?? records.length;
+      get("event-count").textContent = paging?.loading && query
+        ? "Searching records…"
+        : matchCount + " of " + total + " records";
       if (!matches.length && !statementStatus)
         add(
           container,
           "p",
-          records.length
+          total
             ? "No records match these filters."
             : type === "Vote"
               ? "No votes have been imported for this member."
@@ -365,11 +370,14 @@
         if (e.result) add(item, "p", "Result: " + e.result, "note");
         if (e.bill) showBillContext(item, e.bill);
       }
-      if (matches.length > shown) {
+      if (paging?.retry) {
+        add(container, "button", "Retry loading records").onclick = paging.retry;
+      } else if (!paging?.loading && matchCount > shown) {
         const b = add(container, "button", "Show more records");
         b.onclick = () => {
           shown += 25;
-          renderEvents(statementStatus);
+          if (paging) paging.more();
+          else renderEvents(statementStatus);
         };
       }
     }
@@ -398,9 +406,10 @@
       const heading = add(detail, "h4", "Loading records…");
       try {
         const memberPath = encodeURIComponent(selected);
-        const rolls = await read("/archive/records/" + memberPath);
+        const recordsPath = "/archive/records/" + memberPath;
+        const data = await read(recordsPath);
         if (token !== request) return;
-        events = rolls.map((r) => ({
+        const voteEvent = (r) => ({
           kind: "Vote",
           date: r.action_date,
           roll: chamber(r.chamber) + " roll " + r.number,
@@ -416,20 +425,75 @@
           correction: r.correction_url,
           archive: r.archive_url,
           bill: r.bill,
-        }));
+        });
+        const statementEvent = (r) => ({ ...r, title: "" });
+        const newestFirst = (a, b) => String(b.date || "").localeCompare(String(a.date || ""));
+        events = staticArchive ? [] : data.map(voteEvent);
+        const partitions = new Map();
+        let timelineRequest = 0;
+        function readPartition(path) {
+          if (!partitions.has(path)) {
+            partitions.set(path, read(path).catch((error) => {
+              partitions.delete(path);
+              throw error;
+            }));
+          }
+          return partitions.get(path);
+        }
+        async function loadTimeline(keepVisible = false) {
+          const revision = ++timelineRequest;
+          const current = () => token === request && revision === timelineRequest;
+          const entries = Object.entries(data).sort(([a], [b]) =>
+            a === "undated" ? 1 : b === "undated" ? -1 : b.localeCompare(a));
+          const count = (counts) => type
+            ? counts[type] || 0
+            : Object.values(counts).reduce((sum, value) => sum + value, 0);
+          const selectedYears = entries.filter(([key]) => !year || key === year);
+          const total = entries.reduce((sum, [, counts]) => sum + count(counts), 0);
+          const matchCount = query ? undefined
+            : selectedYears.reduce((sum, [, counts]) => sum + count(counts), 0);
+          const paging = { total, matchCount, more: () => loadTimeline(true) };
+          if (!keepVisible) events = [];
+          renderEvents("Loading records…", { ...paging, loading: true });
+          const loaded = [];
+          try {
+            for (const [key, counts] of selectedYears) {
+              if (!count(counts)) continue;
+              const votes = counts.Vote && (type === "Vote" || !type)
+                ? readPartition(recordsPath + "/" + key) : [];
+              const statements = type !== "Vote" && count(counts) > (!type ? counts.Vote : 0)
+                ? readPartition("/archive/statements/" + memberPath + "/" + key) : [];
+              const [rolls, remarks] = await Promise.all([votes, statements]);
+              if (!current()) return;
+              const rows = [...rolls.map(voteEvent), ...remarks.map(statementEvent)].sort(newestFirst);
+              loaded.push(...rows.filter((row) => !type || row.kind === type));
+              if (!query && loaded.length >= shown) break;
+            }
+            if (!current()) return;
+            events = loaded;
+            renderEvents("", paging);
+          } catch {
+            if (current()) {
+              events = loaded;
+              renderEvents("Could not load records.", { ...paging, retry: () => loadTimeline(keepVisible) });
+            }
+          }
+        }
         let statementsRequested = false;
         let statementStatus = "";
-        const refresh = () => renderEvents(type === "Vote" ? "" : statementStatus);
+        const refresh = () => staticArchive
+          ? loadTimeline()
+          : renderEvents(type === "Vote" ? "" : statementStatus);
         async function loadStatements() {
-          if (type === "Vote" || statementsRequested) return;
+          if (staticArchive || type === "Vote" || statementsRequested) return;
           statementsRequested = true;
           statementStatus = "Loading statements…";
           refresh();
           try {
             const statements = await read("/archive/statements/" + memberPath);
             if (token !== request) return;
-            events.push(...statements.map((r) => ({ ...r, title: "" })));
-            events.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+            events.push(...statements.map(statementEvent));
+            events.sort(newestFirst);
             statementStatus = "";
           } catch {
             if (token !== request) return;

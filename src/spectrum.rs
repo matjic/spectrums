@@ -10,6 +10,7 @@ mod historical_record;
 mod kinds;
 mod voteview;
 pub(crate) use historical::{import, realign};
+mod topic_export;
 mod topics;
 mod trends;
 mod validation;
@@ -118,7 +119,7 @@ const FIRST: i32 = 107;
 const LAST: i32 = 119;
 
 pub fn routes(pool: PgPool) -> Router {
-    Router::new()
+    let router = Router::new()
         .route(
             "/archive/spectrum",
             get(|| async { crate::page(include_str!("spectrum.html"), true) }),
@@ -157,8 +158,21 @@ pub fn routes(pool: PgPool) -> Router {
             get(|| async { crate::page(include_str!("spectrum/validation.html"), true) }),
         )
         .route("/archive/spectrum/validation.json", get(validation_report))
-        .merge(crate::neighbors::routes())
-        .with_state((pool, Default::default()))
+        .merge(crate::neighbors::routes());
+    let router = if std::env::var("SPECTRUM_EXPORT").as_deref() == Ok("1") {
+        router
+            .route(
+                "/archive/spectrum/topic-data.json",
+                get(topic_export::export),
+            )
+            .route(
+                "/archive/historical/period.json",
+                get(historical_record::period_records),
+            )
+    } else {
+        router
+    };
+    router.with_state((pool, Default::default()))
 }
 
 #[derive(serde::Deserialize)]
@@ -745,13 +759,14 @@ impl AdditionalRoll {
     }
 }
 
-async fn load_data(
+async fn load_bills(
     pool: &PgPool,
     congress: i32,
     chamber: Chamber,
     types: &[&str],
     topic: &topics::Filter,
-) -> Result<Data> {
+    include_metadata: bool,
+) -> Result<(Vec<(Bill, &'static str)>, BTreeMap<String, usize>)> {
     let mut bills=sqlx::query_as::<_,Bill>("SELECT DISTINCT ON (k.bill_id) k.bill_id AS id,r.version_id,
         coalesce(b.title,r.description,r.measure) AS title,b.area,coalesce(b.subjects,ARRAY[]::text[]) AS subjects,r.measure,r.number,2000+2*(r.congress-107)+r.session AS year
         FROM rolls r JOIN roll_bills k USING(version_id) LEFT JOIN bill_records b ON b.id=k.bill_id
@@ -783,7 +798,7 @@ async fn load_data(
     .bind(congress)
     .bind(chamber.as_str())
     .bind(chamber == Chamber::House && types.contains(&"amendment"))
-    .bind(topic.active())
+    .bind(include_metadata)
     .fetch_all(pool)
     .await?;
     let passages: HashMap<_, _> = bills
@@ -791,6 +806,7 @@ async fn load_data(
         .enumerate()
         .map(|(i, b)| (b.version_id, i))
         .collect();
+    let mut additional = Vec::new();
     for row in rolls {
         if let Some(&i) = passages.get(&row.version_id) {
             let bill = &mut bills[i];
@@ -857,29 +873,57 @@ async fn load_data(
         } else {
             row.amendment.or(row.measure)
         };
-        bills.push(Bill {
-            details: Some(details),
-            id: format!(
-                "roll-{}-{congress}-{}-{}",
-                chamber.as_str(),
-                row.session,
-                row.number
-            ),
-            version_id: row.version_id,
-            title,
-            area: if topic.active() { row.area } else { None },
-            subjects: row.subjects,
-            measure: measure.unwrap_or_else(|| format!("Roll {}", row.number)),
-            number: row.number,
-            year,
-        });
+        additional.push((
+            Bill {
+                details: Some(details),
+                id: format!(
+                    "roll-{}-{congress}-{}-{}",
+                    chamber.as_str(),
+                    row.session,
+                    row.number
+                ),
+                version_id: row.version_id,
+                title,
+                area: if include_metadata { row.area } else { None },
+                subjects: row.subjects,
+                measure: measure.unwrap_or_else(|| format!("Roll {}", row.number)),
+                number: row.number,
+                year,
+            },
+            kind,
+        ));
     }
-    let ids: Vec<_> = bills.iter().map(|b| b.version_id).collect();
-    let rows:Vec<(i64,String,String,String,String,String)>=sqlx::query_as(
+    Ok((
+        bills
+            .into_iter()
+            .map(|bill| (bill, "passage"))
+            .chain(additional)
+            .collect(),
+        available,
+    ))
+}
+
+type CastRow = (i64, String, String, String, String, String);
+
+async fn load_casts(pool: &PgPool, ids: Vec<i64>, chamber: Chamber) -> Result<Vec<CastRow>> {
+    Ok(sqlx::query_as(
         "SELECT c.version_id,m.bioguide,m.name,c.state,c.party,c.choice
         FROM cast_records c JOIN members m ON (CASE WHEN $2='house' THEN m.bioguide ELSE m.lis END)=c.source_id JOIN roll_records r ON r.version_id=c.version_id
         WHERE c.version_id=ANY($1) ORDER BY r.session,r.number")
-        .bind(ids).bind(chamber.as_str()).fetch_all(pool).await?;
+        .bind(ids).bind(chamber.as_str()).fetch_all(pool).await?)
+}
+
+async fn load_data(
+    pool: &PgPool,
+    congress: i32,
+    chamber: Chamber,
+    types: &[&str],
+    topic: &topics::Filter,
+) -> Result<Data> {
+    let (bills, available) =
+        load_bills(pool, congress, chamber, types, topic, topic.active()).await?;
+    let bills: Vec<_> = bills.into_iter().map(|(bill, _)| bill).collect();
+    let rows = load_casts(pool, bills.iter().map(|b| b.version_id).collect(), chamber).await?;
     let mut people = BTreeMap::new();
     for (v, id, name, state, party, choice) in rows {
         let member = people.entry(id).or_insert_with(|| Person {
@@ -905,8 +949,29 @@ async fn load_data(
     let Data { people, extra, .. } = &mut data;
     // Include roster members with no usable votes, including those who
     // served briefly and never appear in the selected roll calls.
+    let roster = load_roster(pool, congress, chamber).await?;
+    // Historical cast files can contain non-voting placeholders for vacant seats.
+    // Require a term or an actual recorded vote before adding a member to the roster.
+    extra.retain(|_, person| !person.choices.is_empty());
+    for (id, name, state, party) in roster {
+        if people.contains_key(&id) {
+            continue;
+        }
+        extra.entry(id).or_insert_with(|| Person {
+            name,
+            state,
+            party,
+            choices: HashMap::new(),
+        });
+    }
+    Ok(data)
+}
+
+type RosterRow = (String, String, String, String);
+
+async fn load_roster(pool: &PgPool, congress: i32, chamber: Chamber) -> Result<Vec<RosterRow>> {
     let start = 2001 + 2 * (congress - FIRST);
-    let roster: Vec<(String, String, String, String)> = sqlx::query_as(
+    let roster: Vec<RosterRow> = sqlx::query_as(
         "SELECT DISTINCT ON (t.bioguide) t.bioguide,m.name,t.state,t.party
          FROM member_terms t JOIN members m USING(version_id,bioguide)
          WHERE t.chamber=$1 AND t.start_date<make_date($2+2,1,3) AND t.end_date>make_date($2,1,3)
@@ -916,27 +981,18 @@ async fn load_data(
     .bind(start)
     .fetch_all(pool)
     .await?;
-    // Historical cast files can contain non-voting placeholders for vacant seats.
-    // Require a term or an actual recorded vote before adding a member to the roster.
-    extra.retain(|_, person| !person.choices.is_empty());
-    for (id, name, state, party) in roster {
-        if people.contains_key(&id) {
-            continue;
-        }
-        let party = match party.as_str() {
-            "Democrat" | "Democratic" => "D".into(),
-            "Republican" => "R".into(),
-            "Independent" => "I".into(),
-            _ => party,
-        };
-        extra.entry(id).or_insert_with(|| Person {
-            name,
-            state,
-            party,
-            choices: HashMap::new(),
-        });
-    }
-    Ok(data)
+    Ok(roster
+        .into_iter()
+        .map(|(id, name, state, party)| {
+            let party = match party.as_str() {
+                "Democrat" | "Democratic" => "D".into(),
+                "Republican" => "R".into(),
+                "Independent" => "I".into(),
+                _ => party,
+            };
+            (id, name, state, party)
+        })
+        .collect())
 }
 
 fn filtered(

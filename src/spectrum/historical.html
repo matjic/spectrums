@@ -44,6 +44,7 @@
 </main>
 <script type="module">
   const element = (id) => document.getElementById(id);
+  const isStatic = document.documentElement.dataset.static === "1";
   const params = new URLSearchParams(location.search);
   const selection = new URLSearchParams();
   for (const key of ["congress", "chamber", "member"]) {
@@ -113,7 +114,20 @@
       return;
     }
     try {
-      const reply = await fetch("/archive/historical.json?" + selection);
+      let url = "/archive/historical.json?" + selection;
+      if (isStatic) {
+        const congress = Number(selection.get("congress"));
+        const chamber = selection.get("chamber");
+        const member = selection.get("member");
+        if (!Number.isInteger(congress) || congress < 1 || congress > 106 ||
+            !["house", "senate"].includes(chamber) ||
+            !/^(?:[A-Z][0-9]{6}|icpsr--?[0-9]+)$/.test(member)) {
+          status.textContent = "No historical member record was found for this selection.";
+          return;
+        }
+        url = `/archive/historical/${chamber}/${congress}/${member}.json`;
+      }
+      const reply = await fetch(url);
       if (reply.status === 404) {
         status.textContent = "No historical member record was found for this selection.";
         return;
