@@ -61,6 +61,18 @@ function add(parent, tag, text, cls) {
 
 const startYear = congress => 1789 + 2 * (congress - 1);
 
+// A new session can have an index before either chamber casts its first vote.
+// A single published roll enables both the populated and sparse chamber maps.
+export function coverageEnd(sessions, fallbackYear = 2026) {
+  let year = fallbackYear;
+  for (const row of sessions) {
+    if (Number.isInteger(row.year) && row.year > year && row.year <= 2028 && row.imported > 0) {
+      year = row.year;
+    }
+  }
+  return {year, congress: Math.floor((year - 1789) / 2) + 1};
+}
+
 export function periodYears(congress) {
   const start = startYear(congress);
   return start + "–" + (start + (congress < 74 ? 2 : 1));
@@ -213,6 +225,8 @@ export async function showHistory(container, congress, memberId, navigate, chamb
   let periods;
   try {
     periods = await historyData(chamber, types, memberId, topic);
+    const last = Number(document.documentElement.dataset.last);
+    if (last) periods = periods.filter(row => row.congress <= last);
   } catch (error) {
     if (isCurrent()) throw error;
     return;
@@ -255,6 +269,6 @@ export async function showHistory(container, congress, memberId, navigate, chamb
   add(method, "summary", "What does the height of the line mean?");
   add(method, "p", "The number gives more weight to patterns that explain more of the differences in how members voted. If two patterns each explain half, the score is 2. If one explains 90% and the other 10%, the score falls to about 1.2.", "note");
   add(method, "p", "This measure is called the effective number of dimensions. We square each pattern’s share of the variation, add those squares, then divide 1 by the total. We use every pattern, including those beyond the two shown on the graph.", "note");
-  add(method, "p", "The score can change as different members take office or the agenda changes. The 119th Congress includes only votes in the archive so far.", "note");
+  add(method, "p", "The score can change as different members take office or the agenda changes. The latest Congress includes only votes in the archive so far.", "note");
   add(method, "p", "The graph’s axes can change direction from one Congress to the next. To follow one member over time, select their dot and compare how often they voted against the majority in each Congress.", "note");
 }

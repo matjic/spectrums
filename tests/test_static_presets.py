@@ -13,7 +13,7 @@ class StaticPresets(unittest.TestCase):
             '{"area":"Health","subjects":[],"all":false}',
             '{"area":"","subjects":["Intelligence activities, surveillance, classified information","Right of privacy"],"all":false}',
         }
-        congresses = range(107, 120)
+        congresses = range(107, 121)
         history = [dict(congress=congress, members=[{"id": "A"}, {"id": "B"}])
                    for congress in congresses]
         calls = []
@@ -56,8 +56,8 @@ class StaticPresets(unittest.TestCase):
                     for mode, url in modes.items():
                         self.assertEqual(read(url), map_response(preset["chamber"], int(congress), mode))
 
-        self.assertEqual(len(calls), 160)
-        self.assertEqual(len(set(calls)), 160)
+        self.assertEqual(len(calls), 4 * (len(congresses) * 3 + 1))
+        self.assertEqual(len(set(calls)), len(calls))
 
     def test_invalid_snapshot_does_not_publish_manifest(self):
         with TemporaryDirectory() as tmp:

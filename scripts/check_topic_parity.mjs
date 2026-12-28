@@ -109,12 +109,12 @@ for (const {chamber, congress, types, mode, topic: filter} of scenarios) {
   const member = expected.members.reduce((best, row) =>
     row.shared > best.shared ? row : best).id;
   const [actualHistory, expectedHistory] = await Promise.all([
-    calculate({kind: "history", memberId: member, ...selection}),
+    calculate({kind: "history", through: 120, memberId: member, ...selection}),
     read("/archive/spectrum/history.json", {...selection, member}),
   ]);
-  assert.equal(expectedHistory.length, 13, `${label} requires all modern Congresses`);
+  assert.equal(expectedHistory.length, 14, `${label} requires all modern Congresses`);
   assert.ok(expectedHistory.some(row => row.members.some(member => member.shared > 0)),
     `${label} requires nonempty member history`);
   compare(actualHistory, expectedHistory, `${label}.history[${member}]`);
-  console.log(`Matched ${label} with ${expected.rolls} rolls, ${expected.fitted} fitted members, and 13 history periods`);
+  console.log(`Matched ${label} with ${expected.rolls} rolls, ${expected.fitted} fitted members, and 14 history periods`);
 }

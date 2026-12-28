@@ -1,4 +1,4 @@
-use crate::spectrum::{Chamber, ChamberQuery};
+use crate::spectrum::{self, Chamber, ChamberQuery};
 use axum::{
     Json, Router,
     extract::{Path, Query, State},
@@ -85,7 +85,7 @@ async fn groups(
     Path(congress): Path<i32>,
     Query(ChamberQuery { chamber }): Query<ChamberQuery>,
 ) -> Result<Json<Groups>, StatusCode> {
-    if !(107..=119).contains(&congress) {
+    if !(spectrum::FIRST..=spectrum::LAST).contains(&congress) {
         return Err(StatusCode::NOT_FOUND);
     }
     load(&pool, congress, chamber)

@@ -302,6 +302,30 @@ mod tests {
     }
 
     #[test]
+    fn accepts_opening_day_quorum_roll_without_binary_votes() {
+        let xml = r#"<rollcall-vote>
+          <vote-metadata>
+            <congress>120</congress><session>1st</session>
+            <chamber>U.S. House of Representatives</chamber><rollcall-num>1</rollcall-num>
+            <vote-question>Call of the House</vote-question><vote-result>Quorum</vote-result>
+            <action-date>3-Jan-2027</action-date>
+            <vote-totals><totals-by-vote>
+              <yea-total>0</yea-total><nay-total>0</nay-total>
+              <present-total>1</present-total><not-voting-total>0</not-voting-total>
+            </totals-by-vote></vote-totals>
+          </vote-metadata>
+          <vote-data><recorded-vote>
+            <legislator name-id="R000001" party="D" state="NY">Rivera</legislator>
+            <vote>Present</vote>
+          </recorded-vote></vote-data>
+        </rollcall-vote>"#;
+        let roll = parse(xml.as_bytes(), 2027, 1).unwrap();
+        assert_eq!((roll.congress, roll.session, roll.number), (120, 1, 1));
+        assert_eq!(roll.casts[0].choice, "Present");
+        assert!(parse(xml.as_bytes(), 2026, 1).is_err());
+    }
+
+    #[test]
     fn validates_candidate_tallies() {
         let xml = r#"<rollcall-vote>
           <vote-metadata>

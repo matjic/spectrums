@@ -10,12 +10,16 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 
+LAST_CONGRESS = 120
+
+
 def read(path):
     with urlopen("http://127.0.0.1:3000" + path, timeout=600) as response:
         return response.read()
 
 
-def export(root, first, last, exhaustive=False, fetch=read, *, resume=False):
+def export(root, first, last, exhaustive=False, fetch=read, *, resume=False,
+           chambers=("house", "senate")):
     page = fetch("/archive/spectrum").decode()
     kinds = re.findall(r'<input type="checkbox" value="([a-z]+)"', page)
     if len(set(kinds)) != 7 or len(kinds) != 7 or 'published.maps' not in page:
@@ -27,7 +31,7 @@ def export(root, first, last, exhaustive=False, fetch=read, *, resume=False):
     root.mkdir(parents=True, exist_ok=resume)
     count = total = largest = 0
     for types in sets:
-        for chamber in ("house", "senate"):
+        for chamber in chambers:
             for period in range(first, last + 1):
                 directory = root / "maps" / chamber / types / str(period)
                 directory.mkdir(parents=True, exist_ok=resume)
@@ -64,9 +68,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--first", type=int, default=107)
-    parser.add_argument("--last", type=int, default=119)
+    parser.add_argument("--last", type=int, default=LAST_CONGRESS)
     parser.add_argument("--all-subsets", action="store_true")
     args = parser.parse_args()
-    if not 1 <= args.first <= args.last <= 119:
-        parser.error("Expected 1 <= first <= last <= 119")
+    if not 1 <= args.first <= args.last <= LAST_CONGRESS:
+        parser.error(f"Expected 1 <= first <= last <= {LAST_CONGRESS}")
     export(args.output, args.first, args.last, args.all_subsets)

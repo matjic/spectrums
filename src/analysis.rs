@@ -26,14 +26,20 @@ async fn analysis(
     Path(id): Path<String>,
     Query(query): Query<AnalysisQuery>,
 ) -> Result<Json<Value>, (StatusCode, &'static str)> {
-    analysis_payload(&pool, id, query.peer, false).await
+    analysis_payload(&pool, id, query.peer, false, None).await
+}
+
+#[derive(Deserialize)]
+struct ExportQuery {
+    year: Option<i32>,
 }
 
 async fn analysis_export(
     State(pool): State<PgPool>,
     Path(id): Path<String>,
+    Query(query): Query<ExportQuery>,
 ) -> Result<Json<Value>, (StatusCode, &'static str)> {
-    analysis_payload(&pool, id, None, true).await
+    analysis_payload(&pool, id, None, true, query.year).await
 }
 
 async fn analysis_payload(
@@ -41,11 +47,13 @@ async fn analysis_payload(
     id: String,
     peer: Option<String>,
     include_rolls: bool,
+    year: Option<i32>,
 ) -> Result<Json<Value>, (StatusCode, &'static str)> {
     sqlx::query_scalar(ANALYSIS_SQL)
         .bind(id)
         .bind(peer)
         .bind(include_rolls)
+        .bind(year)
         .fetch_one(pool)
         .await
         .map(Json)
@@ -80,7 +88,7 @@ selected AS (
     FROM member_ids m
     JOIN cast_records c USING (source_id)
     JOIN rolls r ON r.version_id = c.version_id AND r.chamber = m.chamber
-    WHERE m.bioguide = $1
+    WHERE m.bioguide = $1 AND ($4::int IS NULL OR 1787 + 2 * r.congress + r.session - 1 = $4)
 ),
 comparisons AS (
     SELECT s.year, s.chamber, s.party, s.choice, s.source_id, s.version_id,

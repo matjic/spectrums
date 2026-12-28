@@ -1,9 +1,12 @@
-use super::{Data, FIRST, LAST, diagnostics::diagnostics, eligible, vote_columns};
+use super::{Data, FIRST, diagnostics::diagnostics, eligible, vote_columns};
 use crate::party_trends;
 use anyhow::{Context, Result};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use std::collections::HashSet;
+
+// Reproduce the dated House trends publication independently of live archive coverage.
+const SNAPSHOT_LAST: i32 = 119;
 
 fn summarize(congress: i32, mut data: Data, ordinary: &HashSet<i64>) -> Result<Value> {
     let parties: Vec<_> = data
@@ -38,7 +41,7 @@ pub(crate) async fn trends(pool: &PgPool) -> Result<Vec<Value>> {
     .into_iter()
     .collect();
     let mut rows = vec![];
-    for congress in FIRST..=LAST {
+    for congress in FIRST..=SNAPSHOT_LAST {
         let data = eligible(pool, congress, super::Chamber::House).await?;
         let row = summarize(congress, data, &ordinary)
             .with_context(|| format!("analyze Congress {congress}"))?;
@@ -55,8 +58,8 @@ mod tests {
     fn published_snapshot_has_complete_and_consistent_comparisons() {
         let rows: Vec<Value> =
             serde_json::from_str(include_str!("../../data/house-trends.json")).unwrap();
-        assert_eq!(rows.len(), (LAST - FIRST + 1) as usize);
-        for (c, row) in (FIRST..=LAST).zip(rows) {
+        assert_eq!(rows.len(), (SNAPSHOT_LAST - FIRST + 1) as usize);
+        for (c, row) in (FIRST..=SNAPSHOT_LAST).zip(rows) {
             assert_eq!(row["congress"], c);
             assert!(row["bills"].as_i64().unwrap() >= row["ordinary"]["bills"].as_i64().unwrap());
             for sample in [&row, &row["ordinary"]] {

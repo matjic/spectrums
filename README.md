@@ -32,11 +32,11 @@ cargo run --locked --release -- status
 cargo run --locked --release -- serve-db
 ```
 
-This loads the **107th–119th Congresses (2001–2026)**. The initial sync downloads many files and can be resumed by running `sync-votes` again. Bill ingestion links votes to measures, imports policy areas and subjects, and builds the related-bill index.
+This loads votes from **2001 through the current session**, with support through the 120th Congress (2027–2028). The default sync switches to a new Congress at noon Eastern on January 3. The initial sync downloads many files and can be resumed by running `sync-votes` again. Bill ingestion links votes to measures, imports policy areas and subjects, and builds the related-bill index.
 
 - **Already populated?** Set `DATABASE_URL` and run just `cargo run --locked --release -- serve-db`. If you see `Error: NotPresent` at startup, check that you exported `DATABASE_URL` in the shell running Cargo.
 - **Want the 1st–106th Congresses?** Follow the [Voteview import and overlap check](docs/ingestion.md#historical-voting-spectrum-17892001) after loading modern votes. This adds historical chamber maps, member votes and history lines back to 1789.
-- **Refreshing the archive?** Run `sync-votes` followed by `ingest bills`. Check **View coverage** in the [member archive](http://127.0.0.1:3000/archive) for gaps against each session’s last checked index. Restart the server and reload the page to clear cached results.
+- **Refreshing the archive?** Run `migrate` and `ingest members` before `sync-votes` and `ingest bills`. Check **View coverage** in the [member archive](http://127.0.0.1:3000/archive) for gaps against each session’s last checked index. Restart the server and reload the page to clear cached results.
 
 See the [ingestion guide](docs/ingestion.md) for targeted imports, offline replay, committee records and recovery.
 
@@ -162,12 +162,13 @@ Run `cargo run --locked -- status` for the current counts. Existing manual decis
 
 ## Development
 
-Run the Rust and JavaScript tests from the repository root. Node.js is only needed for the JavaScript tests.
+Run the Rust, JavaScript and Python tests from the repository root. Node.js is only needed for the JavaScript tests.
 
 ```sh
 cargo fmt --check
 cargo test --locked
 node --test tests/*.test.mjs
+python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
 Rebuild after editing embedded HTML, JavaScript or data fixtures. For project background, see the [product plan](product.md) and [implementation plan](implementation.md).

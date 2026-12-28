@@ -43,7 +43,7 @@ pub async fn numbers(client: &reqwest::Client, year: i32) -> Result<Vec<i32>> {
 fn patterns(year: i32) -> Result<(Regex, Regex)> {
     let links = Regex::new(&format!(r#"href="/Votes/{year}([0-9]+)[?"]"#))?;
     let pagination =
-        Regex::new(r#"class="pagination_info">([0-9]+) - ([0-9]+) of ([0-9]+) Results"#)?;
+        Regex::new(r#"class="pagination_info">([0-9]+) - ([0-9]+) of ([0-9]+) Results?\b"#)?;
     Ok((links, pagination))
 }
 
@@ -78,6 +78,20 @@ fn parse_page(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn first_roll_accepts_singular_and_plural_pagination() -> Result<()> {
+        let (links, pagination) = patterns(2027)?;
+        for label in ["Result", "Results"] {
+            let page = format!(
+                r#"<div class="pagination_info">1 - 1 of 1 {label}</div><a href="/Votes/20271">Vote</a>"#
+            );
+            let (_, _, total, rolls) = parse_page(&page, &links, &pagination)?;
+            assert_eq!(total, 1);
+            assert_eq!(rolls, BTreeSet::from([1]));
+        }
+        Ok(())
+    }
 
     #[test]
     fn extracts_unique_rolls_in_numeric_order() -> Result<()> {

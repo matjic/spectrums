@@ -15,7 +15,7 @@ pub(super) async fn capture(
 ) -> Result<Option<i64>> {
     // Reparse unchanged roster snapshots with the expanded term window.
     let parser_version = if matches!(key, "current" | "historical") {
-        2
+        3
     } else {
         PARSER_VERSION
     };

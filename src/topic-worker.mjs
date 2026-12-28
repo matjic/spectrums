@@ -1,9 +1,9 @@
-import {fit, voteColumns, splitStability} from "./topic-fit.mjs";
+import {fitTopicAxes, voteColumns, splitStability} from "./topic-fit.mjs";
 import {topicMetrics} from "./topic-metrics.mjs";
 import {orientationIdentity, nextOrientation, renderTopicSnapshot} from "./topic-orientation.mjs";
 import {prepareTopicData, normalizeTopicSelection} from "./topic-selection.mjs";
 
-const first = 107, last = 119, anchor = 118;
+const first = 107, last = 120, anchor = 118;
 const sources = new Map();
 const prepared = new Map();
 const fits = new Map();
@@ -68,7 +68,7 @@ async function dataFor(job, period) {
 async function fitFor(job, period) {
   const data = await dataFor(job, period);
   const raw = memo(fits, 16, job.key + "/" + period, () => ({
-    components: data.bills.length < 6 || data.people.length < 6 ? [] : fit(voteColumns(data.bills)),
+    components: fitTopicAxes(data).components,
   }));
   return {data, fit: raw};
 }
@@ -106,7 +106,9 @@ async function snapshot(job) {
 
 async function history(job) {
   const rows = [];
-  for (let congress = first; congress <= last; congress++) {
+  const through = job.through ?? 119;
+  if (!Number.isInteger(through) || through < first || through > last) throw Error("Unknown history range");
+  for (let congress = first; congress <= through; congress++) {
     const key = job.key + "/" + congress;
     if (!histories.has(key)) {
       const data = await dataFor(job, congress);

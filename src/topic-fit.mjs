@@ -26,7 +26,7 @@ function subtract(target, vector, scale) {
 
 function normalize(vector) {
   const length = Math.sqrt(dot(vector, vector));
-  if (!(length > 1e-10)) throw new FitError("insufficient independent variation");
+  if (!(length > 1e-10)) throw new InsufficientVariation("insufficient independent variation");
   for (let i = 0; i < vector.length; i++) vector[i] /= length;
 }
 
@@ -36,6 +36,7 @@ function project(columns, weights, scores) {
 }
 
 class FitError extends Error {}
+class InsufficientVariation extends FitError {}
 
 export function fit(columns, count = 2) {
   const size = columns.length;
@@ -62,7 +63,7 @@ export function fit(columns, count = 2) {
       trace += gram[i][i];
     }
   }
-  if (!Number.isFinite(trace) || trace <= 0) throw new FitError("insufficient independent variation");
+  if (!Number.isFinite(trace) || trace <= 0) throw new InsufficientVariation("insufficient independent variation");
 
   const components = [];
   const projected = new Float64Array(members);
@@ -137,12 +138,21 @@ export async function splitStability(bills, columns, checkpoint) {
   return values.map(axis => axis.sort((a, b) => a - b)[Math.floor(axis.length / 2)] ?? null);
 }
 
-export async function fitTopic(data) {
-  if (data.bills.length < 6 || data.people.length < 6) {
-    return {components: [], columns: [], stability: [null, null]};
-  }
+export function fitTopicAxes(data) {
+  const empty = {components: [], columns: []};
+  if (data.bills.length < 6 || data.people.length < 6) return empty;
   const columns = voteColumns(data.bills);
-  const components = fit(columns);
-  const stability = await splitStability(data.bills, columns);
+  try {
+    return {components: fit(columns), columns};
+  } catch (error) {
+    // Repeated identical splits can meet both size thresholds with only one axis.
+    if (error instanceof InsufficientVariation) return empty;
+    throw error;
+  }
+}
+
+export async function fitTopic(data) {
+  const {components, columns} = fitTopicAxes(data);
+  const stability = components.length ? await splitStability(data.bills, columns) : [null, null];
   return {components, columns, stability};
 }

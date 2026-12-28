@@ -112,12 +112,13 @@ pub(super) async fn run(pool: &PgPool) -> Result<()> {
              FROM jsonb_to_recordset($2) AS r(
                 bioguide text, chamber text, title text, start_date date, end_date date
              )
-             WHERE r.start_date < DATE '2027-01-03'
+             WHERE r.start_date < make_date($3, 1, 3)
                 AND (r.end_date IS NULL OR r.end_date > DATE '2001-01-03')
              ON CONFLICT DO NOTHING",
         )
         .bind(version)
         .bind(Json(&records))
+        .bind(super::LAST_SESSION_YEAR + 1)
         .execute(&mut *tx)
         .await
         .with_context(|| format!("store {key} roster leadership"))?

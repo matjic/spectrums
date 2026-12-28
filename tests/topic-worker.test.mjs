@@ -68,6 +68,14 @@ test("serves sparse snapshots and member history from period assets", async () =
     assert.equal(messages[1].result.rolls, 1);
     assert.equal(messages[1].result.included.length, 1);
     assert.equal(messages[2].result.length, 13);
+    assert.equal(downloads.some(path => path.endsWith("120.json")), false);
+    await send(4, "snapshot", {period: 120, mode: "aligned"});
+    assert.deepEqual(messages[3].result.axes, []);
+    assert.equal(messages[3].result.rolls, 1);
+    await send(5, "history", {memberId: "A", through: 120});
+    assert.equal(messages[4].result.length, 14);
+    assert.equal(messages[4].result.at(-1).congress, 120);
+    assert.equal(downloads.filter(path => path.endsWith("120.json")).length, 1);
     assert.equal(messages[2].result[0].members[0].opposed, 1);
     assert.deepEqual(downloads.slice(0, 2), ["/data/topics/house/118.json", "/data/topics/house/107.json"]);
     assert.equal(downloads.filter(path => path.endsWith("118.json")).length, 1);

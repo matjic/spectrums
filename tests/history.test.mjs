@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {historyData, linePath, periodYears} from '../src/history.mjs';
+import {coverageEnd, historyData, linePath, periodYears} from '../src/history.mjs';
 
 test('connects adjacent Congresses across 2001 and breaks at missing comparisons', () => {
   const rows = [
@@ -16,6 +16,17 @@ test('history years match the spectrum timeline', () => {
   assert.equal(periodYears(106), '1999–2000');
   assert.equal(periodYears(107), '2001–2002');
   assert.equal(periodYears(119), '2025–2026');
+  assert.equal(periodYears(120), '2027–2028');
+});
+
+test('the first roll from either chamber opens the new session', () => {
+  const rows = [{year: 2026, imported: 383}, {year: 2027, chamber: 'house', imported: 0}];
+  assert.deepEqual(coverageEnd(rows), {congress: 119, year: 2026});
+  rows.unshift({year: 2027, chamber: 'senate', imported: 1});
+  assert.deepEqual(coverageEnd(rows), {congress: 120, year: 2027});
+  rows.push({year: 2028, imported: 1}, {year: 2029, imported: 1});
+  assert.deepEqual(coverageEnd(rows), {congress: 120, year: 2028});
+  assert.deepEqual(coverageEnd([], 2024), {congress: 118, year: 2024});
 });
 
 test('static history shares chamber totals and restores sparse member records', async t => {

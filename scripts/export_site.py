@@ -18,12 +18,12 @@ def export(output, fetch=export_maps.read, *, resume=False, sample=False):
         raise FileExistsError(output)
     stage = output.with_name(output.name + ".building")
     state = stage / ".progress"
-    first, last = (118, 118) if sample else (1, 119)
-    settings = {"sample": sample}
+    first, last = (118, 118) if sample else (1, export_maps.LAST_CONGRESS)
+    settings = {"sample": sample, "last_congress": export_maps.LAST_CONGRESS}
     if resume:
         progress = json.loads(state.read_text())
         if progress["settings"] != settings:
-            raise ValueError("Use the same build options when resuming")
+            raise ValueError("Use the same build options and Congress range when resuming, or start a fresh export")
     else:
         stage.mkdir(parents=True)
         progress = {"settings": settings, "done": []}
@@ -48,7 +48,7 @@ def export(output, fetch=export_maps.read, *, resume=False, sample=False):
         for types in sets:
             step(f"history/{chamber}/{types}", static_history.export, chamber, types)
         step(f"panels/{chamber}", static_panels.export, chamber, first, last)
-        step(f"topics/{chamber}", static_topic_data.export, chamber, 107, 119)
+        step(f"topics/{chamber}", static_topic_data.export, chamber, 107, export_maps.LAST_CONGRESS)
         if not sample:
             step(f"historical/{chamber}", static_historical.export, chamber, first, last)
     step("presets", static_presets.export)

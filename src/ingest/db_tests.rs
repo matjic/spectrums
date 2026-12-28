@@ -41,34 +41,7 @@ async fn check_storage(pool: &PgPool, schema: &str) -> Result<()> {
     sqlx::query(&format!("SET search_path TO {schema}"))
         .execute(pool)
         .await?;
-    sqlx::raw_sql(include_str!("../../migrations/0001_records.sql"))
-        .execute(pool)
-        .await?;
-
-    sqlx::raw_sql(include_str!("../../migrations/0002_resolve_casts.sql"))
-        .execute(pool)
-        .await?;
-    sqlx::raw_sql(include_str!("../../migrations/0003_statements.sql"))
-        .execute(pool)
-        .await?;
-    sqlx::raw_sql(include_str!("../../migrations/0004_review.sql"))
-        .execute(pool)
-        .await?;
-    sqlx::raw_sql(include_str!("../../migrations/0005_vote_indexes.sql"))
-        .execute(pool)
-        .await?;
-    sqlx::raw_sql(include_str!("../../migrations/0006_historical_votes.sql"))
-        .execute(pool)
-        .await?;
-    sqlx::raw_sql(include_str!("../../migrations/0007_bulk_indexes.sql"))
-        .execute(pool)
-        .await?;
-    sqlx::raw_sql(include_str!("../../migrations/0008_analytics.sql"))
-        .execute(pool)
-        .await?;
-    sqlx::raw_sql(include_str!("../../migrations/0009_context.sql"))
-        .execute(pool)
-        .await?;
+    sqlx::migrate!().run(pool).await?;
     let locator = "https://example.test/senate.xml";
     let fixture = include_str!("../../tests/fixtures/senate.xml");
     let fixture = fixture.replace("S001", "S123");
@@ -182,6 +155,8 @@ async fn check_storage(pool: &PgPool, schema: &str) -> Result<()> {
         ("/archive/members.json", 2),
         ("/archive/coverage.json", 1),
         ("/archive/records/X000002", 1),
+        ("/archive/records/X000002?year=2024", 1),
+        ("/archive/records/X000002?year=2023", 0),
         ("/archive/records/X000001", 0),
         ("/archive/statements/X000001", 1),
         ("/archive/statements/X000002", 0),
@@ -201,7 +176,13 @@ async fn check_storage(pool: &PgPool, schema: &str) -> Result<()> {
             "unexpected archive rows at {path}"
         );
         if path == "/archive/coverage.json" {
-            ensure!(data[0] == json!({"chamber":"senate","year":2024,"imported":1,"highest":154}));
+            ensure!(
+                data[0]
+                    == json!({
+                        "chamber":"senate", "year":2024, "imported":1, "highest":154,
+                        "latest_vote":"2024-05-23", "no_choice_rolls":[]
+                    })
+            );
         } else if path == "/archive/statements/X000001" {
             ensure!(
                 data[0]["summary"] == "Selected summary"
@@ -224,6 +205,10 @@ async fn check_storage(pool: &PgPool, schema: &str) -> Result<()> {
             .await
             .is_err()
     );
+    let mut no_choices = senate::parse(fixture.as_bytes(), 2024, 154)?;
+    no_choices.number = 3;
+    no_choices.casts.clear();
+    store::roll(pool, &no_choices, locator, b"no recorded choices").await?;
     super::sync::record_index(pool, "house", 2001, &[1, 2]).await?;
     let response = api
         .clone()
@@ -233,16 +218,83 @@ async fn check_storage(pool: &PgPool, schema: &str) -> Result<()> {
     ensure!(
         rows[0]["imported"] == 0
             && rows[0]["missing"] == 2
+            && rows[0]["missing_rolls"] == json!([1, 2])
+            && rows[0]["latest_vote"].is_null()
             && rows[1]["indexed"] == 3
-            && rows[1]["missing"] == 2
+            && rows[1]["imported"] == 2
+            && rows[1]["missing"] == 1
+            && rows[1]["missing_rolls"] == json!([1])
+            && rows[1]["no_choice_rolls"] == json!([3])
     );
     let rows = super::sync::coverage(pool, Some("senate")).await?;
-    ensure!(rows.len() == 1 && rows[0].missing == 2);
+    ensure!(rows.len() == 1 && rows[0].missing == 1);
     sqlx::query("INSERT INTO bulk_indexes VALUES ('house',2001,ARRAY[1,2,3],$1),('house',2002,ARRAY[1,2,3],$1)").bind(first_version).execute(pool).await?;
     let historical = super::sync::coverage(pool, Some("house")).await?;
     ensure!(historical.len() == 2 && historical[0].missing == 2 && historical[1].missing == 3);
     check_review(pool, &api).await?;
-    check_analysis(pool).await
+    check_analysis(pool).await?;
+    check_rollover(pool).await
+}
+
+async fn check_rollover(pool: &PgPool) -> Result<()> {
+    let xml = include_str!("../../tests/fixtures/senate.xml")
+        .replace(">118<", ">120<")
+        .replace("<session>2", "<session>1")
+        .replace("2024", "2027")
+        .replace("May 23", "January 3")
+        .replace(">154<", ">1<");
+    let first = senate::parse(xml.as_bytes(), 2027, 1)?;
+    ensure!(first.congress == 120 && first.session == 1);
+    let url = super::fetch::roll_url("senate", 2027, 1);
+    ensure!(store::roll(pool, &first, &url, xml.as_bytes()).await?);
+    ensure!(
+        super::sync::record_index(pool, "senate", 2027, &[1])
+            .await?
+            .is_empty()
+    );
+    ensure!(super::sync::record_index(pool, "senate", 2028, &[1]).await? == [1]);
+    ensure!(
+        super::sync::record_index(pool, "senate", 2029, &[1])
+            .await
+            .is_err()
+    );
+
+    let response = crate::archive::routes(pool.clone())
+        .oneshot(Request::get("/archive/coverage.json").body(Body::empty())?)
+        .await?;
+    ensure!(response.status() == StatusCode::OK);
+    let rows: Vec<Value> = serde_json::from_slice(&to_bytes(response.into_body(), 65536).await?)?;
+    for (year, imported) in [(2027, 1), (2028, 0)] {
+        let row = rows
+            .iter()
+            .find(|row| row["year"] == year && row["chamber"] == "senate")
+            .with_context(|| format!("no Senate coverage for {year}"))?;
+        ensure!(
+            row["indexed"] == 1 && row["imported"] == imported && row["missing"] == 1 - imported
+        );
+    }
+
+    // Storing a roll creates its bill link before metadata is available.
+    let (_, ids) = super::bills::pending_bills(pool, 2027).await?;
+    ensure!(ids == ["120-hr-1"]);
+    sqlx::query(
+        "INSERT INTO bill_records(id,title,subjects,locator,sha256)
+                 VALUES ('120-hr-1','First bill','{}','example','a')",
+    )
+    .execute(pool)
+    .await?;
+    ensure!(super::bills::pending_bills(pool, 2027).await?.1.is_empty());
+    let next_xml = xml.replace(">1</vote_number>", ">3</vote_number>");
+    let next = senate::parse(next_xml.as_bytes(), 2027, 3)?;
+    let url = super::fetch::roll_url("senate", 2027, 3);
+    ensure!(store::roll(pool, &next, &url, next_xml.as_bytes()).await?);
+    ensure!(super::bills::pending_bills(pool, 2027).await?.1 == ["120-hr-1"]);
+    ensure!(
+        super::gaps(pool, 9999)
+            .await?
+            .contains(&("senate".to_owned(), 2027, 2))
+    );
+    Ok(())
 }
 
 async fn check_review(pool: &PgPool, archive: &Router) -> Result<()> {
@@ -511,6 +563,26 @@ async fn check_analysis(pool: &PgPool) -> Result<()> {
             .fetch_one(pool)
             .await?;
     ensure!(linked == 5);
+    let spectrum = crate::spectrum::routes(pool.clone());
+    for (path, key) in [
+        (
+            "/archive/spectrum/history.json?chamber=house&congress=118",
+            None,
+        ),
+        (
+            "/archive/spectrum/validation.json?chamber=house&congress=118",
+            Some("periods"),
+        ),
+    ] {
+        let response = spectrum
+            .clone()
+            .oneshot(Request::get(path).body(Body::empty())?)
+            .await?;
+        ensure!(response.status() == StatusCode::OK, "{path}");
+        let result: Value = serde_json::from_slice(&to_bytes(response.into_body(), 65536).await?)?;
+        let periods = key.map_or(&result, |key| &result[key]);
+        ensure!(periods.as_array().map(Vec::len) == Some(1) && periods[0]["congress"] == 118);
+    }
     sqlx::query(
         "INSERT INTO bill_records(id,title,subjects,locator,sha256)
         VALUES ('118-hr-7888','Coastal restoration','{}','example','a'),

@@ -91,7 +91,7 @@ impl Participation {
         }
     }
 }
-type Cache = Arc<[Period; 13]>;
+type Cache = Arc<[Period; (LAST - FIRST + 1) as usize]>;
 pub(crate) type App = (PgPool, [Cache; 2]);
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Deserialize, serde::Serialize)]
@@ -115,8 +115,8 @@ pub(crate) struct ChamberQuery {
     #[serde(default)]
     pub chamber: Chamber,
 }
-const FIRST: i32 = 107;
-const LAST: i32 = 119;
+pub(crate) const FIRST: i32 = 107;
+pub(crate) use crate::ingest::LAST_CONGRESS as LAST;
 
 pub fn routes(pool: PgPool) -> Router {
     let router = Router::new()
@@ -254,7 +254,7 @@ impl Orientation {
 
 // A fixed anchor makes the displayed orientation independent of navigation order.
 // Retain raw scores and loadings so every view uses exactly the same fit.
-#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct Projection {
     indices: BTreeMap<String, usize>,
     components: Vec<Component>,
@@ -302,7 +302,10 @@ async fn view(
     let mut orientation = Orientation::identity(mode);
     let raw = projection(pool, cache, congress, chamber).await?;
     if raw.components.is_empty() {
-        return Ok(json!({"congress":congress,"members":[],"axes":[],"alignment":orientation}));
+        let data = cache[(congress - FIRST) as usize].data.get().unwrap();
+        let mut response = unplotted(data, congress);
+        response["alignment"] = json!(orientation);
+        return Ok(response);
     }
     if mode != Mode::Raw && congress != ANCHOR {
         let step = (congress - ANCHOR).signum();
@@ -341,6 +344,12 @@ async fn view(
     ))
 }
 
+// Early rolls can be counted before there is enough variation to draw a map.
+fn unplotted(data: &Data, congress: i32) -> Value {
+    json!({"congress": congress, "axes": [], "members": [],
+           "rolls": data.bills.len(), "available": data.available})
+}
+
 // Keep enough to reorient scores and loadings without retaining the vote matrix.
 struct CustomFit {
     raw: Projection,
@@ -354,7 +363,7 @@ impl CustomFit {
         let mut raw = calculate(&data)?;
         let mut stability = [None; 2];
         let mut response = if raw.components.is_empty() {
-            json!({"axes": [], "members": [], "rolls": data.bills.len(), "available": data.available})
+            unplotted(&data, congress)
         } else {
             stability = split_stability(&data.bills, &raw.columns);
             render(
@@ -525,6 +534,7 @@ enum ValidationTypes {
 
 #[derive(serde::Deserialize)]
 struct ValidationQuery {
+    congress: Option<i32>,
     #[serde(default)]
     chamber: Chamber,
     #[serde(default)]
@@ -533,11 +543,15 @@ struct ValidationQuery {
 
 async fn validation_report(
     State((pool, caches)): State<App>,
-    axum::extract::Query(ValidationQuery { chamber, types }): axum::extract::Query<ValidationQuery>,
+    axum::extract::Query(ValidationQuery {
+        congress,
+        chamber,
+        types,
+    }): axum::extract::Query<ValidationQuery>,
 ) -> Result<Json<Value>, StatusCode> {
     let cache = &caches[chamber as usize];
     let mut periods = vec![];
-    for congress in FIRST..=LAST {
+    for congress in modern_range(congress)? {
         let index = (congress - FIRST) as usize;
         let period = &cache[index];
         let result = period.validation[types as usize]
@@ -577,18 +591,27 @@ async fn validation_report(
     ))
 }
 
-// A full timeline includes every member across 119 Congresses. Retain fewer
+// A full timeline includes every member across all Congresses. Retain fewer
 // timelines than individual spectrum snapshots.
 type HistoryCache = Arc<custom_cache::CustomCache<Vec<Value>, 6>>;
 
 #[derive(serde::Deserialize)]
 struct HistoryQuery {
+    congress: Option<i32>,
     topic: Option<String>,
     types: Option<String>,
     #[serde(default)]
     chamber: Chamber,
     // Omit for the full export. An empty ID requests only chamber totals.
     member: Option<String>,
+}
+
+fn modern_range(congress: Option<i32>) -> Result<std::ops::RangeInclusive<i32>, StatusCode> {
+    match congress {
+        None => Ok(FIRST..=LAST),
+        Some(congress) if (FIRST..=LAST).contains(&congress) => Ok(congress..=congress),
+        Some(_) => Err(StatusCode::BAD_REQUEST),
+    }
 }
 
 fn history_row(value: &Value, member: Option<&str>) -> Value {
@@ -620,10 +643,14 @@ async fn history(
     axum::extract::Query(selection): axum::extract::Query<HistoryQuery>,
 ) -> Result<Json<Value>, StatusCode> {
     let chamber = selection.chamber;
-    // One canonical key for the entire series, regardless of which Congress
-    // or member is selected. Axis orientation does not change these metrics.
-    let mut key = custom_cache::Key::new(chamber, 0, selection.types.as_deref())
-        .ok_or(StatusCode::BAD_REQUEST)?;
+    // Member selection and axis orientation do not change these metrics.
+    let modern_periods = modern_range(selection.congress)?;
+    let mut key = custom_cache::Key::new(
+        chamber,
+        selection.congress.unwrap_or(0),
+        selection.types.as_deref(),
+    )
+    .ok_or(StatusCode::BAD_REQUEST)?;
     key.topic = topics::Filter::parse(selection.topic.as_deref())?;
     let cache = &caches[chamber as usize];
     let periods = archive
@@ -631,7 +658,7 @@ async fn history(
             let types = key.types();
             let modern = async {
                 let mut rows = Vec::new();
-                for congress in FIRST..=LAST {
+                for congress in modern_periods {
                     let index = (congress - FIRST) as usize;
                     let dataset = cache.clone();
                     let custom = if !key.topic.active() && types == ["passage"] {
@@ -656,7 +683,7 @@ async fn history(
                 }
                 Ok::<_, anyhow::Error>(rows)
             };
-            if key.topic.active() {
+            if selection.congress.is_some() || key.topic.active() {
                 return modern.await;
             }
             let (mut early, recent) =
@@ -1034,9 +1061,18 @@ fn subtract(v: &mut [f64], u: &[f64], scale: f64) {
         *x -= scale * y;
     }
 }
+#[derive(Debug)]
+struct InsufficientVariation;
+
+impl std::fmt::Display for InsufficientVariation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("insufficient independent variation")
+    }
+}
+
 fn norm(v: &mut [f64]) -> Result<f64> {
     let n = dot(v, v).sqrt();
-    ensure!(n > 1e-10, "insufficient independent variation");
+    ensure!(n > 1e-10, InsufficientVariation);
     for x in v {
         *x /= n;
     }
@@ -1176,15 +1212,15 @@ pub(crate) fn vote_columns(data: &Data) -> Vec<Vec<f64>> {
 fn calculate(data: &Data) -> Result<Projection> {
     let Data { bills, people, .. } = data;
     if bills.len() < 6 || people.len() < 6 {
-        return Ok(Projection {
-            indices: BTreeMap::new(),
-            components: vec![],
-            columns: vec![],
-        });
+        return Ok(Projection::default());
     }
     let columns = vote_columns(data);
     let refs: Vec<_> = columns.iter().map(Vec::as_slice).collect();
-    let result = fit(&refs)?;
+    let result = match fit(&refs) {
+        // Six opening votes can all split the chamber in exactly the same way.
+        Err(error) if error.is::<InsufficientVariation>() => return Ok(Projection::default()),
+        result => result?,
+    };
     let indices = people
         .keys()
         .enumerate()
@@ -1379,6 +1415,55 @@ fn render(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn caches_cover_both_chambers_through_the_120th_congress() {
+        let caches: [Cache; 2] = Default::default();
+        for chamber in caches {
+            assert_eq!(modern_range(None).unwrap().count(), chamber.len());
+            for congress in modern_range(Some(120)).unwrap() {
+                assert!(chamber[(congress - FIRST) as usize].data.get().is_none());
+            }
+        }
+        assert!(modern_range(Some(LAST + 1)).is_err());
+    }
+
+    #[test]
+    fn opening_votes_preserve_counts_until_two_axes_are_available() {
+        let bills = (1..=6)
+            .map(|number| Bill {
+                id: format!("120-hr-{number}"),
+                version_id: number.into(),
+                year: 2027,
+                number,
+                title: String::new(),
+                area: None,
+                subjects: vec![],
+                measure: String::new(),
+                details: None,
+            })
+            .collect();
+        let people = (0..6)
+            .map(|id| {
+                let person = Person {
+                    name: id.to_string(),
+                    state: String::new(),
+                    party: String::new(),
+                    choices: (1..=6).map(|roll| (roll, (None, id < 3))).collect(),
+                };
+                (id.to_string(), person)
+            })
+            .collect();
+        let mut data = filtered(bills, people, BTreeMap::from([("passage".into(), 6)]));
+        for rolls in (0..=6).rev() {
+            data.bills.truncate(rolls);
+            assert!(calculate(&data).unwrap().components.is_empty());
+            let response = unplotted(&data, 120);
+            assert_eq!(response["rolls"], rolls);
+            assert_eq!(response["available"]["passage"], 6);
+            assert_eq!(response["congress"], 120);
+        }
+    }
 
     #[test]
     fn validation_defaults_to_passage_and_keeps_all_separate() {

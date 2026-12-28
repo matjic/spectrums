@@ -12,6 +12,83 @@ use std::{
 const TYPES: [&str; 8] = [
     "hr", "s", "hjres", "sjres", "hres", "sres", "hconres", "sconres",
 ];
+
+// A newly stored roll may already have a link, even if we have never
+// fetched that measure or if it changed since the previous vote.
+pub(super) async fn pending_bills(pool: &PgPool, year: i32) -> Result<(Vec<i64>, Vec<String>)> {
+    let congress = (year - 1789) / 2 + 1;
+    let session = (year - 1789) % 2 + 1;
+    let rows: Vec<(i64, String)> = sqlx::query_as(
+        "SELECT r.version_id, r.measure FROM rolls r
+         JOIN source_versions v ON v.id=r.version_id
+         LEFT JOIN roll_bills rb ON rb.version_id=r.version_id
+         LEFT JOIN bill_records b ON b.id=rb.bill_id
+         WHERE r.congress=$1 AND r.session=$2 AND r.measure IS NOT NULL
+         AND (b.id IS NULL OR v.captured_at > b.checked_at)",
+    )
+    .bind(congress)
+    .bind(session)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(version, measure)| {
+            bill_ids::identify(congress, &measure).map(|id| (version, id))
+        })
+        .unzip())
+}
+
+pub async fn sync_session(pool: &PgPool, year: i32) -> Result<usize> {
+    let (versions, ids) = pending_bills(pool, year).await?;
+    let congress = (year - 1789) / 2 + 1;
+    if ids.is_empty() {
+        return Ok(0);
+    }
+    let client = fetch::client()?;
+    let mut metadata = Vec::new();
+    for id in ids.iter().collect::<std::collections::BTreeSet<_>>() {
+        let mut parts = id.split('-');
+        let (_, Some(kind), Some(number)) = (parts.next(), parts.next(), parts.next()) else {
+            anyhow::bail!("invalid bill ID {id}");
+        };
+        let url = format!(
+            "https://www.govinfo.gov/bulkdata/BILLSTATUS/{congress}/{kind}/BILLSTATUS-{congress}{kind}{number}.xml"
+        );
+        let raw = fetch::get(&client, &url).await?;
+        let bill = billparse::xml(&raw)?;
+        ensure!(
+            bill.id == *id && !bill.title.trim().is_empty(),
+            "incorrect record for {id}"
+        );
+        metadata.push((bill, url, format!("{:x}", Sha256::digest(&raw))));
+    }
+    let mut tx = pool.begin().await?;
+    let mut rebuild_neighbors = false;
+    for (bill, locator, sha256) in metadata {
+        let previous: Option<(String, Option<String>)> =
+            sqlx::query_as("SELECT title, summary FROM bill_records WHERE id = $1")
+                .bind(&bill.id)
+                .fetch_optional(&mut *tx)
+                .await?;
+        rebuild_neighbors |= previous
+            .as_ref()
+            .is_none_or(|(title, summary)| title != &bill.title || summary != &bill.summary);
+        sqlx::query("INSERT INTO bill_records(id,title,area,subjects,summary,locator,sha256)
+            VALUES($1,$2,$3,$4,$5,$6,$7)
+            ON CONFLICT(id) DO UPDATE SET title=excluded.title, area=excluded.area, subjects=excluded.subjects,
+                summary=excluded.summary, locator=excluded.locator, sha256=excluded.sha256, checked_at=clock_timestamp()")
+            .bind(bill.id).bind(bill.title).bind(bill.area).bind(bill.subjects).bind(bill.summary)
+            .bind(locator).bind(sha256).execute(&mut *tx).await?;
+    }
+    let linked = versions.len();
+    sqlx::query("INSERT INTO roll_bills SELECT * FROM unnest($1::bigint[],$2::text[]) ON CONFLICT DO NOTHING")
+        .bind(versions).bind(ids).execute(&mut *tx).await?;
+    if rebuild_neighbors {
+        crate::ideas::rebuild_in(&mut tx).await?;
+    }
+    tx.commit().await?;
+    Ok(linked)
+}
 async fn link(pool: &PgPool) -> Result<()> {
     let rows: Vec<(i64, i32, String)> =
         sqlx::query_as("SELECT version_id,congress,measure FROM rolls WHERE measure IS NOT NULL")
@@ -33,8 +110,19 @@ pub async fn run(pool: &PgPool, dir: Option<&str>) -> Result<()> {
         .user_agent("spectrums/0.1")
         .build()?;
     let mut errors = 0;
-    for c in (107..=119).rev() {
-        let needed:HashSet<String>=sqlx::query_scalar::<_,String>("SELECT DISTINCT bill_id FROM rolls JOIN roll_bills USING(version_id) LEFT JOIN bill_records b ON b.id=bill_id WHERE congress=$1 AND (b.id IS NULL OR $1=119)").bind(c).fetch_all(pool).await?.into_iter().collect();
+    let current = (super::sync_end_year()? - 1789) / 2 + 1;
+    for c in (107..=super::LAST_CONGRESS).rev() {
+        let needed: HashSet<String> = sqlx::query_scalar(
+            "SELECT DISTINCT bill_id FROM rolls JOIN roll_bills USING(version_id)
+             LEFT JOIN bill_records b ON b.id=bill_id
+             WHERE congress=$1 AND (b.id IS NULL OR congress=$2)",
+        )
+        .bind(c)
+        .bind(current)
+        .fetch_all(pool)
+        .await?
+        .into_iter()
+        .collect();
         if needed.is_empty() {
             continue;
         }

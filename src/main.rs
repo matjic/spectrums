@@ -124,6 +124,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         Some(
             "import-bulk"
                 | "sync-votes"
+                | "sync-bills"
                 | "fill-gaps"
                 | "auto-review"
                 | "migrate"

@@ -1,9 +1,11 @@
+use super::LAST_SESSION_YEAR;
 use anyhow::{Result, bail, ensure};
 
 pub const USAGE: &str = "Usage:
   spectrums migrate
   spectrums status
   spectrums sync-votes [house|senate [FIRST_YEAR LAST_YEAR]]
+  spectrums sync-bills YEAR
   spectrums fill-gaps [LIMIT]
   spectrums auto-review
   spectrums ingest bills [DIRECTORY]
@@ -22,6 +24,7 @@ pub enum Command {
     Status,
     Sync(Option<String>),
     SyncYears(String, i32, i32),
+    SyncBills(i32),
     Bulk(String, i32, String),
     Automate,
     FillGaps(i32),
@@ -55,6 +58,12 @@ pub fn parse(args: &[String]) -> Result<Command> {
         ["migrate"] => Ok(Command::Migrate),
         ["status"] => Ok(Command::Status),
         ["sync-votes"] => Ok(Command::Sync(None)),
+        ["sync-bills", year] => Ok(Command::SyncBills(bounded_number(
+            year,
+            "year",
+            2019,
+            LAST_SESSION_YEAR,
+        )?)),
         ["sync-votes", chamber @ ("house" | "senate")] => {
             Ok(Command::Sync(Some((*chamber).into())))
         }
@@ -77,7 +86,7 @@ pub fn parse(args: &[String]) -> Result<Command> {
         ["ingest", "floor", date, page] => {
             let parsed = chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d")?;
             ensure!(
-                parsed.to_string() == *date && ("2023-01-03".."2027-01-03").contains(date),
+                parsed.to_string() == *date && ("2023-01-03".."2029-01-03").contains(date),
                 "date outside archive"
             );
             ensure!(
@@ -136,7 +145,7 @@ fn chamber_and_year(chamber: &str, year: &str) -> Result<(String, i32)> {
     );
     Ok((
         chamber.to_owned(),
-        bounded_number(year, "year", 2001, 2026)?,
+        bounded_number(year, "year", 2001, LAST_SESSION_YEAR)?,
     ))
 }
 
@@ -168,6 +177,21 @@ mod tests {
                 },
             ),
             (&["migrate"][..], Command::Migrate),
+            (&["sync-bills", "2026"][..], Command::SyncBills(2026)),
+            (&["sync-bills", "2028"][..], Command::SyncBills(2028)),
+            (
+                &["sync-votes", "senate", "2027", "2028"][..],
+                Command::SyncYears("senate".into(), 2027, 2028),
+            ),
+            (
+                &["ingest", "house", "2027", "1"][..],
+                Command::Rolls {
+                    chamber: "house".into(),
+                    year: 2027,
+                    first: 1,
+                    last: 1,
+                },
+            ),
             (&["fill-gaps", "20"][..], Command::FillGaps(20)),
             (
                 &["sync-votes", "house", "2001", "2002"][..],
@@ -229,7 +253,10 @@ mod tests {
             &["sync-votes", "senate", "2024"],
             &["ingest", "other", "2025", "1"],
             &["ingest", "senate", "2000", "1"],
-            &["ingest", "senate", "2027", "1"],
+            &["ingest", "senate", "2029", "1"],
+            &["sync-votes", "house", "2028", "2029"],
+            &["sync-bills", "2029"],
+            &["ingest", "floor", "2029-01-03", "H1"],
             &["ingest", "house", "2025", "abc"],
             &["ingest", "house", "2025", "0"],
             &["ingest", "house", "2025", "10000"],

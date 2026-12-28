@@ -261,7 +261,7 @@
   <header><!--nav--><a href="/archive">Congressional records ↗</a><!--/nav--></header>
   <main>
     <div class="intro">
-      <div class="label" id="chamber-label">U.S. House · 1789–2026</div>
+      <div class="label" id="chamber-label">U.S. House · Since 1789</div>
       <h1 id="spectrum-heading">House voting spectrum</h1>
       <div class="map-controls">
         <select id="chamber" aria-label="Chamber">
@@ -351,7 +351,7 @@
             <div class="timeline-ends">
               <span id="first-year">1789</span>
               <input id="congress" aria-label="Congress" type="range" min="1" max="119" step="1" value="118">
-              <span>2026</span>
+              <span id="last-year"></span>
             </div>
           </div>
           <div class="plot-area">
@@ -420,7 +420,7 @@
       <p>Through the 106th Congress, each Voteview roll call counts separately. From the 107th onward, passage uses the latest vote in the selected chamber for each distinct H.R. or S. bill. Other categories count each roll call separately. Procedural motions include cloture and tabling. Related roll calls can give a single issue more influence and raise split-half correlations. House passage votes include motions to suspend the rules and pass. The model fits recorded yes and no votes from every affiliation. The fit includes every member with at least one usable yes or no vote on an included roll call. Roll calls need at least 5% of votes on the minority side.</p>
       <p>Full Congress participation counts recorded votes, including Present, across all archived roll calls in that chamber. It excludes paired and announced positions and uses the entire Congress even for members who served a partial term. The plot counts only yes and no votes on the included roll calls.</p>
       <p>Open circles mark members who voted on fewer than half the included roll calls. Missing votes contribute zero residual, so sparse voting records can pull positions toward the center. Members with zero usable votes appear in the member list.</p>
-      <p>The background follows the <a href="https://history.house.gov/Institution/Presidents-Coinciding/Party-Government/">House control table</a> and the majority listed in the <a href="https://www.senate.gov/about/parties-leadership/party-division.shtml">Senate party divisions</a>. For the early House it follows the largest faction in the <a href="https://history.house.gov/Institution/Party-Divisions/Party-Divisions/">House party divisions</a>. Each Congress has one tint, even when control changed during the term.</p>
+      <p>The background follows the <a href="https://history.house.gov/Institution/Presidents-Coinciding/Party-Government/">House control table</a> and the majority listed in the <a href="https://www.senate.gov/about/parties-leadership/party-division.shtml">Senate party divisions</a>. For the early House it follows the largest faction in the <a href="https://history.house.gov/Institution/Party-Divisions/Party-Divisions/">House party divisions</a>. Each Congress has one tint, even when control changed during the term. The background stays neutral until the chamber’s division is recorded.</p>
       <p>For each roll call, the analysis subtracts the yes-vote rate among eligible members of the chamber who voted yes or no. It sets missing residuals to zero and runs PCA without scaling the roll calls. Party labels annotate the plot.</p>
       <p>Both comparisons exclude the selected member, missing votes and ties among the other eligible voters. Party comparisons use the recorded affiliation on each vote, including named historical parties. Independent votes count toward the chamber comparison only.</p>
       <p>Variance is each component’s share of the total variation in the analyzed votes. The median absolute split-half correlation across seven deterministic roll-call splits compares the corresponding member scores from two independent fits using separate sets of roll calls. Values closer to 1 indicate more closely aligned scores in the two halves after allowing for a sign flip.</p>
@@ -431,7 +431,7 @@
   <script type="module">
     import {chamberMajority, partyColors} from "/majority.mjs";
     import {topicPicker, topicFrom, writeTopic, topicLabel} from "/topics.mjs";
-    import {showHistory, periodYears} from "/history.mjs";
+    import {coverageEnd, showHistory, periodYears} from "/history.mjs";
     import {showGroups, fetchGroups} from "/groups.mjs";
     import {showNeighbors, fetchNeighbors} from "/neighbors.mjs";
 
@@ -948,6 +948,24 @@
     }
 
     const slider = byId("congress");
+    const published = document.documentElement.dataset;
+    // Incremental releases update coverage and maps together. The original
+    // static HTML can still describe the preceding Congress.
+    const sample = published.static === "1" && Number(published.last) < 119;
+    let end = coverageEnd([], sample ? 2024 : 2026);
+    if (!sample) {
+      try {
+        const response = await fetch("/archive/coverage.json", {signal: AbortSignal.timeout(5000)});
+        if (!response.ok) throw Error("Coverage unavailable");
+        end = coverageEnd(await response.json());
+      } catch {
+        // Keep the last known export usable if coverage is temporarily unavailable.
+        if (published.last === "120") end = coverageEnd([], 2028);
+      }
+    }
+    const lastCongress = end.congress;
+    slider.max = byId("jump-period").max = published.last = String(lastCongress);
+    byId("last-year").textContent = end.year;
     const orientation = byId("orientation");
     const chamberControl = byId("chamber");
     const typeControls = new Map([...byId("type-options").querySelectorAll("input")].map(input => [input.value, input]));
@@ -1060,7 +1078,7 @@
 
     function updateSlider(congress) {
       byId("earlier").disabled = congress <= (topic ? 107 : 1);
-      byId("later").disabled = congress >= 119;
+      byId("later").disabled = congress >= lastCongress;
       slider.value = congress;
       byId("jump-period").value = congress;
       byId("period").textContent = periodLabel(congress);
@@ -1075,7 +1093,6 @@
       return params.toString();
     }
     // The offline exporter marks only the vote sets and periods it has written.
-    const published = document.documentElement.dataset;
     const publishedTypes = new Set(published.maps?.split(" "));
     let topicClient;
     async function loadSnapshot(key, period, mode, chamber, types, filter, priority) {
@@ -1130,7 +1147,7 @@
         for (const next of [period + direction, period - direction]) {
           if (token !== generation || document.hidden || displayed !== period || displayedTypes !== types ||
               displayedChamber !== chamber || displayedMode !== mode || Number(slider.value) !== period) return;
-          if (next < 1 || next > 119) continue;
+          if (next < 1 || next > lastCongress) continue;
           if (published.static === "1" && (next < Number(published.first) || next > Number(published.last))) continue;
           if (filter) {
             if (next < 107) continue;
@@ -1203,7 +1220,7 @@
       const requestedTopic = topic;
       if (!requestedTopic) topicClient?.cancelTopicWork();
       if (displayed === null && topic) renderTopics(chamber, period, topic, []);
-      if (!Number.isInteger(period) || period < (topic ? 107 : 1) || period > 119) return;
+      if (!Number.isInteger(period) || period < (topic ? 107 : 1) || period > lastCongress) return;
       if (!preview(period, mode, chamber, types)) {
         if (memberId !== selectedId) activeSelect?.(memberId);
         return;
@@ -1258,7 +1275,7 @@
         warmNearby(period, direction, mode, chamber, types);
         showAvailable(available);
         const chamberName = chamberLabel(chamber);
-        byId("chamber-label").textContent = "U.S. " + chamberName + (displayedTopic ? " · 2001–2026" : " · 1789–2026");
+        byId("chamber-label").textContent = "U.S. " + chamberName + (displayedTopic ? " · 2001–" : " · 1789–") + end.year;
         byId("spectrum-heading").textContent = chamberName + " voting spectrum";
         byId("plot-title").textContent = chamberName + " member voting patterns";
         document.title = chamberName + " voting spectrum · Spectrums";
@@ -1302,7 +1319,7 @@
           } else {
             summary.textContent = rolls < 6
               ? "Only " + count.format(rolls) + " qualifying roll " + (rolls === 1 ? "call" : "calls") + ". The graph needs at least 6."
-              : "Too few members with qualifying votes to fit two axes.";
+              : "The graph needs at least six voting members and two distinct patterns in how they voted.";
           }
           message.textContent = summary.textContent;
           if (types && types !== allTypes) {
@@ -1392,7 +1409,7 @@
     const validTypes = initialTypes?.split(",").filter((key) => typeControls.has(key)).join(",");
     updateTypes(initialTypes === "" ? "" : validTypes || "passage");
     const initialCongress = Number(initial.get("congress"));
-    navigate(Math.max(topic ? 107 : 1, initialCongress >= 1 && initialCongress <= 119 && Number.isInteger(initialCongress) ? initialCongress : 118), initial.get("member"));
+    navigate(Math.max(topic ? 107 : 1, initialCongress >= 1 && initialCongress <= lastCongress && Number.isInteger(initialCongress) ? initialCongress : 118), initial.get("member"));
   </script>
 </body>
 </html>

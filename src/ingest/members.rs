@@ -40,6 +40,8 @@ struct SourceTerm {
 pub fn parse(bytes: &[u8]) -> Result<Vec<Member>> {
     let records: Vec<Legislator> =
         serde_json::from_slice(bytes).context("invalid legislator JSON")?;
+    let window_start = NaiveDate::from_ymd_opt(2001, 1, 3).unwrap();
+    let window_end = NaiveDate::from_ymd_opt(super::LAST_SESSION_YEAR + 1, 1, 3).unwrap();
     let mut members = Vec::new();
     let mut bioguide_ids = HashSet::new();
     let mut lis_ids = HashSet::new();
@@ -57,7 +59,7 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<Member>> {
                 "legislator record {} has a term with non-increasing dates",
                 index + 1
             );
-            if source.start.as_str() >= "2027-01-03" || source.end.as_str() <= "2001-01-03" {
+            if start >= window_end || end <= window_start {
                 continue;
             }
 
@@ -169,6 +171,29 @@ mod tests {
         assert_eq!(members[1].name, "Casey Example");
         assert_eq!(members[1].lis.as_deref(), Some("S123"));
         assert_eq!(members[1].terms[0].end_date, "2029-01-03");
+    }
+
+    #[test]
+    fn includes_incoming_house_and_senate_members_and_returning_terms() {
+        let roster = br#"[
+            {"id":{"bioguide":"X000003"},"name":{"official_full":"New Representative"},
+             "terms":[{"type":"rep","start":"2027-01-03","end":"2029-01-03",
+                       "state":"AK","district":0,"party":"Independent"}]},
+            {"id":{"bioguide":"X000004","lis":"S999"},"name":{"official_full":"New Senator"},
+             "terms":[{"type":"rep","start":"2025-01-03","end":"2027-01-03",
+                       "state":"OR","district":1,"party":"Democrat"},
+                      {"type":"sen","start":"2027-01-03","end":"2033-01-03",
+                       "state":"OR","party":"Democrat"}]}
+        ]"#;
+        let members = parse(roster).unwrap();
+        assert_eq!(members.len(), 2);
+        assert_eq!(members[0].bioguide, "X000003");
+        assert_eq!(members[0].terms[0].district, Some(0));
+        assert_eq!(members[1].lis.as_deref(), Some("S999"));
+        assert_eq!(members[1].terms.len(), 2);
+        assert_eq!(members[1].terms[0].chamber, "house");
+        assert_eq!(members[1].terms[1].chamber, "senate");
+        assert_eq!(members[1].terms[1].end_date, "2033-01-03");
     }
 
     #[test]

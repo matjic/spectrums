@@ -68,8 +68,30 @@ mod directory_match;
 mod historical_committees;
 mod leadership;
 use anyhow::{Context, Result};
+use chrono::{DateTime, Datelike, Timelike, Utc};
 use cli::Command;
 use sqlx::postgres::PgPoolOptions;
+
+pub(crate) const LAST_CONGRESS: i32 = 120;
+pub(crate) const LAST_SESSION_YEAR: i32 = 1788 + 2 * LAST_CONGRESS;
+
+// Keep the same boundary as the coverage workflow. Noon Eastern on January 3
+// of odd years is 17:00 UTC. Until then the outgoing Congress can still vote.
+pub(crate) fn current_session_year(now: DateTime<Utc>) -> i32 {
+    let year = now.year();
+    if year % 2 == 1 && (now.ordinal(), now.hour()) < (3, 17) {
+        year - 1
+    } else {
+        year
+    }
+}
+
+fn sync_end_year() -> Result<i32> {
+    let elapsed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?;
+    let now = DateTime::from_timestamp(elapsed.as_secs().try_into()?, 0)
+        .context("invalid system clock")?;
+    Ok(current_session_year(now).min(LAST_SESSION_YEAR))
+}
 
 pub async fn run(args: &[String]) -> Result<()> {
     let command = cli::parse(args)?;
@@ -87,9 +109,12 @@ pub async fn run(args: &[String]) -> Result<()> {
             bulk::import(&pool, &name, congress, std::path::Path::new(&path)).await?
         }
         Command::Status => store::status(&pool).await?,
-        Command::Sync(name) => sync::run(&pool, name.as_deref(), 2001..=2026).await?,
+        Command::Sync(name) => sync::run(&pool, name.as_deref(), 2001..=sync_end_year()?).await?,
         Command::SyncYears(name, first, last) => {
             sync::run(&pool, Some(&name), first..=last).await?
+        }
+        Command::SyncBills(year) => {
+            println!("linked-rolls|{}", bills::sync_session(&pool, year).await?);
         }
         Command::FillGaps(limit) => fill_gaps(&pool, limit).await?,
         Command::Automate => crate::review::automate(&pool, None).await?,
@@ -186,7 +211,7 @@ async fn gaps(pool: &sqlx::PgPool, limit: i32) -> Result<Vec<(String, i32, i32)>
     Ok(sqlx::query_as(
         "WITH sessions AS (
         SELECT chamber,congress,session,max(number) AS last_number FROM rolls
-        WHERE congress BETWEEN 107 AND 119 AND session IN (1,2) GROUP BY 1,2,3
+        WHERE congress BETWEEN 107 AND $2 AND session IN (1,2) GROUP BY 1,2,3
     ), missing AS (
         SELECT s.chamber,2001+(s.congress-107)*2+s.session-1 AS year,n,
             row_number() OVER (PARTITION BY s.chamber,s.congress,s.session ORDER BY n) AS priority
@@ -196,6 +221,7 @@ async fn gaps(pool: &sqlx::PgPool, limit: i32) -> Result<Vec<(String, i32, i32)>
     ) SELECT chamber,year,n FROM missing ORDER BY priority,year,chamber LIMIT $1",
     )
     .bind(limit)
+    .bind(LAST_CONGRESS)
     .fetch_all(pool)
     .await?)
 }
@@ -225,4 +251,21 @@ async fn fill_gaps(pool: &sqlx::PgPool, limit: i32) -> Result<()> {
     }
     anyhow::ensure!(failed == 0, "{failed} rolls still missing from this batch");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sync_uses_the_outgoing_session_until_noon_eastern() {
+        for (timestamp, expected) in [
+            ("2027-01-01T00:00:00Z", 2026),
+            ("2027-01-03T16:59:59Z", 2026),
+            ("2027-01-03T17:00:00Z", 2027),
+            ("2028-01-01T00:00:00Z", 2028),
+        ] {
+            assert_eq!(current_session_year(timestamp.parse().unwrap()), expected);
+        }
+    }
 }

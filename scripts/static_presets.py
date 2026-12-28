@@ -3,6 +3,8 @@
 import json
 from urllib.parse import urlencode
 
+from scripts.export_maps import LAST_CONGRESS
+
 
 PRESETS = {
     "health": {"area": "Health", "subjects": [], "all": False},
@@ -12,7 +14,7 @@ PRESETS = {
         "all": False,
     },
 }
-CONGRESSES = range(107, 120)
+CONGRESSES = range(107, LAST_CONGRESS + 1)
 MODES = ("raw", "aligned", "sign")
 
 

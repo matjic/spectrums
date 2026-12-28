@@ -34,6 +34,16 @@ class MapExport(unittest.TestCase):
                         self.assertEqual((data["chamber"], data["mode"], data["types"]),
                                          (chamber, mode, types))
 
+    def test_rollover_includes_empty_first_maps_in_both_chambers(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "build"
+            export(root, 119, 120, fetch=fixture)
+            self.assertIn('data-last="120"', (root / "archive/spectrum.html").read_text())
+            for chamber in ("house", "senate"):
+                for congress in (119, 120):
+                    path = root / f"maps/{chamber}/passage/{congress}/aligned.json"
+                    self.assertEqual(json.loads(path.read_bytes())["members"], [])
+
     def test_failed_export_does_not_publish_page(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp) / "build"

@@ -128,7 +128,7 @@
   </header>
   <main>
     <div class="intro">
-      <div class="label">107th–119th Congress · 2001–2026</div>
+      <div class="label" id="archive-range">Congressional records since 2001</div>
       <h1>Congressional records</h1>
       <p>
         Search a member’s recorded votes by bill, subject, or roll number. Coverage varies by session.
@@ -138,7 +138,7 @@
       <a class="spectrum-link" href="/archive/ideas">Find related bills ↗</a>
       <details id="coverage" hidden>
         <summary></summary>
-        <p class="note">Each count uses the House Clerk or Senate LIS index when available. DataDawn counts use its archived list. Later votes may be added.</p>
+        <p class="note">Missing rolls were listed in the source index and are absent from the archive. Imported rolls with no recorded choices count toward coverage, including vacated proceedings with no member votes.</p>
       </details>
     </div>
     <div class="explorer">
@@ -165,6 +165,7 @@
     </section>
   </main>
   <script type="module">
+    import { coverageEnd } from "/history.mjs";
     import { showRoles } from "/roles.mjs";
     import { showAnalysis } from "/analysis.mjs";
     let members = [];
@@ -252,20 +253,50 @@
       };
     }
     const chamber = (name) => (name === "house" ? "House" : "Senate");
+    let lastYear = 2026;
+    function fillYears(select) {
+      select.replaceChildren();
+      add(select, "option", "All years").value = "";
+      for (let value = lastYear; value >= 2001; value--) {
+        add(select, "option", String(value)).value = value;
+      }
+      select.value = year;
+    }
     read("/archive/coverage.json").then((sessions) => {
+      const end = coverageEnd(sessions);
+      get("archive-range").textContent = "107th–" + end.congress + "th Congress · 2001–" + end.year;
+      lastYear = end.year;
+      const select = get("timeline-year");
+      if (select) fillYears(select);
       const panel = get("coverage");
       const total = sessions.reduce((sum, s) => sum + s.imported, 0);
       panel.querySelector("summary").textContent = total.toLocaleString() + " roll calls imported · View coverage";
       for (const s of sessions) {
-        const label = s.year + " " + chamber(s.chamber);
+        const row = add(panel, "div", s.year + " " + chamber(s.chamber), "note");
         if (s.indexed == null) {
-          add(panel, "div", label + " · " + s.imported +
-            " imported, highest roll " + s.highest + " · Official index unavailable", "note");
-          continue;
+          row.append(" · " + s.imported + " imported · Source index unavailable");
+        } else {
+          const checked = new Date(s.checked_at).toLocaleDateString();
+          row.append(" · " + (s.indexed - s.missing) + " of " + s.indexed +
+            " indexed rolls imported · " + s.missing + " missing · " +
+            (s.index_source === "DataDawn" ? "DataDawn index checked " : "Official index checked ") + checked);
         }
-        const checked = new Date(s.checked_at).toLocaleDateString();
-        add(panel, "div", label + " · " + (s.indexed - s.missing) + " of " + s.indexed +
-          " rolls imported · " + s.missing + " missing · " + (s.index_source === "DataDawn" ? "DataDawn snapshot " : "Official index checked ") + checked, "note");
+        if (s.latest_vote) row.append(" · Latest imported roll " + s.latest_vote);
+        if (s.missing_rolls?.length) add(row, "div", "Missing roll numbers: " + s.missing_rolls.join(", "));
+        if (s.no_choice_rolls?.length) {
+          const notice = add(row, "div", "Rolls with no recorded choices: ");
+          s.no_choice_rolls.forEach((number, index) => {
+            if (index) notice.append(", ");
+            const link = add(notice, "a", number);
+            if (s.chamber === "house") {
+              link.href = "https://clerk.house.gov/Votes/" + s.year + number;
+            } else {
+              const congress = Math.floor((s.year - 1789) / 2) + 1, session = s.year % 2 === 1 ? 1 : 2;
+              link.href = "https://www.senate.gov/legislative/LIS/roll_call_votes/vote" + congress + session +
+                "/vote_" + congress + "_" + session + "_" + String(number).padStart(5, "0") + ".htm";
+            }
+          });
+        }
       }
       panel.hidden = false;
     }).catch(() => {});
@@ -517,12 +548,8 @@
         typeSelect.value = type;
         const yearLabel = add(controls, "label", " Year ");
         const yearSelect = add(yearLabel, "select", "");
-        add(yearSelect, "option", "All years").value = "";
-        for (let value = 2026; value >= 2001; value--) {
-          const o = add(yearSelect, "option", String(value));
-          o.value = value;
-        }
-        yearSelect.value = year;
+        yearSelect.id = "timeline-year";
+        fillYears(yearSelect);
         const clear = add(controls, "button", "Clear filters");
         clear.type = "button";
         add(detail, "p", "", "note").id = "event-count";

@@ -96,5 +96,6 @@ export async function topicHistory(chamber, types, memberId, topic) {
   if (result) return result.map(row => ({
     ...row, members: row.members.filter(member => member.id === memberId),
   }));
-  return run("history", chamber, types, topic, {memberId});
+  const through = Number(document.documentElement.dataset.last);
+  return run("history", chamber, types, topic, {memberId, through});
 }

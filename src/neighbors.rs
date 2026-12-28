@@ -18,10 +18,10 @@ async fn neighbors(
     Path((congress, id)): Path<(i32, String)>,
     Query(ChamberQuery { chamber }): Query<ChamberQuery>,
 ) -> Result<Json<Neighbors>, StatusCode> {
-    if !(107..=119).contains(&congress) {
+    if !(spectrum::FIRST..=spectrum::LAST).contains(&congress) {
         return Err(StatusCode::NOT_FOUND);
     }
-    let index = (congress - 107) as usize;
+    let index = (congress - spectrum::FIRST) as usize;
     let cache = &caches[chamber as usize];
     let data = cache[index]
         .data

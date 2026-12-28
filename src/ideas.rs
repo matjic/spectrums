@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use sqlx::{PgPool, QueryBuilder};
+use sqlx::{PgConnection, PgPool, QueryBuilder};
 
 const MAX_FEATURES: usize = 64;
 const MAX_NEIGHBORS: usize = 5;
@@ -17,16 +17,22 @@ struct Neighbor {
 
 pub async fn rebuild(pool: &PgPool) -> anyhow::Result<()> {
     let mut tx = pool.begin().await?;
+    rebuild_in(&mut tx).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn rebuild_in(db: &mut PgConnection) -> anyhow::Result<()> {
     sqlx::query("SELECT pg_advisory_xact_lock(hashtext('bill_neighbors'))")
-        .execute(&mut *tx)
+        .execute(&mut *db)
         .await?;
     let bills: Vec<Bill> =
         sqlx::query_as("SELECT id, title, summary FROM bill_records ORDER BY id")
-            .fetch_all(&mut *tx)
+            .fetch_all(&mut *db)
             .await?;
     let neighbors = find_neighbors(&bills);
     sqlx::query("DELETE FROM bill_neighbors")
-        .execute(&mut *tx)
+        .execute(&mut *db)
         .await?;
     for batch in neighbors.chunks(1_000) {
         let mut insert =
@@ -37,9 +43,8 @@ pub async fn rebuild(pool: &PgPool) -> anyhow::Result<()> {
                 .push_bind(item.score)
                 .push_bind(&item.terms);
         });
-        insert.build().execute(&mut *tx).await?;
+        insert.build().execute(&mut *db).await?;
     }
-    tx.commit().await?;
     println!(
         "Indexed {} bills with {} related bill links",
         bills.len(),

@@ -1,6 +1,6 @@
 use axum::{
     Json, Router,
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::StatusCode,
     routing::get,
 };
@@ -29,27 +29,42 @@ async fn coverage(State(pool): State<PgPool>) -> ArchiveResponse {
     sqlx::query_scalar(
         "WITH observed AS (
             SELECT chamber, 2001+(congress-107)*2+session-1 AS year,
-                   array_agg(DISTINCT number) AS numbers, max(number) AS highest
-            FROM rolls WHERE congress BETWEEN 107 AND 119 GROUP BY chamber,congress,session
+                   array_agg(DISTINCT number) AS numbers, max(number) AS highest,
+                   max(action_date) AS latest_vote,
+                   array_agg(DISTINCT number ORDER BY number) FILTER (
+                       WHERE NOT EXISTS (
+                           SELECT FROM cast_records c WHERE c.version_id = r.version_id
+                       )
+                   ) AS no_choice_rolls
+            FROM rolls r WHERE congress BETWEEN 107 AND $1 GROUP BY chamber,congress,session
         )
         SELECT coalesce(jsonb_agg(
             jsonb_build_object('chamber', chamber, 'year', year,
-                'imported', coalesce(cardinality(o.numbers), 0), 'highest', o.highest)
+                'imported', coalesce(cardinality(o.numbers), 0), 'highest', o.highest,
+                'latest_vote', o.latest_vote,
+                'no_choice_rolls', coalesce(o.no_choice_rolls, ARRAY[]::int[]))
             || CASE WHEN i.checked_at IS NULL THEN '{}'::jsonb ELSE (
                 SELECT jsonb_build_object(
                     'indexed', count(DISTINCT number),
-                    'missing', count(DISTINCT number) FILTER (
-                        WHERE NOT coalesce(number = ANY(o.numbers), false)
+                    'missing', count(DISTINCT number) FILTER (WHERE is_missing),
+                    'missing_rolls', coalesce(
+                        array_agg(DISTINCT number ORDER BY number) FILTER (WHERE is_missing),
+                        ARRAY[]::int[]
                     ),
                     'checked_at', i.checked_at, 'index_source', i.origin
                 )
                 FROM unnest(i.numbers) AS indexed(number)
+                CROSS JOIN LATERAL (
+                    SELECT NOT coalesce(number = ANY(o.numbers), false) AS is_missing
+                ) gap
             ) END ORDER BY year,chamber
         ), '[]'::jsonb)
         FROM observed o
-        FULL JOIN (SELECT * FROM coverage_indexes WHERE year BETWEEN 2001 AND 2026) i
+        FULL JOIN (SELECT * FROM coverage_indexes WHERE year BETWEEN 2001 AND $2) i
         USING (chamber,year)",
     )
+    .bind(crate::ingest::LAST_CONGRESS)
+    .bind(crate::ingest::LAST_SESSION_YEAR)
     .fetch_one(&pool)
     .await
     .map(Json)
@@ -80,7 +95,19 @@ async fn members(State(pool): State<PgPool>) -> ArchiveResponse {
     .map_err(database_error)
 }
 
-async fn records(State(pool): State<PgPool>, Path(id): Path<String>) -> ArchiveResponse {
+#[derive(serde::Deserialize)]
+struct RecordsQuery {
+    year: Option<i32>,
+}
+
+async fn records(
+    State(pool): State<PgPool>,
+    Path(id): Path<String>,
+    Query(query): Query<RecordsQuery>,
+) -> ArchiveResponse {
+    if query.year.is_some_and(|year| !(1..9999).contains(&year)) {
+        return Err((StatusCode::BAD_REQUEST, "Invalid record year"));
+    }
     sqlx::query_scalar(
         "SELECT COALESCE(jsonb_agg(
              jsonb_build_object(
@@ -113,9 +140,11 @@ async fn records(State(pool): State<PgPool>, Path(id): Path<String>) -> ArchiveR
          JOIN source_versions v ON v.id = r.version_id
          LEFT JOIN roll_bills rb ON rb.version_id = r.version_id
          LEFT JOIN bill_records b ON b.id = rb.bill_id
-         WHERE c.bioguide = $1",
+         WHERE c.bioguide = $1 AND ($2::int IS NULL OR
+             r.action_date >= make_date($2, 1, 1) AND r.action_date < make_date($2 + 1, 1, 1))",
     )
     .bind(id)
+    .bind(query.year)
     .fetch_one(&pool)
     .await
     .map(|mut records:Value| {

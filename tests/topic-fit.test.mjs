@@ -41,6 +41,13 @@ test("insufficient participation leaves the projection empty", async () => {
   });
 });
 
+test("repeated opening votes with only one independent split leave the map empty", async () => {
+  const bills = Array.from({length: 6}, () => ({choices: [1, 1, 1, -1, -1, -1]}));
+  assert.deepEqual(await fitTopic({people: Array(6), bills}), {
+    components: [], columns: [], stability: [null, null]
+  });
+});
+
 test("rank-deficient splits leave both stability estimates absent", async () => {
   const bills = Array.from({length: 8}, (_, i) => ({id: String(i)}));
   const columns = bills.map(() => [1, -1, 0]);

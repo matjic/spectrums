@@ -117,6 +117,18 @@ mod tests {
     #[test]
     fn builds_official_roll_urls() {
         assert_eq!(
+            roll_url("house", 2027, 1),
+            "https://clerk.house.gov/evs/2027/roll001.xml"
+        );
+        assert_eq!(
+            roll_url("senate", 2027, 1),
+            "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1201/vote_120_1_00001.xml"
+        );
+        assert_eq!(
+            roll_url("senate", 2028, 1),
+            "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1202/vote_120_2_00001.xml"
+        );
+        assert_eq!(
             roll_url("house", 2024, 114),
             "https://clerk.house.gov/evs/2024/roll114.xml"
         );

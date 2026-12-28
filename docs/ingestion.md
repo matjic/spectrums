@@ -22,8 +22,8 @@ Member data comes from the current and historical JSON files published by
 cargo run -- ingest members
 ```
 
-The member ingest uses terms overlapping `2001-01-03` through `2027-01-03`,
-covering the 107th through 119th Congresses. Rerun `ingest members` after migrating to expand an existing 2023–2026 roster, even if the upstream files have not changed.
+The member ingest uses terms overlapping `2001-01-03` through `2029-01-03`,
+covering the 107th through 120th Congresses. Rerun `ingest members` after migrating to expand an existing roster, even if the upstream files have not changed.
 
 ### Sync all indexed votes
 
@@ -35,11 +35,13 @@ cargo run --locked -- status
 cargo run --locked -- serve-db
 ```
 
+The default range starts in 2001 and ends in the current session, through 2028. A new Congress starts January 3 at 17:00 UTC in odd years. When the chambers start voting on different dates, sync only the chamber with a published index, for example `sync-votes senate 2027 2027`. Run `ingest members` again when the roster changes. The Cloudflare refresh rejects 120th Congress casts without a matching member term and retries on the next scheduled run.
+
 For 2001–2022 the sync loads pairs of complete sessions from [DataDawn's roll calls](https://regs.datadawn.org/openregs/roll_call_votes) and [member votes](https://regs.datadawn.org/openregs/member_votes). It compares every session's numbers with the [House Clerk](https://clerk.house.gov/Votes) pagination totals and [Senate LIS](https://www.senate.gov/legislative/votes_new.htm) annual roll limits recorded in `src/ingest/bulk.rs`. For a single year without a saved index, an unavailable bulk feed, or later years, it uses official indexes. Official indexes take priority. The sync reuses saved session indexes through 2024. It records the distinct published numbers and check time for each session. A shrinking list cannot silently replace a previous index. Run `sync-votes house` or `sync-votes senate` to restrict discovery to one chamber. For a specific inclusive range, use `sync-votes house 2001 2002`.
 
 Each chamber uses up to four concurrent roll downloads. Each validated roll commits independently. A batch of up to 32 failures gets one slower retry pass. The command reports failures and exits unsuccessfully if a session index fails or any indexed roll remains missing. Rerun to resume. Existing rolls are skipped, including local imports. Use a targeted import or backfill to refresh a corrected roll. No scheduling, statement import or editorial step is required to run a sync.
 
-Open [View coverage in the archive](http://127.0.0.1:3000/archive) for counts by session. A complete index match means every listed roll number has a stored record at that check. It does not establish that the session has ended, all members were present, or all cast identifiers matched the roster.
+Open [View coverage in the archive](http://127.0.0.1:3000/archive) for each session's index check date, latest imported roll date and any missing roll numbers. Imported rolls with zero source choices count toward index coverage and are listed separately. These include [vacated House proceedings](../data/tally-notes.md#other-historical-records). A complete index match means every listed roll number has a stored record at that check. It does not establish that the session has ended, all members were present, or all cast identifiers matched the roster.
 
 ### Historical files
 
@@ -60,7 +62,7 @@ cargo run -- ingest house 2025 1
 cargo run -- ingest senate 2026 1
 ```
 
-`YEAR` ranges from `2001` through `2026`. A January vote in the closing days of the outgoing Congress uses the preceding session year, while its timeline shows the actual vote date. `NUMBER` is from `1`
+`YEAR` ranges from `2001` through `2028`. A January vote in the closing days of the outgoing Congress uses the preceding session year, while its timeline shows the actual vote date. `NUMBER` is from `1`
 through `9999`. To fetch an inclusive range, use `backfill`:
 
 ```sh
@@ -183,7 +185,7 @@ TEST_DATABASE_URL="$DATABASE_URL" cargo test --locked -- --ignored
 
 Run `cargo run --locked -- ingest bills` after loading votes. The importer matches a single explicit measure by Congress, type and number. Nominations, unnumbered items and ambiguous labels stay unlinked. Bill context can describe a later version of the underlying legislation. It does not indicate a member’s position on a specific amendment or procedural question.
 
-The importer reads [ProPublica historical bill archives](https://projects.propublica.org/datastore/#congressional-data-bulk-legislation-bills) for the 107th through 115th Congresses and [GovInfo BILLSTATUS](https://www.govinfo.gov/bulkdata/BILLSTATUS) for the 116th through 119th. Only matched measures are stored. Records include a title, available policy area, subjects and summary, the source locator, check time and SHA-256 of the individual file. Reruns skip existing historical records and refresh the 119th. For offline replay, append a directory containing unmodified historical ZIPs named `spectrums-bills107.zip` through `spectrums-bills115.zip` and the original GovInfo archives named like `BILLSTATUS-118-hr.zip`.
+The importer reads [ProPublica historical bill archives](https://projects.propublica.org/datastore/#congressional-data-bulk-legislation-bills) for the 107th through 115th Congresses and [GovInfo BILLSTATUS](https://www.govinfo.gov/bulkdata/BILLSTATUS) from the 116th through the current Congress, up to the 120th. Only matched measures are stored. Records include a title, available policy area, subjects and summary, the source locator, check time and SHA-256 of the individual file. Reruns skip existing historical records and refresh the current Congress. The incremental command `sync-bills YEAR` fetches newly linked measures and updates metadata for measures with more recent votes. For offline replay, append a directory containing unmodified historical ZIPs named `spectrums-bills107.zip` through `spectrums-bills115.zip` and the original GovInfo archives named like `BILLSTATUS-118-hr.zip`.
 
 Party counts are computed by source version when a roll is stored. The migration also builds counts for previously imported votes. A peer comparison uses only shared binary votes on the same roll version. Recorded participation includes Present and candidate votes, excludes Not Voting, and makes no assumption about missing rows.
 
