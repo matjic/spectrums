@@ -1,4 +1,4 @@
-import {buildRoster, matchesMember, searchEvidence} from './records.mjs';
+import {buildRoster, jurisdictionLabel, matchesMember, searchEvidence} from './records.mjs';
 
 const byId = id => document.getElementById(id);
 function add(parent, tag, text = '', className = '') {
@@ -32,7 +32,7 @@ function render(data) {
   for (const [label, group] of [['With statements', withEvidence], ['Votes only', roster.filter(m => !m.items.length)]]) {
     const options = add(comparison, 'optgroup');
     options.label = label;
-    for (const m of group) options.append(new Option(m.display+' · '+m.party+'-'+m.state, m.id));
+    for (const m of group) options.append(new Option(m.display+' · '+m.party+' · '+jurisdictionLabel(m), m.id));
   }
   comparison.value = members.has(params.get('compare')) ? params.get('compare') : '';
 
@@ -58,7 +58,7 @@ function render(data) {
     for (const m of selected) {
       const cell = add(head, 'th', m.display);
       cell.scope = 'col';
-      add(cell, 'small', m.party+' · '+m.state+' · '+m.id);
+      add(cell, 'small', m.party+' · '+jurisdictionLabel(m)+' · '+m.id);
     }
     const body = table.createTBody();
     for (const [roll,label,key] of [[114,'Warrant amendment','choice'],[119,'Final passage','passage']]) {
@@ -83,15 +83,15 @@ function render(data) {
   function filter() {
     const matches = roster.filter(m => matchesMember(m, input.value));
     list.replaceChildren();
-    byId('status').textContent = matches.length+' of '+roster.length+' members · Search by Clerk surname, state code or Bioguide ID';
+    byId('status').textContent = matches.length+' of '+roster.length+' members · Search by name, jurisdiction code or Bioguide ID';
     for (const m of matches) {
       const button = add(list,'button',m.display);
       button.value = m.id;
-      add(button,'small',m.party+' · '+m.state);
+      add(button,'small',m.party+' · '+jurisdictionLabel(m));
       button.onclick = () => showRecord(m);
     }
     if (!matches.length) {
-      add(list,'p','No matching member. Try another surname or state code.','note');
+      add(list,'p','No matching member. Try another name or jurisdiction code.','note');
       return;
     }
     showRecord(matches.includes(current) ? current : matches.find(m => m.id !== comparison.value) ?? matches[0]);

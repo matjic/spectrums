@@ -37,7 +37,7 @@
 <p class="note" id="status" role="status">Loading House records…</p>
 <noscript>JavaScript is needed for member lookup. Both CSV downloads are available below.</noscript>
 <div class="explorer" id="explorer">
-<div><input type="search" aria-label="Find a member by name, state code or Bioguide ID" placeholder="Find a member" id="search">
+<div><input type="search" aria-label="Find a member by name, jurisdiction code or Bioguide ID" placeholder="Find a member" id="search">
 <div id="members" aria-label="House members"></div></div>
 <div id="detail" aria-live="polite"></div>
 </div>
@@ -57,7 +57,7 @@
 <h2>Download the record</h2>
 <a href="/votes.csv">House votes · CSV ↓</a><a href="/evidence.csv">Statements · CSV ↓</a>
 <p>March 18 – April 12, 2024 · 868 recorded choices and <span id="coverage">selected statement summaries</span>. Join the files on member_id. Each roll_id and member_id pair identifies one choice. Each event_id identifies one statement.</p>
-<p>Six members listed on the amendment roll have no entry on passage. “Not Voting” is a recorded choice. XX is the Clerk’s jurisdiction code for those six entries. Statement coverage is selective. A missing statement tells us nothing about a member’s views.</p>
+<p>The amendment roll lists six members representing U.S. territories and D.C. who have no entry on final passage. Their jurisdictions come from the House roster. The CSV preserves the Clerk’s original <code>XX</code> code in the <code>state</code> column. “Not Voting” is a recorded choice. Statement coverage is selective. A missing statement tells us nothing about a member’s views.</p>
 <p>Sources include the House Clerk, the Congressional Record and Rep. Jayapal’s office. The summaries are paraphrases. Check the original publisher’s terms before reusing source material.</p>
 </section>
 </main>

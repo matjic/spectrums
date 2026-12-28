@@ -144,8 +144,10 @@ mod tests {
         votes[0].casts.push(Cast {
             id: "B999999".to_owned(),
             name: "Biggs".to_owned(),
+            full_name: "Test Biggs".to_owned(),
             party: "I".to_owned(),
             state: "TX".to_owned(),
+            jurisdiction: "TX".to_owned(),
             choice: "Aye".to_owned(),
         });
 

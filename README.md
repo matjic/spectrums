@@ -115,7 +115,7 @@ The [validation study](http://127.0.0.1:3000/archive/spectrum/validation) defaul
 
 The [warrant vote](http://127.0.0.1:3000/section-702) pairs the April 2024 House warrant amendment with final passage of H.R. 7888. Both server modes use the same embedded roll calls and 17 manually selected statement summaries.
 
-Search by surname, two-letter jurisdiction code or Bioguide ID. Exact jurisdiction codes take priority. Only the 15 featured speakers have full names. Select **Compare with** to [compare Jayapal and Turner](http://127.0.0.1:3000/section-702?member=J000298&compare=T000463#records), or copy a link to your own selection.
+Search by full name, surname, two-letter jurisdiction code or Bioguide ID. Exact jurisdiction codes take priority. Select **Compare with** to [compare Jayapal and Turner](http://127.0.0.1:3000/section-702?member=J000298&compare=T000463#records), or copy a link to your own selection.
 
 The [statement search](http://127.0.0.1:3000/section-702#statements) matches all entered terms across the selected paraphrases, speaker names, identifiers, dates and source locators. Filter by floor remarks or office release. The original documents are linked for verification.
 
@@ -128,7 +128,7 @@ cargo run --locked -- export votes > votes.csv
 cargo run --locked -- export evidence > evidence.csv
 ```
 
-- Each vote row is keyed by `roll_id` (chamber, Congress, session, number) and `member_id` (Bioguide). A blank amendment field means final passage in this sample. The Clerk lists six members on roll 114 with state XX who have no row on roll 119. Keep those missing rows distinct from the explicit choice **Not Voting**.
+- Each vote row is keyed by `roll_id` (chamber, Congress, session, number) and `member_id` (Bioguide). A blank amendment field means final passage in this sample. The `name` and `jurisdiction` columns come from the member roster. The `clerk_name` and `state` columns preserve source labels, including the `XX` code for six members on roll 114 who have no row on roll 119. Keep those missing rows distinct from the explicit choice **Not Voting**.
 - Each statement has a unique `event_id`. Use `member_id` to find the speaker's votes. A member may have several statements and several votes. Filter by roll before counting speakers. The summaries are paraphrases with links and passage locators.
 - See [source notes and checksums](data/README.md) for coverage and reuse. This snapshot has no automatic updates. Rebuild after changing the fixtures.
 

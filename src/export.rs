@@ -16,6 +16,8 @@ pub fn votes(rows: &[Vote]) -> Result<Vec<u8>, csv::Error> {
         "state",
         "choice",
         "source_url",
+        "clerk_name",
+        "jurisdiction",
     ])?;
 
     for vote in rows {
@@ -36,11 +38,13 @@ pub fn votes(rows: &[Vote]) -> Result<Vec<u8>, csv::Error> {
                 &vote.question,
                 amendment,
                 &vote.result,
-                &cast.name,
+                &cast.full_name,
                 &cast.party,
                 &cast.state,
                 &cast.choice,
                 &source_url,
+                &cast.name,
+                &cast.jurisdiction,
             ])?;
         }
     }
@@ -115,6 +119,16 @@ mod tests {
             assert_eq!(record.get(5), Some(question));
             assert_eq!(record.get(6), Some(amendment));
             assert_eq!(record.get(12), Some(source_url));
+            assert!(record.get(8).unwrap().split_whitespace().count() >= 2);
+            assert!(!record.get(13).unwrap().is_empty());
+            assert_ne!(record.get(14), Some("XX"));
+            if record.get(0) == Some("N000147") {
+                assert_eq!(record.get(8), Some("Eleanor Holmes Norton"));
+                assert_eq!(record.get(10), Some("XX"));
+                assert_eq!(record.get(11), Some("Aye"));
+                assert_eq!(record.get(13), Some("Norton"));
+                assert_eq!(record.get(14), Some("DC"));
+            }
         }
     }
 

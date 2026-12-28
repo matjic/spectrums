@@ -1,0 +1,438 @@
+member_id,full_name,jurisdiction
+A000055,Robert B. Aderholt,AL
+A000148,Jake Auchincloss,MA
+A000369,Mark E. Amodei,NV
+A000370,Alma S. Adams,NC
+A000371,Pete Aguilar,CA
+A000372,Rick W. Allen,GA
+A000375,Jodey C. Arrington,TX
+A000376,Colin Z. Allred,TX
+A000377,Kelly Armstrong,ND
+A000379,Mark Alford,MO
+A000380,Gabe Amo,RI
+B000490,"Sanford D. Bishop, Jr.",GA
+B000574,Earl Blumenauer,OR
+B000668,Cliff Bentz,OR
+B000740,Stephanie I. Bice,OK
+B000825,Lauren Boebert,CO
+B001223,Jamaal Bowman,NY
+B001224,Cori Bush,MO
+B001248,Michael C. Burgess,TX
+B001257,Gus M. Bilirakis,FL
+B001260,Vern Buchanan,FL
+B001275,Larry Bucshon,IN
+B001278,Suzanne Bonamici,OR
+B001281,Joyce Beatty,OH
+B001282,Andy Barr,KY
+B001285,Julia Brownley,CA
+B001287,Ami Bera,CA
+B001291,Brian Babin,TX
+B001292,"Donald S. Beyer, Jr.",VA
+B001295,Mike Bost,IL
+B001296,Brendan F. Boyle,PA
+B001298,Don Bacon,NE
+B001299,Jim Banks,IN
+B001300,Nanette Diaz Barragán,CA
+B001301,Jack Bergman,MI
+B001302,Andy Biggs,AZ
+B001303,Lisa Blunt Rochester,DE
+B001306,Troy Balderson,OH
+B001307,James R. Baird,IN
+B001309,Tim Burchett,TN
+B001311,Dan Bishop,NC
+B001313,Shontel M. Brown,OH
+B001314,Aaron Bean,FL
+B001315,Nikki Budzinski,IL
+B001316,Eric Burlison,MO
+B001317,Josh Brecheen,OK
+B001318,Becca Balint,VT
+C000059,Ken Calvert,CA
+C000537,James E. Clyburn,SC
+C001039,Kat Cammack,FL
+C001051,John R. Carter,TX
+C001053,Tom Cole,OK
+C001054,Jerry L. Carl,AL
+C001055,Ed Case,HI
+C001059,Jim Costa,CA
+C001061,Emanuel Cleaver,MO
+C001063,Henry Cuellar,TX
+C001066,Kathy Castor,FL
+C001067,Yvette D. Clarke,NY
+C001068,Steve Cohen,TN
+C001069,Joe Courtney,CT
+C001072,André Carson,IN
+C001078,Gerald E. Connolly,VA
+C001080,Judy Chu,CA
+C001087,"Eric A. ""Rick"" Crawford",AR
+C001090,Matt Cartwright,PA
+C001091,Joaquin Castro,TX
+C001097,Tony Cárdenas,CA
+C001101,Katherine M. Clark,MA
+C001103,"Earl L. ""Buddy"" Carter",GA
+C001108,James Comer,KY
+C001110,J. Luis Correa,CA
+C001112,Salud O. Carbajal,CA
+C001114,John R. Curtis,UT
+C001115,Michael Cloud,TX
+C001116,Andrew S. Clyde,GA
+C001117,Sean Casten,IL
+C001118,Ben Cline,VA
+C001119,Angie Craig,MN
+C001120,Dan Crenshaw,TX
+C001121,Jason Crow,CO
+C001125,Troy A. Carter,LA
+C001126,Mike Carey,OH
+C001127,Sheila Cherfilus-McCormick,FL
+C001129,Mike Collins,GA
+C001130,Jasmine Crockett,TX
+C001131,Greg Casar,TX
+C001132,Elijah Crane,AZ
+C001133,Juan Ciscomani,AZ
+C001134,Yadira Caraveo,CO
+C001135,Lori Chavez-DeRemer,OR
+D000032,Byron Donalds,FL
+D000096,Danny K. Davis,IL
+D000197,Diana DeGette,CO
+D000216,Rosa L. DeLauro,CT
+D000230,Donald G. Davis,NC
+D000399,Lloyd Doggett,TX
+D000530,Christopher R. Deluzio,PA
+D000594,Monica De La Cruz,TX
+D000600,Mario Diaz-Balart,FL
+D000615,Jeff Duncan,SC
+D000616,Scott DesJarlais,TN
+D000617,Suzan K. DelBene,WA
+D000623,Mark DeSaulnier,CA
+D000624,Debbie Dingell,MI
+D000626,Warren Davidson,OH
+D000628,Neal P. Dunn,FL
+D000629,Sharice Davids,KS
+D000631,Madeleine Dean,PA
+D000632,Anthony D’Esposito,NY
+D000633,John S. Duarte,CA
+E000071,Jake Ellzey,TX
+E000215,Anna G. Eshoo,CA
+E000235,Mike Ezell,MS
+E000246,Chuck Edwards,NC
+E000294,Tom Emmer,MN
+E000296,Dwight Evans,PA
+E000297,Adriano Espaillat,NY
+E000298,Ron Estes,KS
+E000299,Veronica Escobar,TX
+F000246,Pat Fallon,TX
+F000446,Randy Feenstra,IA
+F000450,Virginia Foxx,NC
+F000454,Bill Foster,IL
+F000459,"Charles J. ""Chuck"" Fleischmann",TN
+F000462,Lois Frankel,FL
+F000465,A. Drew Ferguson IV,GA
+F000466,Brian K. Fitzpatrick,PA
+F000468,Lizzie Fletcher,TX
+F000469,Russ Fulcher,ID
+F000470,Michelle Fischbach,MN
+F000471,Scott Fitzgerald,WI
+F000472,Scott Franklin,FL
+F000474,Mike Flood,NE
+F000475,Brad Finstad,MN
+F000476,Maxwell Frost,FL
+F000477,Valerie P. Foushee,NC
+F000478,Russell Fry,SC
+G000061,Mike Garcia,CA
+G000377,Kay Granger,TX
+G000546,Sam Graves,MO
+G000551,Raúl M. Grijalva,AZ
+G000553,Al Green,TX
+G000558,Brett Guthrie,KY
+G000559,John Garamendi,CA
+G000565,Paul A. Gosar,AZ
+G000568,H. Morgan Griffith,VA
+G000574,Ruben Gallego,AZ
+G000576,Glenn Grothman,WI
+G000577,Garret Graves,LA
+G000578,Matt Gaetz,FL
+G000579,Mike Gallagher,WI
+G000581,Vicente Gonzalez,TX
+G000582,Jenniffer González-Colón,PR
+G000583,Josh Gottheimer,NJ
+G000585,Jimmy Gomez,CA
+G000586,"Jesús G. ""Chuy"" García",IL
+G000587,Sylvia R. Garcia,TX
+G000589,Lance Gooden,TX
+G000590,Mark E. Green,TN
+G000591,Michael Guest,MS
+G000592,Jared F. Golden,ME
+G000593,Carlos A. Gimenez,FL
+G000594,Tony Gonzales,TX
+G000595,Bob Good,VA
+G000596,Marjorie Taylor Greene,GA
+G000597,Andrew R. Garbarino,NY
+G000598,Robert Garcia,CA
+G000599,Daniel S. Goldman,NY
+G000600,Marie Gluesenkamp Perez,WA
+H000874,Steny H. Hoyer,MD
+H001047,James A. Himes,CT
+H001052,Andy Harris,MD
+H001058,Bill Huizenga,MI
+H001066,Steven Horsford,NV
+H001067,Richard Hudson,NC
+H001068,Jared Huffman,CA
+H001072,J. French Hill,AR
+H001077,Clay Higgins,LA
+H001081,Jahana Hayes,CT
+H001082,Kevin Hern,OK
+H001085,Chrissy Houlahan,PA
+H001086,Diana Harshbarger,TN
+H001090,Josh Harder,CA
+H001091,Ashley Hinson,IA
+H001093,Erin Houchin,IN
+H001094,Val T. Hoyle,OR
+H001095,Wesley Hunt,TX
+H001096,Harriet M. Hageman,WY
+I000056,Darrell Issa,CA
+I000058,Glenn Ivey,MD
+J000032,Sheila Jackson Lee,TX
+J000288,"Henry C. ""Hank"" Johnson, Jr.",GA
+J000289,Jim Jordan,OH
+J000294,Hakeem S. Jeffries,NY
+J000295,David P. Joyce,OH
+J000298,Pramila Jayapal,WA
+J000299,Mike Johnson,LA
+J000301,Dusty Johnson,SD
+J000302,John Joyce,PA
+J000304,Ronny Jackson,TX
+J000305,Sara Jacobs,CA
+J000307,John James,MI
+J000308,Jeff Jackson,NC
+J000309,Jonathan L. Jackson,IL
+K000009,Marcy Kaptur,OH
+K000375,William R. Keating,MA
+K000376,Mike Kelly,PA
+K000380,Daniel T. Kildee,MI
+K000381,Derek Kilmer,WA
+K000382,Ann M. Kuster,NH
+K000385,Robin L. Kelly,IL
+K000388,Trent Kelly,MS
+K000389,Ro Khanna,CA
+K000391,Raja Krishnamoorthi,IL
+K000392,David Kustoff,TN
+K000394,Andy Kim,NJ
+K000397,Young Kim,CA
+K000398,"Thomas H. Kean, Jr.",NJ
+K000399,Jennifer A. Kiggans,VA
+K000400,Sydney Kamlager-Dove,CA
+K000401,Kevin Kiley,CA
+L000266,Jake LaTurner,KS
+L000273,Teresa Leger Fernandez,NM
+L000397,Zoe Lofgren,CA
+L000491,Frank D. Lucas,OK
+L000551,Barbara Lee,CA
+L000557,John B. Larson,CT
+L000560,Rick Larsen,WA
+L000562,Stephen F. Lynch,MA
+L000564,Doug Lamborn,CO
+L000566,Robert E. Latta,OH
+L000569,Blaine Luetkemeyer,MO
+L000578,Doug LaMalfa,CA
+L000582,Ted Lieu,CA
+L000583,Barry Loudermilk,GA
+L000585,Darin LaHood,IL
+L000589,Debbie Lesko,AZ
+L000590,Susie Lee,NV
+L000593,Mike Levin,CA
+L000595,Julia Letlow,LA
+L000596,Anna Paulina Luna,FL
+L000597,Laurel M. Lee,FL
+L000598,Nick LaLota,NY
+L000599,Michael Lawler,NY
+L000600,Nicholas A. Langworthy,NY
+L000601,Greg Landsman,OH
+L000602,Summer L. Lee,PA
+L000603,Morgan Luttrell,TX
+M000194,Nancy Mace,SC
+M000312,James P. McGovern,MA
+M000317,Nicole Malliotakis,NY
+M000687,Kweisi Mfume,MD
+M000871,Tracey Mann,KS
+M001135,Kathy E. Manning,NC
+M001136,Lisa C. McClain,MI
+M001137,Gregory W. Meeks,NY
+M001143,Betty McCollum,MN
+M001156,Patrick T. McHenry,NC
+M001157,Michael T. McCaul,TX
+M001159,Cathy McMorris Rodgers,WA
+M001160,Gwen Moore,WI
+M001163,Doris O. Matsui,CA
+M001177,Tom McClintock,CA
+M001184,Thomas Massie,KY
+M001188,Grace Meng,NY
+M001194,John R. Moolenaar,MI
+M001195,Alexander X. Mooney,WV
+M001196,Seth Moulton,MA
+M001199,Brian J. Mast,FL
+M001204,Daniel Meuser,PA
+M001205,Carol D. Miller,WV
+M001206,Joseph D. Morelle,NY
+M001208,Lucy McBath,GA
+M001210,Gregory F. Murphy,NC
+M001211,Mary E. Miller,IL
+M001212,Barry Moore,AL
+M001213,Blake D. Moore,UT
+M001214,Frank J. Mrvan,IN
+M001215,Mariannette Miller-Meeks,IA
+M001216,Cory Mills,FL
+M001217,Jared Moskowitz,FL
+M001218,Richard McCormick,GA
+M001219,James C. Moylan,GU
+M001220,Morgan McGarvey,KY
+M001221,Marcus J. Molinaro,NY
+M001222,Max L. Miller,OH
+M001223,Seth Magaziner,RI
+M001224,Nathaniel Moran,TX
+M001225,Kevin Mullin,CA
+M001226,Robert Menendez,NJ
+M001227,Jennifer L. McClellan,VA
+M001228,Celeste Maloy,UT
+N000002,Jerrold Nadler,NY
+N000015,Richard E. Neal,MA
+N000026,Troy E. Nehls,TX
+N000147,Eleanor Holmes Norton,DC
+N000179,Grace F. Napolitano,CA
+N000188,Donald Norcross,NJ
+N000189,Dan Newhouse,WA
+N000190,Ralph Norman,SC
+N000191,Joe Neguse,CO
+N000193,Zachary Nunn,IA
+N000194,Wiley Nickel,NC
+O000019,Jay Obernolte,CA
+O000086,Burgess Owens,UT
+O000172,Alexandria Ocasio-Cortez,NY
+O000173,Ilhan Omar,MN
+O000175,Andrew Ogles,TN
+P000034,"Frank Pallone, Jr.",NJ
+P000048,August Pfluger,TX
+P000096,"Bill Pascrell, Jr.",NJ
+P000197,Nancy Pelosi,CA
+P000597,Chellie Pingree,ME
+P000599,Bill Posey,FL
+P000604,"Donald M. Payne, Jr.",NJ
+P000605,Scott Perry,PA
+P000607,Mark Pocan,WI
+P000608,Scott H. Peters,CA
+P000609,Gary J. Palmer,AL
+P000610,Stacey E. Plaskett,VI
+P000613,Jimmy Panetta,CA
+P000614,Chris Pappas,NH
+P000615,Greg Pence,IN
+P000616,Dean Phillips,MN
+P000617,Ayanna Pressley,MA
+P000618,Katie Porter,CA
+P000619,Mary Sattler Peltola,AK
+P000620,Brittany Pettersen,CO
+Q000023,Mike Quigley,IL
+R000103,"Matthew M. Rosendale, Sr.",MT
+R000305,Deborah K. Ross,NC
+R000395,Harold Rogers,KY
+R000575,Mike Rogers,AL
+R000576,C. A. Dutch Ruppersberger,MD
+R000579,Patrick Ryan,NY
+R000599,Raul Ruiz,CA
+R000600,Aumua Amata Coleman Radewagen,AS
+R000603,David Rouzer,NC
+R000606,Jamie Raskin,MD
+R000609,John H. Rutherford,FL
+R000610,Guy Reschenthaler,PA
+R000612,John W. Rose,TN
+R000614,Chip Roy,TX
+R000617,Delia C. Ramirez,IL
+S000168,Maria Elvira Salazar,FL
+S000185,"Robert C. ""Bobby"" Scott",VA
+S000250,Pete Sessions,TX
+S000344,Brad Sherman,CA
+S000510,Adam Smith,WA
+S000522,Christopher H. Smith,NJ
+S000929,Victoria Spartz,IN
+S001135,Michelle Steel,CA
+S001145,Janice D. Schakowsky,IL
+S001148,Michael K. Simpson,ID
+S001150,Adam B. Schiff,CA
+S001156,Linda T. Sánchez,CA
+S001157,David Scott,GA
+S001159,Marilyn Strickland,WA
+S001168,John P. Sarbanes,MD
+S001172,Adrian Smith,NE
+S001176,Steve Scalise,LA
+S001177,Gregorio Kilili Camacho Sablan,MP
+S001183,David Schweikert,AZ
+S001185,Terri A. Sewell,AL
+S001189,Austin Scott,GA
+S001190,Bradley Scott Schneider,IL
+S001193,Eric Swalwell,CA
+S001195,Jason Smith,MO
+S001196,Elise M. Stefanik,NY
+S001199,Lloyd Smucker,PA
+S001200,Darren Soto,FL
+S001201,Thomas R. Suozzi,NY
+S001205,Mary Gay Scanlon,PA
+S001207,Mikie Sherrill,NJ
+S001208,Elissa Slotkin,MI
+S001209,Abigail Davis Spanberger,VA
+S001211,Greg Stanton,AZ
+S001212,Pete Stauber,MN
+S001213,Bryan Steil,WI
+S001214,W. Gregory Steube,FL
+S001215,Haley M. Stevens,MI
+S001216,Kim Schrier,WA
+S001218,Melanie A. Stansbury,NM
+S001220,Dale W. Strong,AL
+S001221,Hillary J. Scholten,MI
+S001223,Emilia Strong Sykes,OH
+S001224,Keith Self,TX
+S001225,Eric Sorensen,IL
+S001226,Andrea Salinas,OR
+T000165,Thomas P. Tiffany,WI
+T000193,Bennie G. Thompson,MS
+T000460,Mike Thompson,CA
+T000463,Michael R. Turner,OH
+T000467,Glenn Thompson,PA
+T000468,Dina Titus,NV
+T000469,Paul Tonko,NY
+T000472,Mark Takano,CA
+T000474,Norma J. Torres,CA
+T000478,Claudia Tenney,NY
+T000480,William R. Timmons IV,SC
+T000481,Rashida Tlaib,MI
+T000482,Lori Trahan,MA
+T000483,David J. Trone,MD
+T000486,Ritchie Torres,NY
+T000487,Jill N. Tokuda,HI
+T000488,Shri Thanedar,MI
+U000040,Lauren Underwood,IL
+V000081,Nydia M. Velázquez,NY
+V000129,David G. Valadao,CA
+V000130,Juan Vargas,CA
+V000131,Marc A. Veasey,TX
+V000133,Jefferson Van Drew,NJ
+V000134,Beth Van Duyne,TX
+V000135,Derrick Van Orden,WI
+V000136,Gabe Vasquez,NM
+W000187,Maxine Waters,CA
+W000788,Nikema Williams,GA
+W000795,Joe Wilson,SC
+W000797,Debbie Wasserman Schultz,FL
+W000798,Tim Walberg,MI
+W000804,Robert J. Wittman,VA
+W000806,Daniel Webster,FL
+W000808,Frederica S. Wilson,FL
+W000809,Steve Womack,AR
+W000812,Ann Wagner,MO
+W000814,"Randy K. Weber, Sr.",TX
+W000815,Brad R. Wenstrup,OH
+W000816,Roger Williams,TX
+W000821,Bruce Westerman,AR
+W000822,Bonnie Watson Coleman,NJ
+W000823,Michael Waltz,FL
+W000825,Jennifer Wexton,VA
+W000826,Susan Wild,PA
+W000828,Brandon Williams,NY
+Y000067,Rudy Yakym III,IN
+Z000018,Ryan K. Zinke,MT

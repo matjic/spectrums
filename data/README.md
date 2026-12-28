@@ -11,6 +11,12 @@ The Office of the Clerk, U.S. House of Representatives, published both XML files
 | [roll114.xml](https://clerk.house.gov/evs/2024/roll114.xml) | Biggs of Arizona Amendment No. 1, failed | `059cc3bc91fb2d6169fc99b61d37986358fc54429b9fa1cb3816fd326994670b` |
 | [roll119.xml](https://clerk.house.gov/evs/2024/roll119.xml) | Final passage of H.R. 7888, passed | `c2c47caa42b7840b55a8e22f92179406bdbb6b5f0f5aaa88f783134484a09e84` |
 
+`section702-members.csv` is the roll-call roster joined by Bioguide ID to the
+Spectrums member archive. It carries the full names from the archive's
+[Congress Legislators sources](https://github.com/unitedstates/congress-legislators)
+and the jurisdiction of each member's House term on April 12, 2024. The
+download retains the original Clerk labels alongside the roster names.
+
 ## Statement evidence
 
 - `floor.csv` contains fifteen manually selected speaker turns from the April 12 House proceedings, published in the Congressional Record and accessed through GovInfo. [Congressional Record granule](https://www.govinfo.gov/content/pkg/CREC-2024-04-12/html/CREC-2024-04-12-pt1-PgH2328.htm)

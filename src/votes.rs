@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -17,9 +17,44 @@ pub struct Vote {
 pub struct Cast {
     pub id: String,
     pub name: String,
+    pub full_name: String,
     pub party: String,
     pub state: String,
+    pub jurisdiction: String,
     pub choice: String,
+}
+
+#[derive(Deserialize)]
+struct MemberProfile {
+    member_id: String,
+    full_name: String,
+    jurisdiction: String,
+}
+
+fn member_profiles() -> Result<HashMap<String, MemberProfile>, String> {
+    let mut profiles = HashMap::new();
+    let mut reader =
+        csv::Reader::from_reader(include_bytes!("../data/section702-members.csv").as_slice());
+    for row in reader.deserialize::<MemberProfile>() {
+        let profile = row.map_err(|error| format!("Section 702 roster: {error}"))?;
+        if profile.full_name.split_whitespace().count() < 2
+            || profile.jurisdiction == "XX"
+            || profile.jurisdiction.len() != 2
+            || !profile
+                .jurisdiction
+                .bytes()
+                .all(|byte| byte.is_ascii_uppercase())
+        {
+            return Err(format!("Malformed roster entry for {}", profile.member_id));
+        }
+        if profiles
+            .insert(profile.member_id.clone(), profile)
+            .is_some()
+        {
+            return Err("Duplicate Section 702 roster member".into());
+        }
+    }
+    Ok(profiles)
 }
 
 #[derive(Deserialize)]
@@ -160,6 +195,7 @@ fn parse(xml: &str, expected: &ExpectedRoll) -> Result<Vote, String> {
     }
 
     let mut ids = HashSet::new();
+    let profiles = member_profiles()?;
     let mut counts = [0; 4];
     let mut casts = Vec::with_capacity(record.vote_data.recorded_votes.len());
     for entry in record.vote_data.recorded_votes {
@@ -174,6 +210,12 @@ fn parse(xml: &str, expected: &ExpectedRoll) -> Result<Vote, String> {
                 "Roll {roll}: missing or duplicate legislator ID {id:?}"
             ));
         }
+        let profile = profiles
+            .get(&id)
+            .ok_or_else(|| format!("Roll {roll}: no roster entry for {id}"))?;
+        if state != "XX" && state != profile.jurisdiction {
+            return Err(format!("Roll {roll}: jurisdiction mismatch for {id}"));
+        }
         let choice = entry.vote;
         let index = match choice.as_str() {
             "Aye" => 0,
@@ -186,8 +228,10 @@ fn parse(xml: &str, expected: &ExpectedRoll) -> Result<Vote, String> {
         casts.push(Cast {
             id,
             name,
+            full_name: profile.full_name.clone(),
             party,
             state,
+            jurisdiction: profile.jurisdiction.clone(),
             choice,
         });
     }
@@ -216,6 +260,19 @@ mod tests {
         assert_eq!(votes[0].casts.len(), 437);
         assert_eq!(votes[1].roll, 119);
         assert_eq!(votes[1].casts.len(), 431);
+        let profiles = member_profiles().unwrap();
+        assert_eq!(profiles.len(), votes[0].casts.len());
+        let norton = votes[0]
+            .casts
+            .iter()
+            .find(|cast| cast.id == "N000147")
+            .unwrap();
+        assert_eq!(norton.full_name, "Eleanor Holmes Norton");
+        assert_eq!(norton.name, "Norton");
+        assert_eq!(norton.jurisdiction, "DC");
+        assert_eq!(norton.state, "XX");
+        assert_eq!(norton.choice, "Aye");
+        assert!(votes[1].casts.iter().all(|cast| cast.id != norton.id));
     }
 
     #[test]
