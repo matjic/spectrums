@@ -1,4 +1,5 @@
 /target/
+/.spectrums-local/
 /votes.csv
 /evidence.csv
 

@@ -2,15 +2,16 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import gzip
+import hashlib
 import http.client
 import json
 from pathlib import Path
+import re
 import struct
 import threading
 import time
 from urllib.parse import urlencode
 
-KEY = Path('worker/.dev.vars')
 PREFIX = 'v1/'
 state = threading.local()
 
@@ -23,9 +24,9 @@ def request(body=None, cursor=None, split=False):
     for attempt in range(8):
         try:
             if not hasattr(state, 'connection'):
-                state.connection = http.client.HTTPConnection('127.0.0.1', 8789, timeout=120)
+                state.connection = http.client.HTTPConnection('127.0.0.1', port, timeout=120)
             path = '/?' + urlencode({'cursor':cursor}) if cursor else '/'
-            headers = {'X-Upload-Key':KEY.read_text().strip().split('=',1)[1],
+            headers = {'X-Upload-Key':upload_key,
                        'Content-Type':'application/octet-stream'}
             state.connection.request('POST' if body else 'GET', path, body, headers)
             response = state.connection.getresponse()
@@ -52,7 +53,10 @@ def upload(batch):
     for path in batch:
         name = PREFIX + path.relative_to(root).as_posix()
         raw = gzip.compress(path.read_bytes(), compresslevel=5, mtime=0)
-        entries.append([name, len(data), len(raw)])
+        entry = [name, len(data), len(raw)]
+        if PREFIX != 'v1/':
+            entry.append(hashlib.sha256(raw).hexdigest())
+        entries.append(entry)
         data.extend(raw)
     header = json.dumps(entries, separators=(',', ':')).encode()
     try:
@@ -70,6 +74,8 @@ def inventory():
     items = {}
     while True:
         page = request(cursor=cursor)
+        if page.get('prefix', 'v1/') != PREFIX:
+            raise ValueError('Preview worker is configured for another release prefix')
         items.update(page['items'])
         cursor = page.get('cursor')
         if not cursor:
@@ -79,10 +85,20 @@ def inventory():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
+    parser.add_argument('--prefix', default='v1')
+    parser.add_argument('--key-file', type=Path, default=Path('worker/.dev.vars'))
+    parser.add_argument('--port', type=int, default=8789)
     parser.add_argument('--jobs', type=int, default=8)
     parser.add_argument('--test', action='store_true')
     parser.add_argument('--verify', action='store_true')
     args = parser.parse_args()
+    port = args.port
+    if not re.fullmatch(r'v1|update-[a-z0-9-]+', args.prefix):
+        parser.error('Expected v1 or update-[a-z0-9-]+ for the R2 prefix')
+    PREFIX = args.prefix + '/'
+    settings = dict(line.split('=', 1) for line in args.key_file.read_text().splitlines()
+                    if '=' in line and not line.startswith('#'))
+    upload_key = settings['UPLOAD_KEY'].strip().strip('"').strip("'")
     root = args.source
     if args.test:
         print(request().keys(), flush=True)
@@ -99,10 +115,13 @@ if __name__ == '__main__':
             raise RuntimeError(f'{len(remaining)} missing files')
         def check_size(path):
             name = PREFIX + path.relative_to(root).as_posix()
-            size = len(gzip.compress(path.read_bytes(), compresslevel=5, mtime=0))
-            if existing[name] != size:
-                raise ValueError(f'Unexpected compressed size for {name}')
-            return size
+            raw = gzip.compress(path.read_bytes(), compresslevel=5, mtime=0)
+            expected = len(raw)
+            if PREFIX != 'v1/':
+                expected = [len(raw), hashlib.sha256(raw).hexdigest()]
+            if existing[name] != expected:
+                raise ValueError(f'Unexpected compressed object metadata for {name}')
+            return len(raw)
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             total = sum(pool.map(check_size, paths))
         print(f'All object keys and sizes verified, {total:,} bytes')

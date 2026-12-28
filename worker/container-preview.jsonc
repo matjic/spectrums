@@ -1,0 +1,27 @@
+{
+  "name": "spectrums-container-preview",
+  "main": "container-preview.mjs",
+  "compatibility_date": "2026-12-22",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {"enabled": true},
+  "assets": {
+    "directory": "../target/container-preview",
+    "binding": "PREVIEW_SOURCE",
+    "run_worker_first": true
+  },
+  "workflows": [{
+    "name": "spectrums-container-preview",
+    "class_name": "IngestPreview",
+    "binding": "PREVIEW_WORKFLOW"
+  }],
+  "r2_buckets": [{"binding": "ARCHIVE_CHECKPOINTS", "bucket_name": "spectrums-archive-private"}],
+  "containers": [{
+    "class_name": "IngestPreviewContainer",
+    "scheduling_policy": "durable_object"
+  }],
+  "durable_objects": {
+    "bindings": [{"name": "INGEST_PREVIEW", "class_name": "IngestPreviewContainer"}]
+  },
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["IngestPreviewContainer"]}]
+}

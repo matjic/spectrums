@@ -18,7 +18,7 @@ In a second shell, use Python 3.10 or later. The exporter uses the standard libr
 python3 -m scripts.export_site target/public
 ```
 
-Allow for a long offline build and substantial disk space. There are 90,678 map files alone, before the histories, member records and bill pages. The builder refuses to overwrite an existing release. It stages output in `target/public.building` and renames that directory after the last step succeeds. If interrupted, restart the same server on the same frozen data and run the following command.
+Allow for a long offline build and substantial disk space. There are 91,440 map files alone, before the histories, member records and bill pages. The builder refuses to overwrite an existing release. It stages output in `target/public.building` and renames that directory after the last step succeeds. If interrupted, restart the same server on the same frozen data and run the following command.
 
 ```sh
 python3 -m scripts.export_site target/public --resume
@@ -60,7 +60,7 @@ node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-The live parity script checks two custom selections against Rust, including member positions, evidence, variance and 13 periods of history. In a browser, stop the build server, verify deep links, and inspect the network panel for API calls. The `spectrum-map-ready` performance mark measures chart DOM construction. Measure paint separately. Targets are 1.5 seconds to a visible cold map, under 100 ms for a cached slider change and no main-thread tasks above 50 ms. Check those on throttled mobile hardware before relying on them.
+The live parity script checks two custom selections against Rust, including member positions, evidence, variance and 14 periods of history. In a browser, stop the build server, verify deep links, and inspect the network panel for API calls. The `spectrum-map-ready` performance mark measures chart DOM construction. Measure paint separately. Targets are 1.5 seconds to a visible cold map, under 100 ms for a cached slider change and no main-thread tasks above 50 ms. Check those on throttled mobile hardware before relying on them.
 
 ## Publishing to Cloudflare
 
@@ -94,3 +94,158 @@ bunx wrangler deploy --config wrangler.jsonc
 ```
 
 Check the deployed homepage, both chambers, a non-default map, a historical member, a modern timeline, and bill search. Cross-origin responses must include `Access-Control-Allow-Origin: https://spectrums.matj.io`. Check them with the origin header set. For rollback, restore the prior Workers deployment while its R2 prefix remains available.
+
+## Refresh the latest Congress incrementally
+
+Use the original `v1` R2 staging directory and matching Cloudflare assets as the
+base. Keep those files, the files for published updates, and the authoritative
+database or its backups. Refresh a session of the latest published Congress
+or advance one session at a time through 2028. Use a full release for skipped
+sessions or changes to earlier Congresses. Migrate the database and refresh
+member rosters before importing a new session.
+
+Run the two chamber syncs and refresh bill metadata against the populated
+database. Then freeze the database during export and start the exporter with
+`SPECTRUM_EXPORT=1` as above.
+
+```sh
+cargo run --release --locked -- sync-votes house 2026 2026
+cargo run --release --locked -- sync-votes senate 2026 2026
+cargo run --release --locked -- ingest bills
+mkdir -p target/releases
+python3 -m scripts.incremental_site target/releases/update-2026-12-22 \
+  --base-data target/r2 --base-site target/site-assets --year 2026
+```
+
+Use a new `update-…` name each time. Pass `--previous update-…` with the ID of
+the currently deployed incremental release on later runs. Use `--chamber house`
+or `--chamber senate` for a single-chamber refresh when the other chamber has
+no changes to publish.
+For a recurring poll, add `--if-new-rolls` to skip the build when no new rolls
+were imported. Run without that flag for corrections or metadata-only changes.
+
+The build asks for maps, history points, and validation for the selected
+Congress, then merges the new history points into the existing files. It
+fetches member records for the affected calendar year and refreshes the
+corresponding session-year analysis. It rebuilds shared modern bill search
+indexes and stages only changed objects. The build stops if an indexed roll is
+missing or the annual member records do not account for imported rolls with
+recorded choices. Coverage checks isolate the selected sessions by counts, so
+run a full export for corrections to earlier sessions even when the counts
+stay the same.
+
+Each release directory contains `data/` for changed R2 objects and `site/`
+for Workers Static Assets. The manifest is embedded in the new site's data
+router. Any path absent from the manifest follows the original `v1` routing.
+Keep every referenced R2 prefix available to support rollback and existing
+browser sessions.
+
+With an R2 S3 credential available to AWS CLI v2, upload and verify the
+candidate objects before switching the site's asset directory. Rerunning the
+uploader verifies existing objects and fails if a release key contains
+different bytes.
+
+```sh
+release_dir=target/releases/update-2026-12-22
+python3 -m scripts.publish_incremental "$release_dir" --endpoint "$R2_S3_ENDPOINT"
+bunx wrangler deploy --dry-run --config wrangler.jsonc --assets "$release_dir/site"
+bunx wrangler deploy --config wrangler.jsonc --assets "$release_dir/site"
+```
+
+If you're using the Wrangler preview uploader instead of an S3 credential,
+configure its temporary `.dev.vars` with `UPLOAD_PREFIX` set to the release
+directory name followed by `/`. Run `scripts.upload_r2` on the release's
+`data/` directory with `--prefix` set to that name, then run it again with
+`--verify` before deploying. For local Wrangler development with a remote
+R2 binding, set `"remote": true` on the binding in the temporary preview
+configuration and omit the `--remote` flag to Wrangler.
+
+After deployment, open the coverage panel and a refreshed member timeline and
+map. Check that an 1801 map still loads its data from `v1`. For an asset-only
+deployment, roll back by redeploying the previous Workers Static Assets
+directory and its embedded manifest.
+
+## Cloudflare coverage workflow
+
+The `spectrums-refresh` Worker runs every day at 08:15 UTC. Its Cron Trigger
+starts a Workflow that compares published coverage with both official roll
+indexes. The run ends before starting a container if both indexes are
+current or either regresses. If the Senate XML feed returns HTTP 403, the
+workflow checks the official HTML table for the same session. A release
+still requires the ingester to read the XML for any changed Senate session.
+With `PUBLISH_AUTOMATICALLY` set to `true`, the workflow builds and publishes
+when official coverage grows.
+
+The container restores the active PostgreSQL checkpoint from the private
+archive bucket, syncs missing votes in the affected chambers, and runs the
+incremental exporter for the current session. It reads dependent files on
+demand from their published release in R2. Earlier Congresses keep their
+existing maps and roll files. The shared bill search only rebuilds when
+new rolls link to legislation. The workflow uses short polling steps while
+the container builds. It verifies each new object by checksum and saves
+the next private checkpoint before conditionally switching the active release
+pointer, `_release/active.json`. The site uses that pointer for the current
+data module, archive page, and updated same-origin JSON. A build from an
+outdated pointer cannot replace a newer release.
+
+For an automated release rollback, pause publication and restore the previous
+release pointer. The prior public objects and private checkpoint stay under
+their release ID. Reenable publication after verifying coverage on the site.
+
+For a frontend upgrade, run a freshly built `serve-db` and prepare a separate
+copy of the original bootstrap release. This retains its data manifest and map
+inventory while updating the page templates and browser modules. Deploy the
+public Worker first so the modules are available before the workflow can
+publish a new archive page. The active release pointer continues to select
+the latest data from R2.
+
+```sh
+baseline=target/rollover/bootstrap-$(date -u +%Y%m%d-%H%M%S)
+python3 -m scripts.refresh_shell target/releases/update-2026-12-22-702 "$baseline"
+sh scripts/pack_cloud_refresh.sh "$baseline"
+bunx wrangler deploy --config wrangler.jsonc --assets "$baseline/site"
+bunx wrangler deploy --config worker/refresh.jsonc
+```
+
+A manual rehearsal runs a full incremental build for the chosen chamber,
+even when its index is current. It writes candidate objects to the private
+archive bucket and leaves the live pointer alone. Verify `rehearsal-complete`
+and the staged object count with the instance description. A trigger without
+a rehearsal payload can publish a real update.
+
+The workflow checks for final outgoing votes before moving to the next
+session. It waits for the first available index and can publish either
+chamber first. The first release of a Congress includes both chambers’ maps,
+histories, topic presets and validation reports, even when one chamber has
+no votes. The browser enables the new Congress after a roll is published.
+The workflow reports `rollover-required` for skipped years and after 2028.
+
+```sh
+bunx wrangler workflows trigger spectrums-refresh '{"rehearse":"senate"}' --config worker/refresh.jsonc
+bunx wrangler workflows instances describe spectrums-refresh latest --config worker/refresh.jsonc
+```
+
+The separate `spectrums-container-preview` Workflow runs on demand. It
+compiles the Rust ingester in a disposable Cloudflare Container, starts
+PostgreSQL there, and imports House roll 383 and Senate roll 340 from the
+2026 official sources. The result reports the raw and resolved cast counts
+for each roll. The preview has no schedule or public route.
+
+```sh
+mkdir -p target/container-preview
+COPYFILE_DISABLE=1 tar -czf target/container-preview/spectrums-src.tar.gz \
+  Cargo.toml Cargo.lock src migrations data scripts/container_preview.sh
+bunx wrangler deploy --config worker/container-preview.jsonc
+bunx wrangler workflows trigger spectrums-container-preview --config worker/container-preview.jsonc
+bunx wrangler workflows instances describe spectrums-container-preview latest --config worker/container-preview.jsonc
+```
+
+To test recovery after an approved checkpoint has been staged in
+`spectrums-archive-private`, pass its R2 prefix to the same Workflow.
+The preview verifies the archive checksum, restores PostgreSQL in the
+container, and checks the restored roll count and the two sample rolls.
+
+```sh
+bunx wrangler workflows trigger spectrums-container-preview \
+  '{"checkpoint":"bootstrap/2026-12-22"}' --config worker/container-preview.jsonc
+```
