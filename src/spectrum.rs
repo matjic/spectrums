@@ -710,6 +710,8 @@ pub(crate) struct VoteDetails {
     result: String,
     ayes: Option<i64>,
     noes: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    member_tie: Option<i64>,
     source: Option<&'static str>,
 }
 
@@ -761,8 +763,8 @@ struct AdditionalRoll {
     parent: Option<String>,
     header: Option<Vec<u8>>,
     result: String,
-    ayes: Option<i64>,
-    noes: Option<i64>,
+    member_ayes: Option<i64>,
+    member_noes: Option<i64>,
     version_id: i64,
     question: String,
     description: Option<String>,
@@ -773,16 +775,31 @@ struct AdditionalRoll {
 }
 
 impl AdditionalRoll {
-    fn vote_details(&self, parent: Option<String>) -> VoteDetails {
-        VoteDetails {
+    fn vote_details(
+        &self,
+        parent: Option<String>,
+        vp: Option<&crate::tiebreakers::TieBreaker>,
+    ) -> Result<VoteDetails> {
+        let (ayes, noes) = match vp {
+            Some(vp) => {
+                let (yes, no) = vp.final_tally(
+                    self.member_ayes.unwrap_or_default(),
+                    self.member_noes.unwrap_or_default(),
+                )?;
+                (Some(yes), Some(no))
+            }
+            None => (self.member_ayes, self.member_noes),
+        };
+        Ok(VoteDetails {
             bill_id: self.bill_id.clone(),
             parent,
             author: None,
             result: self.result.clone(),
-            ayes: self.ayes,
-            noes: self.noes,
+            ayes,
+            noes,
+            member_tie: vp.and(self.member_ayes),
             source: None,
-        }
+        })
     }
 }
 
@@ -811,14 +828,13 @@ async fn load_bills(
     let rolls = sqlx::query_as::<_, AdditionalRoll>(
         "SELECT r.version_id, question, description, measure, amendment, number, session, result,
                 k.bill_id, b.title AS parent, b.area, CASE WHEN $4 THEN coalesce(b.subjects, ARRAY[]::text[]) ELSE ARRAY[]::text[] END AS subjects, substring(v.payload from 1 for 4096) AS header,
-                totals.ayes, totals.noes
+                totals.member_ayes, totals.member_noes
          FROM rolls r
          LEFT JOIN roll_bills k ON k.version_id=r.version_id
          LEFT JOIN bill_records b ON b.id=k.bill_id
          LEFT JOIN source_versions v ON v.id=r.version_id AND r.amendment IS NOT NULL AND $3
          LEFT JOIN LATERAL (
-             SELECT sum(yes_count) AS ayes, sum(no_count) AS noes
-             FROM party_counts p WHERE p.version_id=r.version_id
+             SELECT member_ayes, member_noes FROM roll_tallies WHERE version_id=r.version_id
          ) totals ON true
          WHERE congress=$1 AND chamber=$2 ORDER BY session,number",
     )
@@ -835,9 +851,13 @@ async fn load_bills(
         .collect();
     let mut additional = Vec::new();
     for row in rolls {
+        let vp = match chamber {
+            Chamber::Senate => crate::tiebreakers::lookup(congress, row.session, row.number),
+            Chamber::House => None,
+        };
         if let Some(&i) = passages.get(&row.version_id) {
             let bill = &mut bills[i];
-            let mut details = row.vote_details(None);
+            let mut details = row.vote_details(None, vp)?;
             details.author = attribution::sponsor(&bill.id);
             if chamber == Chamber::House
                 && bill.id == "119-s-1383"
@@ -877,7 +897,7 @@ async fn load_bills(
                 .filter(|d| !d.trim().is_empty() && *d != &row.question)
                 .or(row.parent.as_ref())
                 .cloned();
-            let mut details = row.vote_details(parent);
+            let mut details = row.vote_details(parent, vp)?;
             details.author = attribution::floor(chamber, year, row.number).or_else(|| {
                 if kind == "resolution" {
                     row.bill_id.as_deref().and_then(attribution::resolution)
@@ -1397,7 +1417,11 @@ fn render(
             for k in 0..2 {
                 position[k] += residual * result[k].weights[j];
             }
-            rolls.push(json!({"number":bill.number,"year":bill.year,"choice":vp.choice,"url":bill.roll_url(congress,chamber)}));
+            rolls.push(json!({
+                "number":bill.number,"year":bill.year,"choice":vp.choice,
+                "url":bill.roll_url(congress,chamber),"measure":bill.measure,
+                "details":bill.details
+            }));
         }
     }
     let vice_presidents:Vec<_>=vp_votes.into_iter().map(|(name,([x,y],rolls))|{
@@ -1410,6 +1434,26 @@ fn render(
         json!({"id":id,"shared":c.shared,"opposed":c.opposed,"party_shared":c.party_shared,"party_opposed":c.party_opposed,"name":p.name,"party":p.party,"state":p.state,"votes":votes,"projected":false,"x":x,"y":y})
     }).collect();
     json!({"vice_presidents":vice_presidents,"available":data.available,"fitted":people.len(),"alignment":orientation,"congress":congress,"axes":axes,"members":members,"rolls":bills.len(),"excluded":original.0-bills.len(),"members_excluded":original.1-people.len()})
+}
+
+#[cfg(test)]
+pub(crate) async fn check_senate_tallies(pool: &PgPool) -> Result<()> {
+    let (bills, _) = load_bills(
+        pool,
+        119,
+        Chamber::Senate,
+        &KINDS,
+        &Default::default(),
+        true,
+    )
+    .await?;
+    for (number, expected) in [(372, (51, 50)), (391, (51, 50)), (393, (50, 50))] {
+        let bill = bills.iter().find(|(b, _)| b.number == number).unwrap();
+        let details = bill.0.details.as_ref().unwrap();
+        assert_eq!((details.ayes.unwrap(), details.noes.unwrap()), expected);
+        assert_eq!(details.member_tie, (number != 393).then_some(50));
+    }
+    Ok(())
 }
 
 #[cfg(test)]

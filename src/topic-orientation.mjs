@@ -165,7 +165,7 @@ export function renderTopicSnapshot(data, fit, orientation, congress, chamber, t
       row.x += residual * components[0].weights[index];
       row.y += residual * components[1].weights[index];
       row.votes++;
-      row.rolls.push({number, year, choice, url});
+      row.rolls.push({number, year, choice, url, measure:bill.measure, details:bill.details});
       vpVotes.set(name,row);
     }
   }

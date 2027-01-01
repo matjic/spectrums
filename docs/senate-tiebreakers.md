@@ -2,6 +2,18 @@
 
 The [Senate Historical Office chronology](https://www.senate.gov/about/resources/pdf/vice-president-tie-votes-1789-present.pdf) supplies names, dates and counts, including multiple decisions on one date. The [Senate roll index](https://www.senate.gov/legislative/TieVotes.htm) supplies modern roll references and outcomes. The list follows those sources even where other compilations count additional ties.
 
+## Modern roll totals
+
+The `roll_tallies` view counts individual member votes by source version, including independents and members without a resolved roster ID. The separate `party_counts` table covers only the two major parties for party comparisons.
+
+Match a VP decision by Congress, session and roll number. The stored member votes must show a nonzero tie before the VP can add one vote. A conflicting replacement fails inside the ingestion transaction. The spectrum and topic exporter repeat this check for existing records. An ordinary tie stays tied without a recorded VP decision.
+
+For example, on [Senate roll 372](https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00372.htm) in 2025, the senators split 50–50. The spectrum reports `member_tie=50`, `ayes=51` and `noes=50`. Only the senators enter the member matrix.
+
+Migration 0013 reads existing casts directly. No vote reimport is needed. For a local export, run migrations, restart the exporter and [build a fresh static release](static-frontend.md).
+
+The Cloudflare cutover for the 107th–119th Congresses uses a one-time `rebuildTallies` Workflow payload. It restores the active checkpoint, applies migrations and reads the Rust topic export for each chamber and Congress. It checks roll URLs and VP decisions against the published data, then stages changed maps, presets and topic data under a fresh release prefix. It preserves the published projections and member votes. The normal checkpoint and conditional release switch still apply. Daily updates use the regular incremental path.
+
 ## Reading the data
 
 In [the CSV](../data/senate-tiebreakers.csv), Congresses 1–106 use [Voteview](https://voteview.com/data) Senate roll numbers, which run across sessions. The session field is empty. Starting with Congress 107 the numbers are official Senate rolls within a session.

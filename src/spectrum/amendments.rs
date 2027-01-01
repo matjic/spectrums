@@ -172,8 +172,9 @@ pub(super) fn details(row: &super::AdditionalRoll, year: i32) -> (String, VoteDe
             parent,
             author,
             result: row.result.clone(),
-            ayes: row.ayes,
-            noes: row.noes,
+            ayes: row.member_ayes,
+            noes: row.member_noes,
+            member_tie: None,
             source: matched.map(|(_, _, source)| source),
         },
     )

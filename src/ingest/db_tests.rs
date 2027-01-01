@@ -233,7 +233,8 @@ async fn check_storage(pool: &PgPool, schema: &str) -> Result<()> {
     ensure!(historical.len() == 2 && historical[0].missing == 2 && historical[1].missing == 3);
     check_review(pool, &api).await?;
     check_analysis(pool).await?;
-    check_rollover(pool).await
+    check_rollover(pool).await?;
+    check_tallies(pool).await
 }
 
 async fn check_rollover(pool: &PgPool) -> Result<()> {
@@ -633,4 +634,51 @@ async fn check_analysis(pool: &PgPool) -> Result<()> {
         }
     }
     Ok(())
+}
+
+async fn check_tallies(pool: &PgPool) -> Result<()> {
+    // The two independent Nays have no roster entries. Both still count.
+    let mut roll = super::Roll {
+        chamber: "senate".into(),
+        congress: 119,
+        session: 1,
+        number: 372,
+        date: "2025-07-01".into(),
+        question: "On Passage of the Bill H.R. 1".into(),
+        result: "Bill Passed".into(),
+        measure: Some("H.R. 1".into()),
+        amendment: None,
+        description: None,
+        casts: (0..100)
+            .map(|i| Cast {
+                source_id: format!("T{i:03}"),
+                name: "Test".into(),
+                state: "VT".into(),
+                party: match i {
+                    0..=49 => "R",
+                    50..=97 => "D",
+                    _ => "I",
+                }
+                .into(),
+                choice: if i < 50 { "Yea" } else { "Nay" }.into(),
+            })
+            .collect(),
+    };
+    let locator = "https://example.test/roll";
+    store::roll(pool, &roll, locator, b"passage").await?;
+    roll.measure = Some("H.R. 4".into());
+    roll.question = "On the Motion to Discharge H.R. 4".into();
+    roll.date = "2025-07-15".into();
+    roll.number = 393;
+    store::roll(pool, &roll, locator, b"ordinary tie").await?;
+    roll.number = 391;
+    store::roll(pool, &roll, locator, b"motion").await?;
+    for cast in &mut roll.casts[98..] {
+        cast.choice = "Yea".into();
+    }
+    let error = store::roll(pool, &roll, locator, b"bad replacement")
+        .await
+        .unwrap_err();
+    ensure!(error.to_string().contains("52–48"));
+    crate::spectrum::check_senate_tallies(pool).await
 }

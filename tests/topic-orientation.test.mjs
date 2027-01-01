@@ -32,7 +32,7 @@ test("snapshot rotates scores and evidence, projects vice presidents, and lists 
     bills:[{
       id:"roll-senate-118-1-1", year:2023, number:1, url:"https://example.com/roll",
       measure:"S. 1", title:"A bill", area:"Law", subjects:["Right of privacy","Other"],
-      details:{bill_id:"118-s-1"}, choices:Int8Array.of(1,-1), parties:Int8Array.of(-1,1),
+      details:{bill_id:"118-s-1", member_tie:50, ayes:51, noes:50}, choices:Int8Array.of(1,-1), parties:Int8Array.of(-1,1),
       vp:"Test VP · Yea", vp_choice:"Yea"
     }],
     original:[2,3], available:{passage:1}, congress_rolls:10, congress_votes:new Map([["a",8]])
@@ -51,6 +51,8 @@ test("snapshot rotates scores and evidence, projects vice presidents, and lists 
   assert.equal(result.axes[0].negative[0].weight, -1);
   assert.deepEqual(result.included[0].subjects, ["Right of privacy"]);
   assert.equal(result.included[0].bill_id, "118-s-1");
-  const {x,y,votes} = result.vice_presidents[0];
+  const {x,y,votes,rolls} = result.vice_presidents[0];
+  assert.equal(rolls[0].measure, "S. 1");
+  assert.deepEqual(rolls[0].details, data.bills[0].details);
   assert.deepEqual([x,y,votes], [-0.5,1,1]);
 });

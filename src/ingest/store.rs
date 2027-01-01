@@ -79,6 +79,17 @@ pub async fn roll(pool: &PgPool, r: &Roll, locator: &str, bytes: &[u8]) -> Resul
         .bind(Json(&r.casts))
         .execute(&mut *tx)
         .await?;
+        if r.chamber == "senate"
+            && let Some(vp) = crate::tiebreakers::lookup(r.congress, r.session, r.number)
+        {
+            let (yes, no) = sqlx::query_as(
+                "SELECT member_ayes, member_noes FROM roll_tallies WHERE version_id=$1",
+            )
+            .bind(id)
+            .fetch_one(&mut *tx)
+            .await?;
+            vp.final_tally(yes, no)?;
+        }
         sqlx::query("INSERT INTO party_counts SELECT * FROM party_totals WHERE version_id=$1")
             .bind(id)
             .execute(&mut *tx)

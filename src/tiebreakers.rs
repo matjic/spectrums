@@ -13,6 +13,24 @@ pub(crate) struct TieBreaker {
 }
 
 impl TieBreaker {
+    // Modern Senate XML reports senators only. A VP decision never enters
+    // the member matrix or party comparisons.
+    pub fn final_tally(&self, ayes: i64, noes: i64) -> anyhow::Result<(i64, i64)> {
+        anyhow::ensure!(
+            ayes > 0 && ayes == noes,
+            "Senate {} session {:?} roll {:?} on {} has a VP vote but members voted {ayes}–{noes}",
+            self.congress,
+            self.session,
+            self.number,
+            self.date
+        );
+        match self.choice.as_str() {
+            "Yea" => Ok((ayes + 1, noes)),
+            "Nay" => Ok((ayes, noes + 1)),
+            _ => anyhow::bail!("Unknown VP vote on {}", self.date),
+        }
+    }
+
     pub fn label(&self) -> String {
         if self.choice.is_empty() {
             self.name.clone()
@@ -89,5 +107,22 @@ fn historical_rolls_and_unlinked_dates() {
             .filter(|v| v.date == "1840-03-25" && v.number.is_none())
             .count(),
         3
+    );
+}
+
+#[test]
+fn only_a_recorded_tie_gets_one_extra_vote() {
+    let passage = lookup(119, 1, 372).unwrap();
+    assert_eq!(passage.final_tally(50, 50).unwrap(), (51, 50));
+    assert_eq!(
+        lookup(119, 1, 226).unwrap().final_tally(49, 49).unwrap(),
+        (50, 49)
+    );
+    for (yes, no) in [(52, 48), (50, 48), (51, 50), (0, 0)] {
+        assert!(passage.final_tally(yes, no).is_err());
+    }
+    assert_eq!(
+        historical(1, 2).unwrap().final_tally(10, 10).unwrap(),
+        (10, 11)
     );
 }

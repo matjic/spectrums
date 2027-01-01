@@ -514,8 +514,15 @@
             meta.className = "note";
             html("a", bill.year + " roll " + bill.number, meta).href = bill.url;
             if (result) meta.append(" · " + result);
-            if (Number.isInteger(ayes) && Number.isInteger(noes)) meta.append(" " + ayes + "–" + noes);
-            if (bill.vp) html("div", "Tie-breaking vote · " + bill.vp, meta).className = "vp-badge";
+            const tie = bill.details?.member_tie;
+            // Older exports only counted two parties. Suppress unverified VP totals.
+            if ((!bill.vp || Number.isInteger(tie)) && Number.isInteger(ayes) && Number.isInteger(noes)) {
+              meta.append(" " + ayes + "–" + noes);
+            }
+            if (bill.vp) {
+              const before = Number.isInteger(tie) ? "Senators " + tie + "–" + tie + " · " : "";
+              html("div", before + "Tie-breaking vote · " + bill.vp, meta).className = "vp-badge";
+            }
             if (Number.isFinite(bill.weight)) {
               html("div", "Weight " + (bill.weight > 0 ? "+" : "") + bill.weight.toFixed(3), item).className = "note";
             }
@@ -593,6 +600,11 @@
           const text = roll.year + " · Senate roll " + roll.number + " · " + roll.choice;
           const link = html(roll.url ? "a" : "span", text, row);
           if (roll.url) link.href = roll.url;
+          const {result, member_tie:tie, ayes, noes} = roll.details || {};
+          if (Number.isInteger(tie)) {
+            const outcome = [roll.measure, result, "Senators " + tie + "–" + tie, "Final " + ayes + "–" + noes];
+            html("div", outcome.filter(Boolean).join(" · "), row).className = "note";
+          }
         }
         if (!hasPosition(person)) continue;
         const cx = origins.x + person.x / scale;
