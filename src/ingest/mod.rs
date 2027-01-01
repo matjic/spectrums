@@ -63,6 +63,7 @@ pub struct Term {
 mod cli;
 mod committees;
 mod current_committees;
+mod datadawn;
 mod directory;
 mod directory_match;
 mod historical_committees;

@@ -171,8 +171,10 @@ The `spectrums-refresh` Worker runs every day at 08:15 UTC. Its Cron Trigger
 starts a Workflow that compares published coverage with both official roll
 indexes. The run ends before starting a container if both indexes are
 current or either regresses. If the Senate XML feed returns HTTP 403, the
-workflow checks the official HTML table for the same session. A release
-still requires the ingester to read the XML for any changed Senate session.
+workflow checks the official HTML table for the same session. If that table
+also returns 403, it checks DataDawn for a complete Senate session index.
+The container checks the Senate XML independently and can use DataDawn
+for a denied index or a denied individual vote. See [ingestion](ingestion.md#senate-403-fallback).
 With `PUBLISH_AUTOMATICALLY` set to `true`, the workflow builds and publishes
 when official coverage grows.
 

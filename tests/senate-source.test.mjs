@@ -24,3 +24,21 @@ test("a missing XML index counts as empty only for an unpublished chamber", asyn
   await assert.rejects(senateSource(2027, false, missing), /404/);
   await assert.rejects(senateSource(2027, true, async () => new Response(null, {status: 403})), /403/);
 });
+
+test("two Senate denials use only a complete DataDawn index for the requested session", async () => {
+  const row = {congress: 120, chamber: "senate", session: 1, roll_call_number: 1};
+  const index = {rows: [row], next: null, filtered_table_rows_count: 1, truncated: false};
+  const run = data => senateSource(2027, false, async url => {
+    if (new URL(url).hostname === "www.senate.gov") return new Response(null, {status: 403});
+    assert.match(url, /regs\.datadawn\.org\/openregs\/roll_call_votes\.json\?congress=120&chamber=senate&session=1&/);
+    return Response.json(data);
+  });
+  const result = await run(index);
+  assert.equal(result.indexed, 1);
+  assert.match(result.source, /datadawn/);
+  for (const bad of [{next: "cursor"}, {truncated: true}, {filtered_table_rows_count: 2},
+      {rows: [{...row, session: 2}]}, {rows: [{...row, roll_call_number: 2}]},
+      {rows: [row, row], filtered_table_rows_count: 2}]) {
+    await assert.rejects(run({...index, ...bad}), /DataDawn/);
+  }
+});

@@ -252,7 +252,7 @@ async fn check_rollover(pool: &PgPool) -> Result<()> {
             .await?
             .is_empty()
     );
-    ensure!(super::sync::record_index(pool, "senate", 2028, &[1]).await? == [1]);
+    ensure!(super::sync::record_source_index(pool, "senate", 2028, &[1], "DataDawn").await? == [1]);
     ensure!(
         super::sync::record_index(pool, "senate", 2029, &[1])
             .await
@@ -269,10 +269,24 @@ async fn check_rollover(pool: &PgPool) -> Result<()> {
             .iter()
             .find(|row| row["year"] == year && row["chamber"] == "senate")
             .with_context(|| format!("no Senate coverage for {year}"))?;
+        ensure!(row["index_source"] == if year == 2028 { "DataDawn" } else { "official" });
         ensure!(
             row["indexed"] == 1 && row["imported"] == imported && row["missing"] == 1 - imported
         );
     }
+
+    ensure!(super::sync::record_index(pool, "senate", 2028, &[1, 2]).await? == [1, 2]);
+    ensure!(
+        super::sync::record_source_index(pool, "senate", 2028, &[1], "DataDawn")
+            .await
+            .is_err()
+    );
+    let origin: String = sqlx::query_scalar(
+        "SELECT origin FROM coverage_indexes WHERE chamber='senate' AND year=2028",
+    )
+    .fetch_one(pool)
+    .await?;
+    ensure!(origin == "official");
 
     // Storing a roll creates its bill link before metadata is available.
     let (_, ids) = super::bills::pending_bills(pool, 2027).await?;

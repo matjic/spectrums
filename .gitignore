@@ -1,5 +1,6 @@
 /target/
 /.spectrums-local/
+/congress_gov_api_key
 /votes.csv
 /evidence.csv
 

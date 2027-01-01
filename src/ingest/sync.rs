@@ -1,4 +1,4 @@
-use super::{fetch, house_index, save, senate_index};
+use super::{datadawn, fetch, house_index, save, senate_index};
 use anyhow::{Result, ensure};
 use sqlx::PgPool;
 use std::{collections::BTreeSet, time::Duration};
@@ -55,6 +55,7 @@ async fn chamber(
         .fetch_optional(pool)
         .await?;
         let fresh = cached.is_none();
+        let mut secondary = false;
         let result = if let Some(numbers) = cached {
             if year <= 2022 {
                 super::bulk::verify_numbers(name, year, &numbers)?;
@@ -63,7 +64,14 @@ async fn chamber(
         } else if name == "house" {
             house_index::numbers(client, year).await
         } else {
-            senate_index::numbers(client, year).await
+            match senate_index::numbers(client, year).await {
+                Err(error) if datadawn::denied(&error, year) => {
+                    eprintln!("Senate {year} index denied, checking DataDawn");
+                    secondary = true;
+                    datadawn::numbers(client, year).await
+                }
+                result => result,
+            }
         };
         let numbers = match result {
             Ok(n) if !n.is_empty() => n,
@@ -73,7 +81,9 @@ async fn chamber(
                 continue;
             }
         };
-        let missing = match if fresh {
+        let missing = match if secondary {
+            record_source_index(pool, name, year, &numbers, "DataDawn").await
+        } else if fresh {
             record_index(pool, name, year, &numbers).await
         } else {
             missing_numbers(pool, name, year, &numbers).await
@@ -191,8 +201,13 @@ async fn download(
     number: i32,
     url: &str,
 ) -> Result<()> {
-    let bytes = fetch::get(client, url).await?;
-    save(pool, name, year, number, url, &bytes).await
+    match fetch::get(client, url).await {
+        Err(error) if name == "senate" && datadawn::denied(&error, year) => {
+            eprintln!("Senate {year}/{number} denied, checking DataDawn");
+            datadawn::download(pool, client, year, number).await
+        }
+        result => save(pool, name, year, number, url, &result?).await,
+    }
 }
 
 async fn finish(
@@ -211,6 +226,16 @@ pub(super) async fn record_index(
     year: i32,
     numbers: &[i32],
 ) -> Result<Vec<i32>> {
+    record_source_index(pool, name, year, numbers, "official").await
+}
+
+pub(super) async fn record_source_index(
+    pool: &PgPool,
+    name: &str,
+    year: i32,
+    numbers: &[i32],
+    origin: &str,
+) -> Result<Vec<i32>> {
     ensure!(
         !numbers.is_empty()
             && numbers.iter().all(|n| *n > 0)
@@ -219,12 +244,18 @@ pub(super) async fn record_index(
     );
 
     let affected = sqlx::query(
-        "INSERT INTO vote_indexes(chamber,year,numbers) VALUES ($1,$2,$3)
-        ON CONFLICT(chamber,year) DO UPDATE SET numbers=excluded.numbers,checked_at=clock_timestamp()
+        "INSERT INTO vote_indexes(chamber,year,numbers,origin) VALUES ($1,$2,$3,$4)
+        ON CONFLICT(chamber,year) DO UPDATE SET numbers=excluded.numbers,
+        origin=excluded.origin,checked_at=clock_timestamp()
         WHERE vote_indexes.numbers <@ excluded.numbers",
     )
-        .bind(name).bind(year).bind(numbers).execute(pool).await?
-        .rows_affected();
+    .bind(name)
+    .bind(year)
+    .bind(numbers)
+    .bind(origin)
+    .execute(pool)
+    .await?
+    .rows_affected();
     ensure!(
         affected == 1,
         "{name} {year} index lost previously listed rolls"

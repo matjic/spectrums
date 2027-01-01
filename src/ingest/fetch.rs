@@ -52,6 +52,10 @@ async fn bounded_get(client: &reqwest::Client, url: &str, limit: usize) -> Resul
                 backoff(attempt).await;
                 continue;
             }
+            // Keep the typed HTTP status for the Senate fallback, even through context.
+            response
+                .error_for_status_ref()
+                .with_context(|| format!("HTTP GET {url}"))?;
             bail!("HTTP GET {url} returned {status}");
         }
         if response

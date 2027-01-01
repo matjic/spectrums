@@ -43,6 +43,28 @@ Each chamber uses up to four concurrent roll downloads. Each validated roll comm
 
 Open [View coverage in the archive](http://127.0.0.1:3000/archive) for each session's index check date, latest imported roll date and any missing roll numbers. Imported rolls with zero source choices count toward index coverage and are listed separately. These include [vacated House proceedings](../data/tally-notes.md#other-historical-records). A complete index match means every listed roll number has a stored record at that check. It does not establish that the session has ended, all members were present, or all cast identifiers matched the roster.
 
+### Senate 403 fallback
+
+Run `migrate` before using the updated sync. For sessions from 2023 onward,
+`sync-votes senate` uses DataDawn only when the corresponding Senate XML
+request returns HTTP 403. The session index must be unpaginated, match the
+requested Congress and session, contain consecutive roll numbers from 1,
+and include all previously indexed rolls. A secondary index can lag the
+Senate. Coverage names the source used for the latest index check.
+
+The sync requests only missing votes. A denied vote uses two DataDawn CSVs
+for that roll, preserving both in its version snapshot. The importer checks
+the official URL, date, tally and unique member IDs, then resolves each
+Bioguide ID through the local Senate roster. The archive links to both
+sources. DataDawn does not provide a separate amendment number in this feed.
+Official XML can replace a fallback record with a targeted command such as
+`ingest senate 2026 340`. Routine sync skips already stored votes, including
+fallback records. Refresh the affected export after a correction.
+
+The roll 340 test fixtures use the [metadata](https://regs.datadawn.org/openregs/roll_call_votes.csv?congress=119&chamber=senate&session=2&roll_call_number=340&_size=max)
+and [individual votes](https://regs.datadawn.org/openregs/member_votes.csv?congress=119&chamber=senate&session=2&roll_call_number=340&_size=max)
+for the December 20, 2026 vote, with Unix line endings.
+
 ### Historical files
 
 Each bulk import preserves the two raw CSV snapshots. Each derived roll stores their version IDs and the normalized record. A bulk import skips rolls already present. Member timelines link to the archived data and the official XML. The archive lacks some dedicated amendment identifiers. Results from the 107th House use the [historical member lookup](../data/house-107.csv). Senate Bioguide IDs are converted to LIS IDs using the roster.
