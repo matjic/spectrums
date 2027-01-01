@@ -165,8 +165,12 @@ def build(release, year, active, rehearsal, ideas, chambers):
     with ThreadPoolExecutor(max_workers=12) as pool:
         published = CloudPublished(Path("bootstrap/site"), Path("bootstrap/manifest.json"),
                                    cache, pool, active=active)
-        incremental_site.build(output, published, year, chambers,
-                               if_new_rolls=not rehearsal, refresh_ideas=ideas)
+        if chambers == ("rebuild-tallies",):
+            from scripts import rebuild_tallies
+            rebuild_tallies.build(output, published)
+        else:
+            incremental_site.build(output, published, year, chambers,
+                                   if_new_rolls=not rehearsal, refresh_ideas=ideas)
         if not output.exists():
             return
         print(f"staged-objects|{stage_release(output, pool)}", flush=True)

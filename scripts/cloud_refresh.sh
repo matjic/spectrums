@@ -58,23 +58,27 @@ fi
 
 binary=target/release/spectrums
 "$binary" migrate
-printf 'progress|Syncing official roll calls and bill metadata\n'
-"$binary" ingest members
-for chamber in "$@"; do
-    "$binary" sync-votes "$chamber" "$year" "$year"
-done
-if [ "$year" -ge 2027 ]; then
-    unresolved=$("$pg_bin/psql" "$DATABASE_URL" -XAt -v ON_ERROR_STOP=1 -f scripts/check_roster.sql)
-    if [ "$unresolved" != 0 ]; then
-        echo "Roster incomplete for the 120th Congress ($unresolved casts without a matching term). Keeping the previous release." >&2
-        exit 1
-    fi
-fi
-bill_sync=$("$binary" sync-bills "$year")
-printf '%s\n' "$bill_sync"
-refresh_ideas=1
-if [ "$(printf '%s\n' "$bill_sync" | tail -1)" = 'linked-rolls|0' ]; then
+if [ "$*" = "rebuild-tallies" ]; then
     refresh_ideas=0
+else
+    printf 'progress|Syncing official roll calls and bill metadata\n'
+    "$binary" ingest members
+    for chamber in "$@"; do
+        "$binary" sync-votes "$chamber" "$year" "$year"
+    done
+    if [ "$year" -ge 2027 ]; then
+        unresolved=$("$pg_bin/psql" "$DATABASE_URL" -XAt -v ON_ERROR_STOP=1 -f scripts/check_roster.sql)
+        if [ "$unresolved" != 0 ]; then
+            echo "Roster incomplete for the 120th Congress ($unresolved casts without a matching term). Keeping the previous release." >&2
+            exit 1
+        fi
+    fi
+    bill_sync=$("$binary" sync-bills "$year")
+    printf '%s\n' "$bill_sync"
+    refresh_ideas=1
+    if [ "$(printf '%s\n' "$bill_sync" | tail -1)" = 'linked-rolls|0' ]; then
+        refresh_ideas=0
+    fi
 fi
 SPECTRUM_EXPORT=1 "$binary" serve-db > /tmp/spectrums-export.log 2>&1 &
 exporter_pid=$!

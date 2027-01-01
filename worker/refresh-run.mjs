@@ -14,6 +14,12 @@ async function source(url, allowMissing = false) {
 }
 
 export async function runRefresh(event, step, env) {
+  if (event.payload?.rebuildTallies === true) {
+    if (env.PUBLISH_AUTOMATICALLY !== "true" || event.payload.rehearse !== undefined) {
+      throw new Error("Tally rebuild requires enabled publication and no rehearsal");
+    }
+    return runRelease(event, step, env, {checkedSessionYear: 2026}, ["rebuild-tallies"], false);
+  }
   const year = currentSessionYear(event.timestamp);
   const published = await step.do("read published coverage", retry, async () =>
     sessionCoverage(await (await source(coverageUrl)).json()));
@@ -37,6 +43,10 @@ export async function runRefresh(event, step, env) {
   }
   if (rehearsal && !report[rehearsedChamber].indexed) return {...report, status: "awaiting-first-vote"};
   const chambers = rehearsal ? [rehearsedChamber] : report.changedChambers;
+  return runRelease(event, step, env, report, chambers, rehearsal);
+}
+
+async function runRelease(event, step, env, report, chambers, rehearsal) {
   const release = "update-" + event.instanceId.toLowerCase().replace(/[^a-z0-9-]/g, "-");
   const container = env.RELEASE_CONTAINER.getByName("release");
   await step.do("start incremental release", retry,

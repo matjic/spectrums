@@ -79,3 +79,11 @@ test("paused publication permits only a valid private rehearsal with votes", asy
   assert.equal((await run({rehearse: "house"})).status, "rehearsal-complete");
   assert.deepEqual(releases, [["update-daily", 2027, ["house"], true]]);
 });
+
+test("an explicit tally rebuild uses the checkpoint without syncing votes", async t => {
+  const {run, releases, env} = fixture(t);
+  assert.equal((await run({rebuildTallies:true})).status, "published");
+  assert.deepEqual(releases, [["update-daily", 2026, ["rebuild-tallies"], false]]);
+  env.PUBLISH_AUTOMATICALLY = "false";
+  await assert.rejects(run({rebuildTallies:true}), /enabled publication/);
+});
